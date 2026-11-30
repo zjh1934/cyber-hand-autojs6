@@ -69,6 +69,7 @@ module.exports = {
   latestFromApi: latestFromApi,
   latestFromAtom: latestFromAtom,
   fetchRaw: fetchRaw,
+  rawUrl: rawUrl,
   atomUrl: atomUrl,
   apiUrl: apiUrl,
   httpText: httpText,

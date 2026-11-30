@@ -49,6 +49,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: python3 tests/test_manifest.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ④ 订阅源契约：真出网拉 GitHub Atom，与 API 对账
   feed-contract:
@@ -58,6 +60,8 @@ jobs:
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - run: python3 tests/test_feed_contract.py
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
   # ⑤ 原功能全保留：clone 上游，断言 overlay 零覆盖
   upstream-unchanged:

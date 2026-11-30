@@ -25,8 +25,11 @@ for s in m["scripts"]:
 
 # 跨仓：脚本仓的 manifest 与它自己的文件一致
 def gh(url):
-    r = urllib.request.Request(url, headers={"User-Agent": "cyber-hand-test/1.0",
-                                             "Accept": "application/vnd.github+json"})
+    h = {"User-Agent": "cyber-hand-test/1.0", "Accept": "application/vnd.github+json"}
+    tok = os.environ.get("GH_TOKEN", "")
+    if tok:
+        h["Authorization"] = "Bearer " + tok
+    r = urllib.request.Request(url, headers=h)
     return urllib.request.urlopen(r, timeout=15)
 
 try:

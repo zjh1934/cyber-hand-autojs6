@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """test_feed_contract.py — 关键测试 ②：commit feed 真的能当订阅源。
 校验 Atom 可达、合法、抽得出 40 位 SHA，且与 GitHub API 的最新 SHA 一致。"""
-import json, re, urllib.request
+import json, os, re, urllib.request
 
 UA = {"User-Agent": "cyber-hand-test/1.0", "Accept": "application/vnd.github+json"}
+if os.environ.get("GH_TOKEN"):
+    UA["Authorization"] = "Bearer " + os.environ["GH_TOKEN"]
 ATOM = "https://github.com/zjh1934/cyber-hand-scripts/commits/main.atom"
 API = "https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main"
 ok = 0
