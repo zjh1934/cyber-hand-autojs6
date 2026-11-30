@@ -96,7 +96,7 @@
 | 端到端 mock 一轮 tick | 🟡 `test_e2e.js` 串起「抓→认领→排队→执行→回执→去重→补传」 |
 | 409 / 401 路径 | ✅ outbox 与 lease 测试覆盖 |
 | AutoJs6 真机 / 模拟器跑守护 | ⬜ **没跑过**，所有 JS 只在 Node 与 `node --check` 下验证 |
-| 定制 APK 编译 | 🟡 `custom-apk` 独立 job，结果如实呈现，不阻塞发版 |
+| 定制 APK 编译 | 🟡 **编译过了，重签挂了**：`assembleRelease` 成功，但「用自有 keystore 重签」步骤失败。已加诊断日志回传分支 `ci-logs-custom` 重跑，截至本版仍在跑，定制 APK **未交付** |
 
 ## 9. 凭证与信任 ⬜（工程项，不是禁令）
 
