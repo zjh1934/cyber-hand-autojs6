@@ -1,0 +1,16 @@
+{
+  "schema": 1,
+  "app": "Cyber Hand",
+  "package": "com.cyberhand.assistant",
+  "version": "1.3",
+  "version_code": 3,
+  "updated_at": "2026-12-01T01:20:00+08:00",
+  "apk": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v1.3/CyberHand-v1.3.apk",
+  "size_bytes": 38081941,
+  "abi": ["arm64-v8a", "armeabi-v7a", "x86", "x86_64"],
+  "min_android": "8.0",
+  "signature": "fixed: cyberhand.jks (覆盖安装不卸载)",
+  "release_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v1.3",
+  "relay_repo": "zjh1934/cyber-hand-scripts (private)",
+  "note": "版本高于本机才提示更新；中转仓指令订阅不在此文件里，见 config.json"
+}

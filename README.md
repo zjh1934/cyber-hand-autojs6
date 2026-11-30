@@ -26,6 +26,20 @@
 > 现在只 `assembleAppRelease`，精确取 `*-universal.apk`，并在 CI 里硬校验
 > `lib/arm64-v8a/` 存在，缺了直接失败不发版。
 
+## 订阅地址
+
+**软件版本订阅**（公开、免 token，APP 检查更新用）：
+`https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json`
+
+- 同内容备用：`https://github.com/zjh1934/cyber-hand-autojs6/releases.atom`
+- raw 有约 5 分钟 CDN 缓存，发新版后稍等再拉
+
+**指令订阅**（私有中继，手机 `config.json` 里填 `owner / repo / branch / token`，代码拼成）：
+`https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main`
+
+- 匿名 404 是正常的，私有仓必须带 fine-grained PAT
+- 拉具体脚本按 commit SHA 走 `contents/<path>?ref=<sha>` + `Accept: raw`，不按分支名拉
+
 ## 装
 
 1. 装 `CyberHand-v1.3.apk`
