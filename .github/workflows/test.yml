@@ -5,29 +5,25 @@ on:
     branches: [main]
   workflow_dispatch: {}
   schedule:
-    - cron: '17 */6 * * *'   # 每 6 小时顺带验证订阅源没挂
+    - cron: '17 */6 * * *'
 
 permissions:
   contents: read
 
 jobs:
-  # ① JS 语法：所有模块逐个 node --check
   js-syntax:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with: { node-version: '20' }
-      - name: 语法检查
-        run: |
+      - run: |
           n=0
-          for f in $(find daemon scripts tests -name '*.js' -type f); do
-            node --check "$f" || exit 1
-            n=$((n+1))
+          for f in $(find daemon scripts commands tests -name '*.js' -type f); do
+            node --check "$f" || exit 1; n=$((n+1))
           done
-          echo "node --check 通过 $n 个 JS 文件"
+          echo "node --check 通过 $n 个 JS"
 
-  # ② 核心逻辑单测：未执行判定 / feed 解析 / 日志契约，跑真实模块
   logic:
     runs-on: ubuntu-latest
     steps:
@@ -38,10 +34,17 @@ jobs:
         run: node tests/test_sync.js
       - name: 订阅源解析
         run: node tests/test_feed.js
-      - name: 日志格式契约
+      - name: 日志契约
         run: node tests/test_logger.js
+      - name: 两条指令排队
+        run: node tests/test_queue.js
+      - name: 频率与执行中互斥
+        run: node tests/test_poll.js
+      - name: 回执四阶段字段
+        run: node tests/test_receipt.js
+      - name: 私有仓 token 与目录分区
+        run: node tests/test_private_feed.js
 
-  # ③ manifest 完整性：本仓 + 跨仓逐字节 sha256
   manifest:
     runs-on: ubuntu-latest
     steps:
@@ -52,7 +55,6 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # ④ 订阅源契约：真出网拉 GitHub Atom，与 API 对账
   feed-contract:
     runs-on: ubuntu-latest
     steps:
@@ -63,7 +65,14 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
 
-  # ⑤ 原功能全保留：clone 上游，断言 overlay 零覆盖
+  protocol-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - run: python3 tests/test_protocol.py
+
   upstream-unchanged:
     runs-on: ubuntu-latest
     steps:
@@ -72,7 +81,6 @@ jobs:
         with: { python-version: '3.12' }
       - run: python3 tests/test_upstream_unchanged.py
 
-  # ⑥ 上游自带单元测试（不是 CI 打包，是宿主本身的 testDebugUnitTest）
   upstream-unit-tests:
     runs-on: ubuntu-latest
     continue-on-error: true
@@ -82,31 +90,20 @@ jobs:
         with: { distribution: temurin, java-version: '17' }
       - uses: android-actions/setup-android@v3
         continue-on-error: true
-      - name: clone 上游
-        run: git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/autojs6
-      - name: 跑上游 JVM 单测
-        working-directory: /tmp/autojs6
+      - run: git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/autojs6
+      - working-directory: /tmp/autojs6
         run: |
           chmod +x ./gradlew || true
           ./gradlew :app:testDebugUnitTest --no-daemon --stacktrace \
             --tests '*CoreRuntimeModulesTest*' 2>&1 | tail -60
 
-  # ⑦ 上游静态检查 / Python gate（同样 continue-on-error，结果如实呈现）
   upstream-gates:
     runs-on: ubuntu-latest
     continue-on-error: true
-    timeout-minutes: 35
     steps:
-      - name: clone 上游
-        run: git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/autojs6
-      - uses: actions/setup-python@v5
-        with: { python-version: '3.12' }
-      - name: 检查上游自带 gate 与测试清单
-        working-directory: /tmp/autojs6
+      - run: git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/autojs6
+      - working-directory: /tmp/autojs6
         run: |
-          echo "--- 上游自带 test 源 ---"
-          find app/src/test app/src/androidTest -name '*.kt' | head -20
-          echo "--- 上游 Python gate ---"
-          find . -iname '*gate*' -maxdepth 4 | head -20
-          echo "--- 上游 workflow 里跑的测试 ---"
-          ls .github/workflows/ | head -20
+          echo "--- test 源 ---"; find app/src/test -name '*.kt' | head -12
+          echo "--- gate ---"; find . -iname '*gate*' -maxdepth 4 | head -12
+          echo "--- workflows ---"; ls .github/workflows/ | head -12

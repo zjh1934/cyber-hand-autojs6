@@ -25,18 +25,20 @@ jobs:
         run: |
           python3 - <<'PY'
           import json, datetime
-          p="manifest.json"; m=json.load(open(p,encoding="utf-8"))
-          m["commit_sha"]="${{ github.sha }}"
-          m["generated_at"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
-          json.dump(m,open(p,"w",encoding="utf-8"),ensure_ascii=False,indent=2)
-          open(p,"a",encoding="utf-8").write("\n")
-          print("pinned:",m["commit_sha"][:12])
+          for p in ["manifest.json", "commands/manifest.json"]:
+              m=json.load(open(p,encoding="utf-8"))
+              m["commit_sha"]="${{ github.sha }}"
+              m["generated_at"]=datetime.datetime.now(datetime.timezone.utc).isoformat()
+              json.dump(m,open(p,"w",encoding="utf-8"),ensure_ascii=False,indent=2)
+              open(p,"a",encoding="utf-8").write("\n")
+              print("pinned",p,":",m["commit_sha"][:12])
           PY
 
       - name: 打模块包
         run: |
           mkdir -p dist release-assets
-          cp -R daemon scripts docs config.example.json VERSION manifest.json README.md dist/
+          cp -R daemon scripts commands docs custom-apk config.example.json \
+                VERSION manifest.json cyberhand.jks README.md dist/
           cd dist && zip -qr "../CyberHand-AutoJs6-Module-v${{ steps.ver.outputs.version }}.zip" .
           cd ..
           cp "CyberHand-AutoJs6-Module-v${{ steps.ver.outputs.version }}.zip" release-assets/
@@ -100,7 +102,7 @@ jobs:
         run: |
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add manifest.json
+          git add manifest.json commands/manifest.json
           git diff --cached --quiet || {
             git commit -m "chore: pin manifest to ${GITHUB_SHA::7} [skip ci]"
             git push origin HEAD:main

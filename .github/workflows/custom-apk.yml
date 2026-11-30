@@ -1,0 +1,77 @@
+name: custom-apk
+
+# 定制版：固定 applicationId = com.cyberhand.assistant + 自有 keystore 重签。
+# 上游是万文件重工程，独立跑、失败如实呈现，不阻塞模块发版。
+on:
+  workflow_dispatch: {}
+  push:
+    paths:
+      - 'custom-apk/**'
+      - 'daemon/**'
+      - 'VERSION'
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mod }
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+        continue-on-error: true
+
+      - name: SDK
+        run: |
+          SM="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          [[ -x "$SM" ]] || SM="$(command -v sdkmanager)"
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          "$SM" "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null || true
+
+      - name: clone 上游
+        run: git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/up
+
+      - name: 改包名 + 挂 overlay + 拷 keystore
+        run: python3 mod/custom-apk/patch_upstream.py /tmp/up "$PWD/mod"
+
+      - name: 确认包名已固定
+        run: |
+          grep -n 'globalApplicationId' /tmp/up/app/build.gradle.kts | head -3
+          grep -c 'com.cyberhand.assistant' /tmp/up/app/src/main/AndroidManifest.xml
+
+      - name: assembleRelease
+        working-directory: /tmp/up
+        run: |
+          chmod +x ./gradlew || true
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tail -80
+
+      - name: 用自有 keystore 重签（签名固定，覆盖安装不卸载）
+        run: |
+          V=$(tr -d ' \r\n' < mod/VERSION)
+          SRC=$(find /tmp/up -path '*/build/outputs/apk/*/*.apk' -name '*.apk' | head -1)
+          if [ -z "$SRC" ]; then echo "没编出 APK"; exit 1; fi
+          BT=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name zipalign | sort | tail -1)
+          APKSIGNER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner | sort | tail -1)
+          "$BT" -p 4 "$SRC" /tmp/aligned.apk
+          "$APKSIGNER" sign --ks mod/cyberhand.jks --ks-pass pass:cyberhand123 \
+            --key-pass pass:cyberhand123 --out "CyberHand-Custom-v$V.apk" /tmp/aligned.apk
+          "$APKSIGNER" verify --print-certs "CyberHand-Custom-v$V.apk" | head -8
+          ls -lh "CyberHand-Custom-v$V.apk"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: CyberHand-Custom-apk
+          path: CyberHand-Custom-v*.apk
+          if-no-files-found: warn
+
+      - name: 失败时回传编译日志
+        if: failure()
+        run: |
+          cd /tmp/up 2>/dev/null || exit 0
+          tail -120 build.log 2>/dev/null || echo "(无 build.log)" > /tmp/fail.log

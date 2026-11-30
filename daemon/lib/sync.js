@@ -1,15 +1,10 @@
-// daemon/lib/sync.js — 「最新未执行」判定
-// 规则：manifest.scripts 里，sha256 不在 executed.hashes 中的，按 manifest 顺序取；
-// sha256 为空的跳过（防手动改脚本没跑 publish）；校验不过的丢弃。
-// 纯函数，GitHub 上的 test_sync.py 用同一套用例验证。
-
+// daemon/lib/sync.js — 已执行记账 + 运行时状态（互斥/退避/僵死恢复）
 "use strict";
 
 function sha256Hex(bytes) {
   var md = java.security.MessageDigest.getInstance("SHA-256");
   md.update(bytes);
-  var out = md.digest();
-  var s = "";
+  var out = md.digest(), s = "";
   for (var i = 0; i < out.length; i++) {
     var v = out[i] & 0xff;
     s += (v < 16 ? "0" : "") + v.toString(16);
@@ -17,58 +12,78 @@ function sha256Hex(bytes) {
   return s;
 }
 
+function readJson(files, path, fallback) {
+  var p = files.path(path);
+  if (!files.exists(p)) return JSON.parse(JSON.stringify(fallback));
+  try { return JSON.parse(files.read(p)); }
+  catch (e) { return JSON.parse(JSON.stringify(fallback)); }
+}
+
+function writeJson(files, path, obj) {
+  var p = files.path(path);
+  var dir = p.substring(0, p.lastIndexOf("/"));
+  if (dir && !files.exists(dir)) files.mkdir(dir);
+  files.write(p, JSON.stringify(obj, null, 2));
+}
+
+var EMPTY_STATE = { version: 2, hashes: [], runs: [] };
+var EMPTY_RUNTIME = {
+  version: 2, running: false, running_task: "", running_since: "",
+  last_poll_at: "", next_poll_at: "", poll_seq: 0,
+  consecutive_failures: 0, last_error: "", last_commit: ""
+};
+
 function loadState(cfg, files) {
-  var p = files.path(cfg.state_file);
-  if (!files.exists(p)) return { version: 1, hashes: [], last_sha: "", runs: [] };
-  try {
-    var d = JSON.parse(files.read(p));
-    if (!d.hashes) d.hashes = [];
-    if (!d.runs) d.runs = [];
-    return d;
-  } catch (e) {
-    return { version: 1, hashes: [], last_sha: "", runs: [] };
-  }
+  var d = readJson(files, (cfg.state_dir || "state") + "/executed.json", EMPTY_STATE);
+  if (!d.hashes) d.hashes = [];
+  if (!d.runs) d.runs = [];
+  return d;
+}
+function saveState(cfg, files, s) {
+  writeJson(files, (cfg.state_dir || "state") + "/executed.json", s);
+}
+function loadRuntime(cfg, files) {
+  var d = readJson(files, (cfg.state_dir || "state") + "/runtime.json", EMPTY_RUNTIME);
+  for (var k in EMPTY_RUNTIME) if (d[k] === undefined) d[k] = EMPTY_RUNTIME[k];
+  return d;
+}
+function saveRuntime(cfg, files, r) {
+  writeJson(files, (cfg.state_dir || "state") + "/runtime.json", r);
 }
 
-function saveState(cfg, files, state) {
-  files.write(files.path(cfg.state_file), JSON.stringify(state, null, 2));
+function taskId(item) {
+  return item.task_id || item.id || (item.sha256 || "").slice(0, 12);
 }
 
-/** 返回待执行列表，每项 { path, sha256, desc } */
+/** 待执行（保留旧契约供 test_sync 用） */
 function pending(manifest, state) {
   var done = {};
   for (var i = 0; i < state.hashes.length; i++) done[state.hashes[i]] = true;
-  var out = [];
-  var list = manifest.scripts || [];
+  var out = [], list = manifest.scripts || [];
   for (var j = 0; j < list.length; j++) {
     var s = list[j];
-    if (!s.path || !s.sha256) continue;      // 未验签的跳过
-    if (done[s.sha256]) continue;            // 已执行过，不重跑
+    if (!s.path || !s.sha256) continue;
+    if (done[s.sha256]) continue;
     out.push({ path: s.path, sha256: s.sha256, desc: s.desc || "" });
   }
   return out;
 }
 
-/** 执行完记账，返回新 state */
 function markDone(state, item, commitSha, result) {
-  var s = { version: 1, hashes: state.hashes.slice(), last_sha: commitSha, runs: state.runs.slice() };
+  var s = { version: 2, hashes: state.hashes.slice(), runs: state.runs.slice(), last_sha: commitSha };
   if (s.hashes.indexOf(item.sha256) < 0) s.hashes.push(item.sha256);
   s.runs.push({
-    at: new Date().toISOString(),
-    path: item.path,
-    sha256: item.sha256,
-    commit: commitSha,
-    ok: !!result.ok,
-    ms: result.ms || 0,
-    error: result.error || ""
+    at: new Date().toISOString(), task_id: taskId(item), path: item.path,
+    sha256: item.sha256, commit: commitSha,
+    ok: !!result.ok, ms: result.ms || 0, error: result.error || ""
   });
   return s;
 }
 
 module.exports = {
-  sha256Hex: sha256Hex,
-  loadState: loadState,
-  saveState: saveState,
-  pending: pending,
-  markDone: markDone
+  sha256Hex: sha256Hex, readJson: readJson, writeJson: writeJson,
+  EMPTY_STATE: EMPTY_STATE, EMPTY_RUNTIME: EMPTY_RUNTIME,
+  loadState: loadState, saveState: saveState,
+  loadRuntime: loadRuntime, saveRuntime: saveRuntime,
+  taskId: taskId, pending: pending, markDone: markDone
 };
