@@ -34,7 +34,7 @@
 |---|---|---|
 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` | Atom | **最稳**，GitHub 官方生成，任何阅读器都认 |
 | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json` | JSON Feed 1.1 | 带 `title` / `items` / `attachments`，APK 作附件 |
-| `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/update.json` | 同上 | raw 偶发超时/缓存时用这个 |
+| `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed.json` | 同上 | **推荐**：新文件名无 CDN 缓存，改完立刻生效；`update.json` 是同源主文件 |
 
 - `update.json` 是合规 **JSON Feed 1.1**（不是自定义清单）：顶层有 `version: https://jsonfeed.org/version/1.1` 与 `title`，每条 item 带 `id / title / url / date_published / content_text`，安装包放在 `attachments[].url`；机器字段放 `_cyber_hand` 扩展里
 - raw 有约 5 分钟 CDN 缓存，刚 push 完稍等再「验证」，或地址后加 `?v=2` 破缓存
@@ -56,6 +56,9 @@ https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v1.3
 （由 `mirror-apk.yml` 把 Release 的 APK 原样镜像到独立 `dist` 分支；不污染 main、不触发重编译）
 
 官方直链作备用：`https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v1.3/CyberHand-v1.3.apk`
+
+> 别用 jsDelivr 托管 APK 本体：它对单个文件限 20 MB，38 MB 的包会返回
+> `403 File size exceeded`。jsDelivr 只用来放几 KB 的订阅 JSON。
 
 **指令订阅**（私有中继，手机 `config.json` 里填 `owner / repo / branch / token`，代码拼成）：
 `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main`
