@@ -33,7 +33,9 @@ t("下载到 daemon.new/，写 update-pending.json，不碰 daemon/", () => {
   assert.ok(f._s["/v/daemon.new/daemon.js"]);
   assert.ok(f._s["/v/state/update-pending.json"]);
   assert.ok(!Object.keys(f._s).some(k => k.indexOf("/daemon/") >= 0));
-  assert.ok(mk.hint.indexOf("重新运行") >= 0);
+  assert.ok(mk.hint.indexOf("覆盖") >= 0);
+  assert.ok(mk.hint.indexOf("setup.js") >= 0);
+  assert.ok(mk.hint.indexOf("不会热替换") >= 0);
 });
 t("部分文件拉不到如实记 missing", () => {
   const f = mockFiles();

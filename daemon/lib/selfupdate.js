@@ -40,7 +40,7 @@ function apply(cfg, files, feed, sha, p) {
     version: p.to, from: p.from, at: p.at,
     downloaded: got, missing: missed,
     dir: base,
-    hint: "在 AutoJs6 里重新运行 daemon/daemon.js 生效；旧进程不会热替换自身"
+    hint: "把 " + base + "/ 里的文件覆盖到 daemon/ 对应位置，再重新运行 setup.js + once.js 生效；守护进程不会热替换正在跑的自己"
   };
   var mp = files.path((cfg.state_dir || "state") + "/update-pending.json");
   var md = mp.substring(0, mp.lastIndexOf("/"));

@@ -37,7 +37,7 @@ jobs:
       - name: 打模块包
         run: |
           mkdir -p dist release-assets
-          cp -R daemon scripts commands docs tools custom-apk config.example.json \
+          cp -R daemon scripts commands docs tools tests custom-apk config.example.json \
                 VERSION manifest.json cyberhand.jks README.md dist/
           cd dist && zip -qr "../CyberHand-AutoJs6-Module-v${{ steps.ver.outputs.version }}.zip" .
           cd ..

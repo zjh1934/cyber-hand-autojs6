@@ -2,11 +2,9 @@
   "owner": "zjh1934",
   "repo": "cyber-hand-scripts",
   "branch": "main",
-
   "private_repo": true,
   "token": "",
   "feed_mode": "api",
-
   "commands_dir": "commands",
   "receipts_dir": "receipts",
   "logs_dir": "logs",
@@ -15,7 +13,6 @@
   "claims_dir": "claims",
   "outbox_dir": "outbox",
   "selfupdate_dir": "daemon.new",
-
   "poll_interval_minutes": 15,
   "poll_jitter_minutes": 5,
   "backoff_cap_minutes": 60,
@@ -24,12 +21,12 @@
   "max_retries": 2,
   "alert_after_failures": 3,
   "heartbeat_min_interval_ms": 1800000,
-
+  "paused_interval_minutes": 60,
+  "log_retention_days": 14,
   "auto_execute": true,
   "write_receipts": true,
   "write_logs": true,
   "write_state": true,
   "self_update": true,
-
-  "user_agent": "cyber-hand-autojs6/1.2"
+  "user_agent": "cyber-hand-autojs6/1.3"
 }

@@ -23,6 +23,9 @@ function make(cfg, runtime, extra) {
     outbox_pending: e.outbox_pending || 0,
     queue_len: e.queue_len || 0,
     update_pending: !!e.update_pending,
+    mode: e.mode || "once",
+    paused: !!e.paused,
+    keepalive: e.keepalive || "",
     alert: fails >= (cfg.alert_after_failures || 3)
       ? ("连续失败 " + fails + " 轮: " + (runtime.last_error || "unknown")) : ""
   };
@@ -32,7 +35,8 @@ function make(cfg, runtime, extra) {
 function shouldWrite(prev, cur, minIntervalMs, nowMs) {
   if (!prev) return true;
   var keys = ["running", "running_task", "consecutive_failures", "last_error",
-              "last_commit", "update_pending", "alert", "outbox_pending"];
+              "last_commit", "update_pending", "alert", "outbox_pending",
+              "mode", "paused", "keepalive"];
   for (var i = 0; i < keys.length; i++) {
     if (String(prev[keys[i]] || "") !== String(cur[keys[i]] || "")) return true;
   }

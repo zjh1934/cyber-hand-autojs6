@@ -23,8 +23,10 @@ function make(cfg, task, type, extra) {
     task_id: task.task_id || task.sha256.slice(0, 12),
     type: type,
     at: new Date().toISOString(),
-    module_version: cfg.module_version || "1.1",
-    device_id: d.device_id,
+    module_version: cfg.module_version || "1.3",
+    // 与心跳用同一个稳定标识（由 once.js 注入 cfg.device_id），否则回流时关联不上
+    device_id: (extra && extra.device_id) || cfg.device_id || d.device_id,
+    hardware: d.device_id,
     android: d.android,
     app_version: d.app_version,
     path: task.path || "",

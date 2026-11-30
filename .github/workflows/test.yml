@@ -56,6 +56,12 @@ jobs:
         run: node tests/test_selfupdate.js
       - name: 端到端一轮 tick
         run: node tests/test_e2e.js
+      - name: 保活模块（上游 tasks 能力）
+        run: node tests/test_keepalive.js
+      - name: 主脚本 once.js 完整实跑（模拟 AutoJs6 运行时）
+        run: node tests/test_once_runtime.js
+      - name: 装机脚本 setup.js 完整实跑
+        run: node tests/test_setup_runtime.js
 
   manifest:
     runs-on: ubuntu-latest

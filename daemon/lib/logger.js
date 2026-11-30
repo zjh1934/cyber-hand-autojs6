@@ -23,9 +23,17 @@ Logger.prototype.begin = function (item, commitSha) {
   return r;
 };
 
+// 模块加载时保存原始 log 引用。round.js 的 capture 会把全局 log 临时换成收集器，
+// 若这里再读全局 log 就会 collect→logger.out→log→collect 无限递归（真机同样会炸）。
+var RAW_LOG = null;
+try { RAW_LOG = (typeof globalThis.log === "function") ? globalThis.log : null; }
+catch (e) { RAW_LOG = null; }
+
 Logger.prototype.out = function (r, line) {
   r.output.push(String(line));
-  if (typeof log !== "undefined") log("[cyber-hand] " + line);
+  if (RAW_LOG) {
+    try { RAW_LOG("[cyber-hand] " + String(line)); } catch (e) { /* 控制台失败不影响记录 */ }
+  }
 };
 
 Logger.prototype.end = function (r, err) {

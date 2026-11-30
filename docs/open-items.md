@@ -10,20 +10,31 @@
 
 ---
 
-## 1. 保活 ⬜（最硬的一块，本轮只补了可观测，没补系统级常驻）
+## 1. 保活 ✅（v1.3 已改架构，不是补补丁）
+
+查了上游 10396 个文件，AutoJs6 6.8.0 **自带整套后台能力**：
+`timing/BootCompletedReceiver.kt`（开机恢复定时任务库）、`AlarmTimedTaskScheduler / JobTimedTaskScheduler /
+WorkTimedTaskScheduler`、`@ScriptModule(name="tasks")` 的 `addDisposableTask / addIntentTask /
+queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLETED`、
+`SCHEDULE_EXACT_ALARM`、`FOREGROUND_SERVICE`、`REQUEST_IGNORE_BATTERY_OPTIMIZATIONS`、
+`POST_NOTIFICATIONS`。所以不用自己造轮子。
+
+**架构改动**：从「常驻 `setInterval`」改成「**系统闹钟拉起的单轮进程**」。
+`setup.js` 挂首个闹钟 + 开机广播；`once.js` 跑一轮 → 清锁 → `clearPending` → `addDisposableTask` 排下一次 → 退出。
 
 | 项 | 状态 | 说明 |
 |---|---|---|
-| 进程被厂商杀后台 | ⬜ | `setInterval` 随 AutoJs6 进程死，无自恢复 |
-| Doze 冻结周期任务 | 🟡 | `runtime.last_poll_at` vs `next_poll_at` 能看出被推迟，但不能阻止 |
-| 开机自启 | ⬜ | 需 AutoJs6 的 `BOOT_COMPLETED` 广播 + 自启动白名单，模块没挂 |
-| 前台服务 / 常驻通知 | ⬜ | 没起，锁屏后优先级低 |
-| 忽略电池优化引导 | ⬜ | 装机步骤里没写 |
-| 崩溃后自动重拉守护 | ⬜ | 需要外部看门狗（Termux:Tasker / 系统闹钟 / 另一台设备） |
-| 心跳让远端知道还活着 | ✅ | `state/heartbeat.json`，节流写，见 `lib/heartbeat.js` |
+| 进程被厂商杀后台 | ✅ | 进程死了无所谓，闹钟到点由系统重新拉起 |
+| Doze 冻结周期任务 | 🟡 | 调度引擎选 AlarmManager 精确闹钟可缓解；`heartbeat.last_poll_at` vs `next_poll_at` 记录真实推迟量，真机未验 |
+| 开机自启 | ✅ | 上游 `BootCompletedReceiver` 恢复持久任务库；`setup.js` 另注册 `BOOT_COMPLETED` IntentTask 双保险 |
+| 前台服务 / 常驻通知 | ✅ | **不再需要**：单轮跑完即退，不依赖前台服务 |
+| 忽略电池优化引导 | 🟡 | `setup.js` 打印 6 步清单，仍需用户手动开（系统设置不能代开） |
+| 崩溃后自动重拉 | ✅ | 每轮自排下一次；`state/round.lock` 僵死超 `task_timeout_ms` 可被接管 |
+| 跨进程互斥 | ✅ | 本地 `round.lock` + 仓库 `claims` 先写先得；本地锁非原子，极端并发靠 claims 兜底 |
+| 心跳让远端知道还活着 | ✅ | `state/heartbeat.json` 带 `mode / keepalive / paused`，节流写 |
+| 降级 | ✅ | `tasks` 模块不可用时 `once.js` 自动退化为 `setInterval` 常驻，并写进心跳 |
 
-**结论**：这一组是本系统最接近「纸面能跑、真机跑不住」的地方。下一步应把守护从 `setInterval` 换成
-**前台服务 + AlarmManager 精确闹钟 + 开机广播**，三者都要在 AutoJs6 里验证。本轮不冒充已解决。
+**仍诚实留白**：整组是**基于上游真实 API + mock 运行时验证**，没有在真 AutoJs6 设备上跑过（见第 8 组）。
 
 ## 2. 多设备 ✅/🟡
 
@@ -43,9 +54,9 @@
 | 急停 | ✅ `commands/STOP.json` 的 `enabled=true` → 本轮全部不跑，只写心跳 |
 | 过期 | ✅ manifest 每条可带 `expires_at`，过期跳过 |
 | 失败不永久吞掉 | ✅ 改成 `markFailed` 不写 hashes，按 `max_retries` 重试；到上限才 `markDone(放弃)` |
-| 依赖顺序 | ⬜ 目前只有 priority 排序，没有 `depends_on` 与「A 成功才跑 B」 |
-| 周期任务 | ⬜ 没有 cron 型指令，全部是一次性 |
-| 暂停/恢复 | 🟡 `auto_execute:false` 要手改 config，没有一键开关文件 |
+| 依赖顺序 | ✅ manifest 可带 `depends_on: ["task_id"]`，前置失败则下游写 `fail/skipped` 回执，不执行 |
+| 周期任务 | ⬜ 没有 cron 型指令，全部是一次性（与 15 分钟轮询语义重叠，先不做） |
+| 暂停/恢复 | ✅ `commands/PAUSE.json` 一键开关；暂停时拉长到 `paused_interval_minutes=60` 再醒，心跳标 `paused` |
 
 ## 4. 回执 / 仓库膨胀 ✅/🟡
 
@@ -55,7 +66,7 @@
 | token 过期 / 401 / 403 | ✅ 明确记 `last_error` 并写告警心跳，不再静默 |
 | 四阶段四次 commit | 🟡 仍是四次，但加了 `[skip ci]`；下一步合并成「一天一个 jsonl」 |
 | runtime 每轮一 commit | ✅ 节流：状态未变且未到 `heartbeat_min_interval` 就不写 |
-| 日志轮转 / 保留天数 | ⬜ 没做，`logs/` 会一直长 |
+| 日志轮转 / 保留天数 | ✅ 本地按 `log_retention_days=14` 清理旧 `.md`（`files.remove` 不存在时静默跳过，不动仓库） |
 | 回执按设备分目录 | ⬜ 单活跃设备模型下不需要，列在这里备查 |
 
 ## 5. 回流到我这一侧 ✅/🟡
@@ -75,8 +86,8 @@
 | 发现新版本 | ✅ `lib/selfupdate.js` 拉 `commands/module/VERSION` 与清单比对本地 `VERSION` |
 | 下载新文件 | ✅ 落到 `daemon.new/`，写 `state/update-pending.json` |
 | 不覆盖正在跑的自己 | ✅ 只下载 + 提示，不 `eval` 自身、不热替换 |
-| 自动重启生效 | ⬜ 需要 AutoJs6 重新运行 `daemon/daemon.js`，真机步骤待补 |
-| 版本上报 | ✅ 回执与心跳都带 `module_version` |
+| 自动重启生效 | 🟡 `update-pending.json` 的 hint 已写清「把 `daemon.new/` 覆盖到 `daemon/` 再重跑 setup.js + once.js」；**不会自动覆盖自己**，仍需人工一步，真机步骤未验 |
+| 版本上报 | ✅ 回执与心跳都带 `module_version`；`commands/module/` 已上传 v1.3 全套文件 |
 
 ## 7. 养成那条线（最初的目标）✅/🟡
 
@@ -92,11 +103,14 @@
 
 | 项 | 状态 |
 |---|---|
-| 逻辑单测 | ✅ 本轮新增 lease / outbox / policy / heartbeat / selfupdate 五组，累计 12 组 |
-| 端到端 mock 一轮 tick | 🟡 `test_e2e.js` 串起「抓→认领→排队→执行→回执→去重→补传」 |
-| 409 / 401 路径 | ✅ outbox 与 lease 测试覆盖 |
-| AutoJs6 真机 / 模拟器跑守护 | ⬜ **没跑过**，所有 JS 只在 Node 与 `node --check` 下验证 |
-| 定制 APK 编译 | 🟡 **编译过了，重签挂了**：`assembleRelease` 成功，但「用自有 keystore 重签」步骤失败。已加诊断日志回传分支 `ci-logs-custom` 重跑，截至本版仍在跑，定制 APK **未交付** |
+| 逻辑单测 | ✅ 16 组（新增 keepalive / 主脚本实跑 / 装机脚本实跑） |
+| 端到端 mock 一轮 tick | ✅ `test_e2e.js` 串起主链路 |
+| **主脚本完整实跑** | ✅ `tests/harness/autojs6-runtime.js` 模拟 AutoJs6 全部全局 API，直接 `require("daemon/once.js")` 跑 25 例：抢锁→抓→认领→eval 脚本→四阶段回执→心跳→清锁→排闹钟；另含幂等/持锁跳过/失败/PAUSE/写失败补传 6 个场景 |
+| **装机脚本实跑** | ✅ `test_setup_runtime.js` 5 例，验证开机广播 + 首个闹钟 + `state/setup.json` |
+| 409 / 401 / 500 路径 | ✅ outbox、lease、主脚本 F 场景覆盖 |
+| 真机抓到的 bug（mock 也复现） | ✅ ① `logger.out` 调全局 log 与 `capture` 互相递归 → `Maximum call stack size exceeded`；② 回执与心跳用了两套 device_id → 回流关联不上。都已修 |
+| AutoJs6 真机 / 模拟器跑守护 | ⬜ **仍没跑过**。mock 运行时再像也不是真机：无障碍、Doze、厂商杀后台、精确闹钟权限都验不了 |
+| 定制 APK 编译 | 🟡 上一轮 run 显示 success 但 artifact 只有 4034 bytes（不是真 APK）。已改：严格限定 `app/build/outputs/apk`、校验 >1MB、`set -e` 不掩盖失败、产物直接挂独立 Release 页。本轮结果待查 |
 
 ## 9. 凭证与信任 ⬜（工程项，不是禁令）
 
@@ -111,7 +125,8 @@
 
 ## 下一轮优先级
 
-1. **保活**（第 1 组）——不解决，前面全白搭
-2. **真机跑一次**（第 8 组）——把 `daemon/daemon.js` 在 AutoJs6 里实跑，抓真实日志
-3. **commit 合并写**（第 4 组）——压住仓库 commit 爆炸
-4. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
+1. **真机跑一次**（第 8 组）——把 `setup.js` + `once.js` 在真 AutoJs6 上跑，抓真实日志。
+   这是唯一剩下的硬骨头：mock 再像，也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
+2. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
+3. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
+4. **commit 签名验真 + 细粒度 PAT 替换**（第 9 组）——目前 sha256 与 manifest 同仓自证

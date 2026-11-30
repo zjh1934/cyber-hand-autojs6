@@ -1,7 +1,8 @@
 name: custom-apk
 
 # 定制版：固定 applicationId = com.cyberhand.assistant + 自有 keystore 重签。
-# 上游是万文件重工程，独立跑、失败如实呈现，不阻塞模块发版。
+# 上游是万文件重工程，独立跑；失败如实呈现，不阻塞模块发版。
+# 产物直接挂 Release 页，不依赖 artifact 下载（artifact API 有额外策略限制）。
 on:
   workflow_dispatch: {}
   push:
@@ -45,49 +46,73 @@ jobs:
           grep -n 'globalApplicationId' /tmp/up/app/build.gradle.kts | head -3
           grep -c 'com.cyberhand.assistant' /tmp/up/app/src/main/AndroidManifest.xml
 
-      - name: assembleRelease
+      - name: assembleRelease（失败即停，不掩盖）
         working-directory: /tmp/up
         run: |
+          set -o pipefail
           chmod +x ./gradlew || true
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tail -80
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log | tail -80
 
-      - name: 用自有 keystore 重签（签名固定，覆盖安装不卸载）
+      - name: 严格定位真 APK 并用自有 keystore 重签
+        id: sign
         run: |
-          exec > >(tee -a sign.log) 2>&1
-          set -x
+          set -euo pipefail
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
-          echo "ANDROID_HOME=$SDK"
-          echo "--- build-tools 里的签名工具 ---"
-          find "$SDK/build-tools" -maxdepth 2 -type f \( -name zipalign -o -name apksigner \) 2>&1
-          echo "--- 所有 apk 候选 ---"
-          find /tmp/up -name '*.apk' -type f 2>/dev/null | grep -v '/intermediates/' | head -30
-          V=$(tr -d ' \r\n' < mod/VERSION)
-          SRC=$(find /tmp/up -name '*.apk' -type f 2>/dev/null | grep -v '/intermediates/' | head -1)
-          if [ -z "$SRC" ]; then echo "没编出 APK"; exit 1; fi
+          OUT=/tmp/up/app/build/outputs/apk
+          echo "--- outputs/apk 树 ---"
+          find "$OUT" -type f | head -40 || true
+          SRC=$(find "$OUT" -type f -name '*.apk' 2>/dev/null | sort | tail -1)
+          if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then echo "::error::没编出 APK"; exit 1; fi
+          SZ=$(stat -c%s "$SRC")
+          echo "选中: $SRC  ($SZ bytes)"
+          if [ "$SZ" -lt 1000000 ]; then echo "::error::APK 只有 $SZ bytes，不是真安装包"; exit 1; fi
           BT=$(find "$SDK/build-tools" -maxdepth 2 -type f -name zipalign | sort | tail -1)
           APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -type f -name apksigner | sort | tail -1)
-          echo "zipalign=$BT  apksigner=$APKSIGNER  src=$SRC"
-          [ -n "$BT" ] && [ -n "$APKSIGNER" ] || { echo "签名工具缺失"; exit 1; }
+          [ -n "$BT" ] && [ -n "$APKSIGNER" ] || { echo "::error::签名工具缺失"; exit 1; }
+          V=$(tr -d ' \r\n' < mod/VERSION)
           "$BT" -p 4 "$SRC" /tmp/aligned.apk
           "$APKSIGNER" sign --ks mod/cyberhand.jks --ks-pass pass:cyberhand123 \
             --key-pass pass:cyberhand123 --out "CyberHand-Custom-v$V.apk" /tmp/aligned.apk
           "$APKSIGNER" verify --print-certs "CyberHand-Custom-v$V.apk" | head -8
-          ls -lh "CyberHand-Custom-v$V.apk"
+          FINAL=$(stat -c%s "CyberHand-Custom-v$V.apk")
+          if [ "$FINAL" -lt 1000000 ]; then echo "::error::签名后只有 $FINAL bytes"; exit 1; fi
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "✅ 定制 APK: CyberHand-Custom-v$V.apk ($FINAL bytes)"
 
-      - name: 失败时回传诊断日志（[skip ci] 防自循环）
-        if: failure()
-        run: |
-          cd mod
-          cp ../sign.log ./sign.log 2>/dev/null || echo "(没有 sign.log，失败在编译阶段)" > sign.log
-          git config user.name  "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f sign.log
-          git commit -m "debug: custom-apk sign log [skip ci]" || true
-          git push -f origin HEAD:ci-logs-custom || true
+      - name: 发布定制 APK 到独立 Release 页
+        if: steps.sign.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: custom-v${{ steps.sign.outputs.version }}
+          name: Cyber Hand 定制版 v${{ steps.sign.outputs.version }}
+          body: |
+            ## 定制版 · 固定包名
+
+            - applicationId: `com.cyberhand.assistant`
+            - 签名: 仓内 `cyberhand.jks`（固定，覆盖安装不卸载）
+            - 宿主: AutoJs6 上游源码 + `cyber-hand` overlay，原有功能全保留
+            - 保活: `daemon/setup.js` 挂系统闹钟 + `daemon/once.js` 单轮自持
+
+            模块版（官方 AutoJs6 宿主）见 `autojs6-v${{ steps.sign.outputs.version }}`。
+          files: CyberHand-Custom-v*.apk
+          generate_release_notes: true
 
       - uses: actions/upload-artifact@v4
+        if: steps.sign.outcome == 'success'
         with:
           name: CyberHand-Custom-apk
           path: CyberHand-Custom-v*.apk
-          if-no-files-found: warn
+          if-no-files-found: error
 
+      - name: 失败时回传完整诊断（[skip ci] 防自循环）
+        if: failure()
+        run: |
+          cd mod
+          { echo "=== assembleRelease 尾部 ==="; tail -120 /tmp/build.log 2>/dev/null || echo "(无)";
+            echo "=== outputs/apk ==="; find /tmp/up/app/build/outputs/apk -type f 2>/dev/null || true;
+          } > custom-apk-fail.log
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f custom-apk-fail.log
+          git commit -m "debug: custom-apk failure log [skip ci]" || true
+          git push -f origin HEAD:ci-logs-custom || true

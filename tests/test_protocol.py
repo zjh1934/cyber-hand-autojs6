@@ -30,10 +30,13 @@ check("最大重试 2 次", cfg["max_retries"] == 2)
 check("连续 3 次失败告警", cfg["alert_after_failures"] == 3)
 check("心跳节流 30 分钟", cfg["heartbeat_min_interval_ms"] == 1800000)
 check("自更新开启", cfg["self_update"] is True)
+check("暂停间隔 60 分钟", cfg["paused_interval_minutes"] == 60)
+check("本地日志保留 14 天", cfg["log_retention_days"] == 14)
 check("自动执行 / 写回执 / 写日志 / 写状态 全开",
       all(cfg[k] is True for k in ["auto_execute", "write_receipts", "write_logs", "write_state"]))
-check("UA 版本与 VERSION 一致",
-      cfg["user_agent"].endswith(open(os.path.join(ROOT, "VERSION")).read().strip()))
+V = open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip()
+check("版本 = 1.3", V == "1.3")
+check("UA 版本与 VERSION 一致", cfg["user_agent"].endswith(V))
 
 m = json.load(open(os.path.join(ROOT, "commands/manifest.json"), encoding="utf-8"))
 check("commands/manifest.json 每条带 task_id", all(s.get("task_id") for s in m["scripts"]))
@@ -45,14 +48,24 @@ check("根 manifest 与 commands 版一致", root == m)
 doc = open(os.path.join(ROOT, "docs/protocol.md"), encoding="utf-8").read()
 for kw in ["私有", "token", "订阅链接", "队列", "single-flight", "回执", "频率",
            "commands/", "receipts/", "logs/", "state/", "claims/", "outbox/",
-           "assistant/", "包名", "STOP.json"]:
+           "assistant/", "包名", "STOP.json", "PAUSE.json", "depends_on",
+           "setup.js", "once.js", "round.lock", "BootCompletedReceiver",
+           "addDisposableTask"]:
     check("协议文档覆盖 " + kw, kw in doc)
+
+for f in ["daemon/once.js", "daemon/setup.js", "daemon/round.js",
+          "daemon/daemon.js", "daemon/lib/keepalive.js",
+          "tests/harness/autojs6-runtime.js", "tests/test_once_runtime.js",
+          "tests/test_setup_runtime.js", "tests/test_keepalive.js"]:
+    check("文件存在 " + f, os.path.isfile(os.path.join(ROOT, f)))
 
 # 未竟清单必须诚实存在，且标了未做项
 oi = open(os.path.join(ROOT, "docs/open-items.md"), encoding="utf-8").read()
 check("未竟清单存在", "未竟事项清单" in oi)
 check("未竟清单标了未做项", "⬜" in oi)
-check("未竟清单承认保活未解决", "开机自启" in oi and "⬜" in oi)
+check("未竟清单写明保活已改架构", "系统闹钟拉起的单轮进程" in oi)
+check("未竟清单仍诚实写真机没跑", "真机" in oi and "⬜" in oi)
+check("未竟清单记录两个真 bug", "Maximum call stack" in oi and "device_id" in oi)
 check("养成文档存在", os.path.isfile(os.path.join(ROOT, "docs/assistant-growth.md")))
 check("回流工具存在", os.path.isfile(os.path.join(ROOT, "tools/read_relay.py")))
 

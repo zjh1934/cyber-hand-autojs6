@@ -149,5 +149,40 @@ claim 带 `device_id / at / status`，超 `lease_ttl_ms=15min` 的 running 可�
 **回流**：`tools/read_relay.py` 读 `receipts/ state/heartbeat.json logs/` → 生成当日摘要 →
 写 `assistant/journal/YYYY-MM-DD.md`。手机还没真机跑过时回执为空是正常的。
 
-**仍未解决**：保活（进程被杀 / Doze / 开机自启 / 前台服务）、commit 合并写、日志轮转、
-人格回写、真机实跑。逐项状态见 [open-items.md](open-items.md)。
+## v1.3 增量：保活换架构（不是补补丁）
+
+**从「常驻 `setInterval`」改成「系统闹钟拉起的单轮进程」。** 依据上游 6.8.0 实测能力：
+`timing/BootCompletedReceiver.kt`（开机恢复定时任务库）、`AlarmTimedTaskScheduler`、
+`@ScriptModule(name="tasks")` 的 `addDisposableTask / addIntentTask / queryTimedTasks / removeTimedTask`，
+以及 Manifest 里的 `RECEIVE_BOOT_COMPLETED / SCHEDULE_EXACT_ALARM / FOREGROUND_SERVICE /
+REQUEST_IGNORE_BATTERY_OPTIMIZATIONS / POST_NOTIFICATIONS`。
+
+```
+setup.js（装机一次）
+  ├─ 打印 6 步权限清单（电池优化 / 自启动 / 通知 / 调度引擎 / 精确闹钟 / Doze 观测）
+  ├─ tasks.addIntentTask({ path: once.js, action: BOOT_COMPLETED })   开机双保险
+  ├─ tasks.queryTimedTasks({path}) → removeTimedTask 清旧闹钟
+  └─ tasks.addDisposableTask({ path: once.js, delay: 60s })           首个闹钟
+                    ↓ 系统到点拉起
+once.js（单轮，跑完退出）
+  ├─ state/round.lock 抢锁（另一进程在跑 → 直接退出，不排闹钟）
+  ├─ round.runRound()  ← 与 daemon.js 共用同一份核心
+  ├─ 清锁
+  └─ clearPending + addDisposableTask({ delay: 本轮算出的间隔 })
+                    ↓ 进程死了也没关系，闹钟会再拉起
+```
+
+- `daemon.js` 保留为常驻兼容模式，与 `once.js` 共用 `round.js`，行为一致
+- `tasks` 模块不可用 → `once.js` 自动降级为 `setInterval` 常驻，心跳写 `keepalive=loop-fallback`
+- 心跳新增 `mode / keepalive / paused`；回执与心跳统一 `device_id`，型号另存 `hardware`
+- 本地 `round.lock` 写入非原子，极端并发靠仓库 `claims` 先写先得兜底，不会重复执行同一任务
+
+**装机步骤改为**：装官方 APK → 解压模块 → 填 `config.json` → 运行 **setup.js** 一次 →
+按打印清单开权限。之后不用再手动运行 `once.js`，闹钟会自己拉。
+
+**新增控制项**：`commands/PAUSE.json`（`enabled=true` 暂停，拉长到 60 分钟再醒）、
+manifest 每条可带 `depends_on: ["task_id"]`（前置失败则下游跳过并写 `fail/skipped`）。
+本地日志按 `log_retention_days=14` 轮转。
+
+**仍未解决**：真机实跑、commit 合并写、人格回写、commit 签名验真。
+逐项状态见 [open-items.md](open-items.md)。
