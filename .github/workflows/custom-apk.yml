@@ -53,16 +53,37 @@ jobs:
 
       - name: 用自有 keystore 重签（签名固定，覆盖安装不卸载）
         run: |
+          exec > >(tee -a sign.log) 2>&1
+          set -x
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK"
+          echo "--- build-tools 里的签名工具 ---"
+          find "$SDK/build-tools" -maxdepth 2 -type f \( -name zipalign -o -name apksigner \) 2>&1
+          echo "--- 所有 apk 候选 ---"
+          find /tmp/up -name '*.apk' -type f 2>/dev/null | grep -v '/intermediates/' | head -30
           V=$(tr -d ' \r\n' < mod/VERSION)
-          SRC=$(find /tmp/up -path '*/build/outputs/apk/*/*.apk' -name '*.apk' | head -1)
+          SRC=$(find /tmp/up -name '*.apk' -type f 2>/dev/null | grep -v '/intermediates/' | head -1)
           if [ -z "$SRC" ]; then echo "没编出 APK"; exit 1; fi
-          BT=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name zipalign | sort | tail -1)
-          APKSIGNER=$(find "${ANDROID_HOME:-/usr/local/lib/android/sdk}/build-tools" -name apksigner | sort | tail -1)
+          BT=$(find "$SDK/build-tools" -maxdepth 2 -type f -name zipalign | sort | tail -1)
+          APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -type f -name apksigner | sort | tail -1)
+          echo "zipalign=$BT  apksigner=$APKSIGNER  src=$SRC"
+          [ -n "$BT" ] && [ -n "$APKSIGNER" ] || { echo "签名工具缺失"; exit 1; }
           "$BT" -p 4 "$SRC" /tmp/aligned.apk
           "$APKSIGNER" sign --ks mod/cyberhand.jks --ks-pass pass:cyberhand123 \
             --key-pass pass:cyberhand123 --out "CyberHand-Custom-v$V.apk" /tmp/aligned.apk
           "$APKSIGNER" verify --print-certs "CyberHand-Custom-v$V.apk" | head -8
           ls -lh "CyberHand-Custom-v$V.apk"
+
+      - name: 失败时回传诊断日志（[skip ci] 防自循环）
+        if: failure()
+        run: |
+          cd mod
+          cp ../sign.log ./sign.log 2>/dev/null || echo "(没有 sign.log，失败在编译阶段)" > sign.log
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -f sign.log
+          git commit -m "debug: custom-apk sign log [skip ci]" || true
+          git push -f origin HEAD:ci-logs-custom || true
 
       - uses: actions/upload-artifact@v4
         with:
@@ -70,8 +91,3 @@ jobs:
           path: CyberHand-Custom-v*.apk
           if-no-files-found: warn
 
-      - name: 失败时回传编译日志
-        if: failure()
-        run: |
-          cd /tmp/up 2>/dev/null || exit 0
-          tail -120 build.log 2>/dev/null || echo "(无 build.log)" > /tmp/fail.log
