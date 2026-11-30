@@ -41,10 +41,15 @@ jobs:
       - name: 改包名 + 挂 overlay + 拷 keystore
         run: python3 mod/custom-apk/patch_upstream.py /tmp/up "$PWD/mod"
 
-      - name: 确认包名已固定
+      - name: 确认包名已固定、namespace 未动
         run: |
-          grep -n 'globalApplicationId' /tmp/up/app/build.gradle.kts | head -3
-          grep -c 'com.cyberhand.assistant' /tmp/up/app/src/main/AndroidManifest.xml
+          echo "--- applicationId 覆盖 ---"
+          grep -n 'applicationId = "com.cyberhand.assistant"' /tmp/up/app/build.gradle.kts
+          echo "--- namespace 必须仍是 org.autojs.autojs6 ---"
+          grep -n 'namespace = globalApplicationId' /tmp/up/app/build.gradle.kts
+          grep -n 'val globalApplicationId' /tmp/up/app/build.gradle.kts | head -2
+          echo "--- FileProvider authority ---"
+          grep -n 'agent.runtime' /tmp/up/app/src/main/AndroidManifest.xml | head -2
 
       - name: assembleRelease（失败即停，不掩盖）
         working-directory: /tmp/up
@@ -133,12 +138,15 @@ jobs:
         if: failure()
         run: |
           cd mod
-          { echo "=== assembleRelease 尾部 ==="; tail -120 /tmp/build.log 2>/dev/null || echo "(无)";
+          { echo "=== Kotlin / 编译错误行 ===";
+            grep -E '^\s*e: |error:|Unresolved reference|FAILURE:|What went wrong|Execution failed|Caused by:' /tmp/build.log 2>/dev/null | head -120 || echo "(无)";
+            echo; echo "=== assembleRelease 尾部 ==="; tail -80 /tmp/build.log 2>/dev/null || echo "(无)";
             echo "=== 重签日志 ==="; tail -120 /tmp/sign.log 2>/dev/null || echo "(无)";
             echo "=== outputs/apk ==="; find /tmp/up/app/build/outputs/apk -type f 2>/dev/null || true;
           } > custom-apk-fail.log
+          cp /tmp/build.log ./build-full.log 2>/dev/null || echo "(无 build.log)" > ./build-full.log
           git config user.name  "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add -f custom-apk-fail.log
+          git add -f custom-apk-fail.log build-full.log
           git commit -m "debug: custom-apk failure log [skip ci]" || true
           git push -f origin HEAD:ci-logs-custom || true
