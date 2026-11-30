@@ -56,8 +56,12 @@ jobs:
       - name: 严格定位真 APK 并用自有 keystore 重签
         id: sign
         run: |
+          exec > >(tee -a /tmp/sign.log) 2>&1
           set -euo pipefail
           SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          echo "ANDROID_HOME=$SDK"
+          echo "--- build-tools ---"
+          find "$SDK/build-tools" -maxdepth 2 -type f \( -name zipalign -o -name apksigner \) | sort
           OUT=/tmp/up/app/build/outputs/apk
           echo "--- outputs/apk 树 ---"
           find "$OUT" -type f | head -40 || true
@@ -70,9 +74,12 @@ jobs:
           APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -type f -name apksigner | sort | tail -1)
           [ -n "$BT" ] && [ -n "$APKSIGNER" ] || { echo "::error::签名工具缺失"; exit 1; }
           V=$(tr -d ' \r\n' < mod/VERSION)
-          "$BT" -p 4 "$SRC" /tmp/aligned.apk
-          "$APKSIGNER" sign --ks mod/cyberhand.jks --ks-pass pass:cyberhand123 \
-            --key-pass pass:cyberhand123 --out "CyberHand-Custom-v$V.apk" /tmp/aligned.apk
+          "$BT" -f -p 4 "$SRC" /tmp/aligned.apk
+          "$APKSIGNER" sign \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false \
+            --ks mod/cyberhand.jks --ks-pass pass:cyberhand123 \
+            --key-pass pass:cyberhand123 \
+            --out "CyberHand-Custom-v$V.apk" /tmp/aligned.apk
           "$APKSIGNER" verify --print-certs "CyberHand-Custom-v$V.apk" | head -8
           FINAL=$(stat -c%s "CyberHand-Custom-v$V.apk")
           if [ "$FINAL" -lt 1000000 ]; then echo "::error::签名后只有 $FINAL bytes"; exit 1; fi
@@ -104,11 +111,30 @@ jobs:
           path: CyberHand-Custom-v*.apk
           if-no-files-found: error
 
+      # 不依赖 git 分支权限，成败都能从 Run 页面直接下载日志
+      - name: 上传完整诊断日志（无论成败）
+        if: always()
+        run: |
+          mkdir -p /tmp/diag
+          cp /tmp/build.log /tmp/diag/build.log 2>/dev/null || echo "(无 build.log)" > /tmp/diag/build.log
+          cp /tmp/sign.log  /tmp/diag/sign.log  2>/dev/null || echo "(无 sign.log)"  > /tmp/diag/sign.log
+          { echo "=== outputs/apk ==="; find /tmp/up/app/build/outputs/apk -type f 2>/dev/null || true;
+            echo "=== 根目录 apk ==="; ls -lh CyberHand-Custom-v*.apk 2>/dev/null || true;
+          } > /tmp/diag/tree.txt
+          ls -lh /tmp/diag
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: custom-apk-diagnostics
+          path: /tmp/diag/*
+          if-no-files-found: warn
+
       - name: 失败时回传完整诊断（[skip ci] 防自循环）
         if: failure()
         run: |
           cd mod
           { echo "=== assembleRelease 尾部 ==="; tail -120 /tmp/build.log 2>/dev/null || echo "(无)";
+            echo "=== 重签日志 ==="; tail -120 /tmp/sign.log 2>/dev/null || echo "(无)";
             echo "=== outputs/apk ==="; find /tmp/up/app/build/outputs/apk -type f 2>/dev/null || true;
           } > custom-apk-fail.log
           git config user.name  "github-actions[bot]"

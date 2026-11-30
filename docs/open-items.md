@@ -1,6 +1,8 @@
-# 未竟事项清单 · v1.1 → v1.2
+# 未竟事项清单 · v1.1 → v1.3
 
-上一版只打通了「抓 → 排 → 跑 → 回执」主链路。这份把**真正要长期自己跑**还缺的东西全部摊开，标清状态。不粉饰：没做的就写没做。
+逐版把「真正要长期自己跑」还缺的东西全部摊开，标清状态。不粉饰：没做的就写没做。
+当前版本 **v1.3**：保活改用 AutoJs6 自带 `tasks` 模块的单轮架构，真机模拟已跑通；
+仍未在真设备与真 CI 定制编译上验证，见第 8、9 组。
 
 ## 状态记号
 
@@ -103,14 +105,15 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 
 | 项 | 状态 |
 |---|---|
-| 逻辑单测 | ✅ 16 组（新增 keepalive / 主脚本实跑 / 装机脚本实跑） |
+| 逻辑单测 | ✅ 16 组 JS（139 例）+ 3 组契约（77 项）= **216 例全过**，含 keepalive / 主脚本实跑 / 装机脚本实跑 |
+| 定制版 patch 脚本演练 | ✅ `patch_upstream.py` 对本地上游副本跑通两种模式：默认只改包名 + 29 个 overlay 文件 + keystore；`--keepalive` 才注入 3 个 Kotlin + 6 权限 + 3 组件。顺手修了 `copytree` 在受限文件系统报 `Operation not permitted`，改逐文件 `copyfile` |
 | 端到端 mock 一轮 tick | ✅ `test_e2e.js` 串起主链路 |
 | **主脚本完整实跑** | ✅ `tests/harness/autojs6-runtime.js` 模拟 AutoJs6 全部全局 API，直接 `require("daemon/once.js")` 跑 25 例：抢锁→抓→认领→eval 脚本→四阶段回执→心跳→清锁→排闹钟；另含幂等/持锁跳过/失败/PAUSE/写失败补传 6 个场景 |
 | **装机脚本实跑** | ✅ `test_setup_runtime.js` 5 例，验证开机广播 + 首个闹钟 + `state/setup.json` |
 | 409 / 401 / 500 路径 | ✅ outbox、lease、主脚本 F 场景覆盖 |
 | 真机抓到的 bug（mock 也复现） | ✅ ① `logger.out` 调全局 log 与 `capture` 互相递归 → `Maximum call stack size exceeded`；② 回执与心跳用了两套 device_id → 回流关联不上。都已修 |
 | AutoJs6 真机 / 模拟器跑守护 | ⬜ **仍没跑过**。mock 运行时再像也不是真机：无障碍、Doze、厂商杀后台、精确闹钟权限都验不了 |
-| 定制 APK 编译 | 🟡 上一轮 run 显示 success 但 artifact 只有 4034 bytes（不是真 APK）。已改：严格限定 `app/build/outputs/apk`、校验 >1MB、`set -e` 不掩盖失败、产物直接挂独立 Release 页。本轮结果待查 |
+| 定制 APK 编译 | 🟡 **未交付，且当前无法复验**：上一轮 `assembleRelease` 过了、「自有 keystore 重签」挂了。本轮已修 `zipalign -f`、显式 `--v1/v2-signing-enabled`、加 `if: always()` 的 `custom-apk-diagnostics` artifact（build.log + sign.log + 目录树），不再依赖 git 推分支回传日志。**但凭证已失效，CI 没法重跑**，修改尚未验证 |
 
 ## 9. 凭证与信任 ⬜（工程项，不是禁令）
 
@@ -118,15 +121,20 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 |---|---|
 | 手机 `config.json` 明文 token | ⬜ 未加密；AutoJs6 里其他脚本可读 |
 | sha256 与 manifest 同仓自证 | ⬜ 改 manifest 即可改校验值；下一步应验 commit 签名或独立密钥验签 |
-| 细粒度 PAT 替换旧令牌 | ⬜ 当前用的还是对话里那把；替换步骤写在 `docs/token.md` |
+| 细粒度 PAT 替换旧令牌 | 🔴 **已失效**：2026-11-30 复核 `GET /user` 返回 `401 Bad credentials`，沙盒里那把 `ghp_` 不能再用了。必须换新才能推送 / 出 Release / 触发 CI |
+| 一键同步 | ✅ `tools/publish.py`：填新 token 后自动验有效性 → push → 触发 `test-matrix / release / custom-apk` 三条工作流，并把 token 从 `.git/config` 抹掉 |
 | PAT 最小权限复核 | ⬜ 目前是单仓 Contents 读写，理论上能改 `commands/` |
 
 ---
 
 ## 下一轮优先级
 
+0. **换 token 并推送 v1.3**（第 9 组）——当前 GitHub 上还停在 v1.2，本地 v1.3 全绿但没同步。
+   生成新的 fine-grained PAT → 填 `.cyberhand/local.env` → `python3 tools/publish.py`。
+   这一步不做，后面 CI、Release、定制 APK 全都跑不了
 1. **真机跑一次**（第 8 组）——把 `setup.js` + `once.js` 在真 AutoJs6 上跑，抓真实日志。
    这是唯一剩下的硬骨头：mock 再像，也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
-2. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
-3. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
-4. **commit 签名验真 + 细粒度 PAT 替换**（第 9 组）——目前 sha256 与 manifest 同仓自证
+2. **看 `custom-apk-diagnostics` 修重签**——诊断 artifact 现在无论成败都会上传
+3. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
+4. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
+5. **commit 签名验真**（第 9 组）——目前 sha256 与 manifest 同仓自证

@@ -1,2 +1,9 @@
+__pycache__/
+*.pyc
+*.log
 .cyberhand/
-*.env
+local.env
+config.json
+daemon.new/
+outbox/
+state/round.lock
