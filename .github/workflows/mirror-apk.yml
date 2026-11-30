@@ -1,0 +1,57 @@
+name: mirror-apk
+
+# 解决下载器报「server returned HTML page」：
+#   github.com/.../releases/tag/v1.3 是 HTML；releases/download 会 302 到 CDN，
+#   部分下载器/网络落地成 HTML 页面。
+# 本工作流把 release 里的 APK 原样镜像到独立 dist 分支，
+# raw.githubusercontent.com 对仓库文件直接返回二进制、无重定向、非 HTML。
+
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: '要镜像的 release tag'
+        required: false
+        default: 'v1.3'
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  mirror:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+
+      - name: 从 Release 下载 APK
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || 'v1.3' }}
+        run: |
+          mkdir -p /tmp/apk
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir /tmp/apk --clobber
+          ls -lh /tmp/apk
+          test -n "$(ls -A /tmp/apk/*.apk 2>/dev/null)" || { echo "::error::没下到 APK"; exit 1; }
+
+      - name: 推到 dist 分支（orphan，不污染 main、不触发重编译）
+        env:
+          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || 'v1.3' }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          mkdir -p /tmp/dist
+          cp /tmp/apk/*.apk /tmp/dist/
+          touch /tmp/dist/.nojekyll
+          cd /tmp/dist
+          git init -q
+          git checkout -q -b dist
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -qm "mirror: $TAG APK (免重定向直链)"
+          git remote add origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push -q -f origin dist
+          echo "✅ dist 分支已更新："
+          ls -lh *.apk

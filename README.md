@@ -40,6 +40,23 @@
 - raw 有约 5 分钟 CDN 缓存，刚 push 完稍等再「验证」，或地址后加 `?v=2` 破缓存
 - 别把 `commits/main` 填进阅读器：那是私有仓指令接口，要 PAT 且不是 feed
 
+### 点条目下载报「返回 HTML 页」怎么办
+
+`releases/tag/v1.3` 是**网页**（`Content-Type: text/html`），`releases/download/...` 会 302 跳到
+CDN，部分下载器落地成 HTML 中转页 —— 两者被当成文件抓就会报
+`server returned HTML page ... instead of the expected file`。
+
+**已改**：`update.json` 里 `items[].url` 直接指向 APK 二进制（raw，无 302、非 HTML），
+`external_url` 才放 Release 页。点条目即下载。
+
+**或者直接把这条粘进下载器「新建任务」**：
+```
+https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v1.3.apk
+```
+（由 `mirror-apk.yml` 把 Release 的 APK 原样镜像到独立 `dist` 分支；不污染 main、不触发重编译）
+
+官方直链作备用：`https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v1.3/CyberHand-v1.3.apk`
+
 **指令订阅**（私有中继，手机 `config.json` 里填 `owner / repo / branch / token`，代码拼成）：
 `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main`
 

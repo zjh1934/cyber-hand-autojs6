@@ -2,24 +2,31 @@
   "version": "https://jsonfeed.org/version/1.1",
   "title": "Cyber Hand 版本发布",
   "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
-  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json",
-  "description": "一个软件、一个 APK。每出一个版本发一条，附件就是安装包。",
+  "feed_url": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/update.json",
+  "description": "一个软件、一个 APK。每出一个版本发一条，条目链接就是安装包本身（非 HTML 页面）。",
   "language": "zh-CN",
   "authors": [{ "name": "Cyber Hand" }],
   "items": [
     {
       "id": "cyber-hand-v1.3",
-      "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v1.3",
-      "title": "Cyber Hand v1.3",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v1.3.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v1.3",
+      "title": "CyberHand-v1.3.apk",
       "date_published": "2026-12-01T01:20:00+08:00",
       "summary": "收敛成唯一 APK，修复 64 位手机安装失败 -991",
-      "content_text": "以 AutoJs6 6.8.0 为底座，加自动抓指令 / 排队执行 / 四阶段回执 / 日志导出 / 系统闹钟保活。原有编辑器、选择器、录制、打包、AI、插件、Compose 全保留。\n\n本版只产一个 universal 包，含 arm64-v8a / armeabi-v7a / x86 / x86_64，固定包名 com.cyberhand.assistant 与固定签名，覆盖安装不卸载。",
+      "content_text": "以 AutoJs6 6.8.0 为底座，加自动抓指令 / 排队执行 / 四阶段回执 / 日志导出 / 系统闹钟保活。原有编辑器、选择器、录制、打包、AI、插件、Compose 全保留。\n\n本版只产一个 universal 包，含 arm64-v8a / armeabi-v7a / x86 / x86_64，固定包名 com.cyberhand.assistant 与固定签名，覆盖安装不卸载。\n\n本条目的 url 直接指向 APK 二进制（raw，无 302、非 HTML），点条目即可下载。",
       "tags": ["android", "autojs6", "release"],
       "attachments": [
         {
-          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v1.3/CyberHand-v1.3.apk",
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v1.3.apk",
           "mime_type": "application/vnd.android.package-archive",
           "title": "CyberHand-v1.3.apk",
+          "size_in_bytes": 38081941
+        },
+        {
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v1.3/CyberHand-v1.3.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v1.3.apk（GitHub Release 官方直链，会 302 到 CDN）",
           "size_in_bytes": 38081941
         }
       ],
