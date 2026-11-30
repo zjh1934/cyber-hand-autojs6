@@ -72,18 +72,6 @@ jobs:
             echo "上游没有 APK，仅发模块包"
           fi
 
-      - name: 尝试全量定制编译（clone 上游 + 挂 overlay，重工程，失败不阻塞发版）
-        continue-on-error: true
-        timeout-minutes: 45
-        run: |
-          git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/up
-          mkdir -p /tmp/up/app/src/main/assets-app/cyber-hand
-          cp -R daemon scripts config.example.json VERSION /tmp/up/app/src/main/assets-app/cyber-hand/
-          cd /tmp/up
-          chmod +x ./gradlew || true
-          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tail -40 || true
-          find . -path '*/build/outputs/apk/*/*.apk' -name '*.apk' | head -3
-
       - name: 发布 Release 页
         uses: softprops/action-gh-release@v2
         with:
@@ -117,3 +105,29 @@ jobs:
             git commit -m "chore: pin manifest to ${GITHUB_SHA::7} [skip ci]"
             git push origin HEAD:main
           }
+
+  # 可选：真·全量定制编译（上游万文件工程，重，手动触发才跑，失败不影响发版）
+  custom-apk:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    continue-on-error: true
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - name: clone 上游并挂 overlay
+        run: |
+          git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/up
+          mkdir -p /tmp/up/app/src/main/assets-app/cyber-hand
+          cp -R daemon scripts config.example.json VERSION /tmp/up/app/src/main/assets-app/cyber-hand/
+      - name: assembleRelease
+        working-directory: /tmp/up
+        run: |
+          chmod +x ./gradlew || true
+          ./gradlew assembleRelease --no-daemon --stacktrace 2>&1 | tail -60
+      - uses: actions/upload-artifact@v4
+        with:
+          name: cyber-hand-custom-apk
+          path: /tmp/up/app/build/outputs/apk/**/*.apk
+          if-no-files-found: warn
