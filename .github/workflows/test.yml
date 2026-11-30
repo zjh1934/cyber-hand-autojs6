@@ -44,6 +44,18 @@ jobs:
         run: node tests/test_receipt.js
       - name: 私有仓 token 与目录分区
         run: node tests/test_private_feed.js
+      - name: 多设备认领
+        run: node tests/test_lease.js
+      - name: 写失败积压补传
+        run: node tests/test_outbox.js
+      - name: 急停/撤回/过期/重试
+        run: node tests/test_policy.js
+      - name: 存活心跳与节流
+        run: node tests/test_heartbeat.js
+      - name: 模块自更新
+        run: node tests/test_selfupdate.js
+      - name: 端到端一轮 tick
+        run: node tests/test_e2e.js
 
   manifest:
     runs-on: ubuntu-latest

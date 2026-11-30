@@ -80,8 +80,28 @@ function markDone(state, item, commitSha, result) {
   return s;
 }
 
+/** 失败记账：默认不写 hashes（下轮还会被 pending 挑出来重试）；abandon=true 才永久跳过 */
+function markFailed(state, item, commitSha, result, abandoned) {
+  var s = {
+    version: 2,
+    hashes: state.hashes.slice(),
+    runs: state.runs.slice(),
+    last_sha: commitSha
+  };
+  if (abandoned && s.hashes.indexOf(item.sha256) < 0) s.hashes.push(item.sha256);
+  s.runs.push({
+    at: new Date().toISOString(), task_id: taskId(item), path: item.path,
+    sha256: item.sha256, commit: commitSha,
+    ok: false, abandoned: !!abandoned,
+    attempt: result.attempt || 1,
+    ms: result.ms || 0, error: result.error || ""
+  });
+  return s;
+}
+
 module.exports = {
   sha256Hex: sha256Hex, readJson: readJson, writeJson: writeJson,
+  markFailed: markFailed,
   EMPTY_STATE: EMPTY_STATE, EMPTY_RUNTIME: EMPTY_RUNTIME,
   loadState: loadState, saveState: saveState,
   loadRuntime: loadRuntime, saveRuntime: saveRuntime,

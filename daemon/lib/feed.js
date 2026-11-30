@@ -112,10 +112,63 @@ function putFile(cfg, path, content, message) {
   return { ok: true, path: path };
 }
 
+/** 读仓库里的 JSON（私有仓用 Accept raw，直接是文件文本，不用解 base64） */
+function readJson(cfg, path) {
+  var url = apiBase(cfg) + "/contents/" + path + "?ref=" + (cfg.branch || "main");
+  var txt = httpText(url, cfg, "GET", null, true);
+  return JSON.parse(txt);
+}
+
+/** 原子创建：不带 sha。已存在会 409/422，正好用来做「先写先得」 */
+function tryCreate(cfg, path, obj, message) {
+  var url = apiBase(cfg) + "/contents/" + path;
+  var body = {
+    message: message || ("chore: create " + path + " [skip ci]"),
+    content: base64(JSON.stringify(obj)),
+    branch: cfg.branch || "main"
+  };
+  var r = http.put(url, JSON.stringify(body), { headers: headers(cfg, false), timeout: 20000 });
+  if (r && r.statusCode >= 200 && r.statusCode < 300) return { ok: true, code: r.statusCode };
+  return { ok: false, code: r ? r.statusCode : 0 };
+}
+
+/** 带 sha 覆盖更新。prev 可传 readJson 结果省一次 GET */
+function updateJson(cfg, path, obj, prev, message) {
+  var url = apiBase(cfg) + "/contents/" + path;
+  var cur = prev;
+  if (!cur) {
+    try { cur = readJson(cfg, path); } catch (e) { /* 拿不到就按创建走 */ }
+  }
+  var body = {
+    message: message || ("chore: update " + path + " [skip ci]"),
+    content: base64(JSON.stringify(obj)),
+    branch: cfg.branch || "main"
+  };
+  // contents API 的 GET 返回的是 metadata，sha 在顶层；若走 raw 读则拿不到，退回 GET metadata
+  if (cur && cur.sha) body.sha = cur.sha;
+  else {
+    try {
+      var meta = JSON.parse(httpText(url + "?ref=" + (cfg.branch || "main"), cfg, "GET", null, false));
+      if (meta && meta.sha) body.sha = meta.sha;
+    } catch (e) { /* 忽略 */ }
+  }
+  var r = http.put(url, JSON.stringify(body), { headers: headers(cfg, false), timeout: 20000 });
+  if (r && r.statusCode >= 200 && r.statusCode < 300) return { ok: true, code: r.statusCode };
+  return { ok: false, code: r ? r.statusCode : 0 };
+}
+
+/** 可选控制文件：STOP / cancel / module 清单，不存在返回 null */
+function optionalJson(cfg, sha, path) {
+  try { return JSON.parse(fetchRaw(cfg, sha, path)); }
+  catch (e) { return null; }
+}
+
 module.exports = {
   apiBase: apiBase, apiUrl: apiUrl, atomUrl: atomUrl,
   contentsUrl: contentsUrl, rawUrl: rawUrl,
   headers: headers, httpText: httpText,
   latest: latest, latestFromApi: latestFromApi, latestFromAtom: latestFromAtom,
-  fetchRaw: fetchRaw, putFile: putFile, base64: base64
+  fetchRaw: fetchRaw, putFile: putFile, base64: base64,
+  readJson: readJson, tryCreate: tryCreate, updateJson: updateJson,
+  optionalJson: optionalJson
 };

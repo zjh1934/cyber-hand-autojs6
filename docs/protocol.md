@@ -1,4 +1,4 @@
-# 中继仓库协议 v1.1
+# 中继仓库协议 v1.2
 
 把「谁写哪里」钉死，避免我和手机互相覆盖文件、PUT 撞 409。
 
@@ -9,18 +9,34 @@ zjh1934/cyber-hand-scripts   （私有仓）
 │   ├── manifest.json         任务清单：task_id / path / sha256 / priority / timeout_ms
 │   └── scripts/*.js          任务脚本
 │
+├── commands/module/         ← 只有我写（守护模块自更新包：VERSION + 文件清单）
+├── commands/STOP.json       ← 只有我写（急停）
+├── commands/cancel.json     ← 只有我写（撤回单条 / 全部）
+│
 ├── receipts/                ← 只有手机写（回执，我读）
 │   └── <task_id>.json        ack → running → done/fail，覆盖更新，git 历史留四阶段
 │
 ├── logs/                    ← 只有手机写（执行日志，我查 bug）
 │   └── YYYY-MM-DD.md
 │
-└── state/                   ← 只有手机写（状态，我读）
-    ├── executed.json         已跑过的 sha256 集合，幂等去重
-    └── runtime.json          running / poll_seq / last_poll / next_poll / 连续失败
+├── state/                   ← 只有手机写（状态，我读）
+│   ├── executed.json         已跑过的 sha256 集合，幂等去重
+│   ├── runtime.json          running / poll_seq / last_poll / next_poll / 连续失败
+│   └── heartbeat.json        存活心跳（节流写，我靠它知道手机还活着）
+│
+├── claims/                  ← 只有手机写（多设备认领）
+│   └── <task_id>.json       先写先得，PUT 409 即让出；带 device_id / at / status
+│
+├── outbox/                  ← 只有手机写（写回仓失败时本地积压，补传后清空）
+│   └── queue.json
+│
+└── assistant/               ← 只有我写（我的日记，与给手机的指令分离）
+    ├── state.md               出厂设定 / 学会了什么 / 待确认
+    └── journal/YYYY-MM-DD.md  当日回流摘要
 ```
 
-**单向、单写者**：我读 `receipts/ logs/ state/`，不写；手机读 `commands/`，不写。
+**单向、单写者**：我读 `receipts/ logs/ state/ claims/`，只写 `commands/ assistant/`；
+手机读 `commands/`，只写 `receipts/ logs/ state/ claims/ outbox/`。
 所以不会出现「我改脚本把回执冲掉」或「两边同时 PUT 同一路径」。
 
 ## 为什么设私有
@@ -104,9 +120,34 @@ duration_ms / exit / error / stack / log_excerpt / next_poll_at`。
 
 | 形态 | applicationId | 签名 | 覆盖安装 |
 |---|---|---|---|
-| 模块版（v1.1 默认） | `org.autojs.autojs6`（官方宿主） | 官方签名 | 同签名直接覆盖 |
+| 模块版 | `org.autojs.autojs6`（官方宿主） | 官方签名 | 同签名直接覆盖 |
 | 定制版 | `com.cyberhand.assistant` | 自有 `cyberhand.jks` | 固定不卸载 |
 
 模块版装的是官方 AutoJs6 APK + `daemon/` 模块，包名天然固定，不会变。
 定制版由 `custom-apk.yml` 改 `globalApplicationId` 并换自有 keystore 编出，
-从 `VERSION = 1.1` 起迭代，改 VERSION push 即出下一版。
+从 `VERSION = 1.2` 起迭代，改 VERSION push 即出下一版。
+
+## v1.2 增量（v1.1 只有主链路）
+
+**急停**：`commands/STOP.json` 写 `{"enabled":true,"reason":"..."}`，手机下一轮全部不跑，
+只写心跳。**撤回**：`commands/cancel.json` 的 `task_ids` 或 `all`，被撤的补一条 `fail/cancelled` 回执。
+**过期**：manifest 每条可带 `expires_at`，过期跳过。**重试**：失败不再永久吞掉，
+`markFailed` 不写 `executed.hashes`，按 `max_retries=2` 重试，到上限才写入 hashes 放弃。
+
+**认领**：执行前先 PUT `claims/<task_id>.json`（不带 sha），成功才跑；409 或已存在即让出。
+claim 带 `device_id / at / status`，超 `lease_ttl_ms=15min` 的 running 可被接管。
+
+**补传**：回执/日志/状态/心跳的 PUT 失败（断网、401、403、409）→ 入 `outbox/queue.json`，
+下轮先 `flush` 再干别的，成功移除、失败累加 `attempts`，队列上限 200 且优先保回执。
+
+**心跳**：`state/heartbeat.json` 带 `at / device_id / module_version / last_poll / next_poll /
+连续失败 / 积压 / update_pending / alert`。状态没变时按 30 分钟节流写，压住 commit 数量。
+
+**自更新**：`commands/module/manifest.json` 的 version 比本地 `VERSION` 高 → 下载文件到
+`daemon.new/` → 写 `state/update-pending.json` → **只提示重启，绝不 eval 或热替换正在跑的自己**。
+
+**回流**：`tools/read_relay.py` 读 `receipts/ state/heartbeat.json logs/` → 生成当日摘要 →
+写 `assistant/journal/YYYY-MM-DD.md`。手机还没真机跑过时回执为空是正常的。
+
+**仍未解决**：保活（进程被杀 / Doze / 开机自启 / 前台服务）、commit 合并写、日志轮转、
+人格回写、真机实跑。逐项状态见 [open-items.md](open-items.md)。

@@ -1,10 +1,8 @@
-// daemon/daemon.js — Cyber Hand v1.1 守护脚本（装进 AutoJs6）
+// daemon/daemon.js — Cyber Hand v1.2 守护脚本（装进 AutoJs6）
 //
-// 单飞：执行中到点不抓、不重入。
-// 队列：抓到多条按 priority + 发布顺序串行 FIFO，一条 done 才下一条。
-// 回执：ack → running → done/fail，写 receipts/<task_id>.json。
-// 频率：基准 15min + 设备错峰；失败退避 15→30→60；跑完立刻 catch-up。
-// 目录：commands/ 我写，receipts/ + logs/ + state/ 手机写，互不覆盖。
+// v1.2 补：多设备认领(lease) / 写失败补传(outbox) / 急停·撤回·过期·重试(policy)
+//          / 存活心跳(heartbeat) / 模块自更新(selfupdate) / 养成回流(assistant/)
+// 仍然：上游 AutoJs6 一行不改，只加 JS 模块。
 
 "use strict";
 
@@ -14,20 +12,30 @@ function req(n) { return require(P("lib/" + n + ".js")); }
 
 var feed = req("feed"), sync = req("sync"), queueLib = req("queue");
 var pollLib = req("poll"), receiptLib = req("receipt"), logmod = req("logger");
+var lease = req("lease"), outbox = req("outbox"), policy = req("policy");
+var heartbeat = req("heartbeat"), selfupdate = req("selfupdate");
 
-var busy = false;   // 进程内 single-flight，比 runtime.json 更快
-var timer = null;
+var busy = false, timer = null, lastHeartbeat = null;
 
 function cfgRead() {
   var p = P("config.json");
   if (!files.exists(p)) p = P("../config.json");
   var c = JSON.parse(files.read(p));
-  c.module_version = files.exists(P("../VERSION")) ? files.read(P("../VERSION")).trim() : "1.1";
+  c.module_version = files.exists(P("../VERSION")) ? files.read(P("../VERSION")).trim() : "1.2";
   return c;
 }
+function seed() { try { return device.brand + device.model; } catch (e) { return "device"; } }
+function nowMs() { return Date.now(); }
 
-function deviceSeed() {
-  try { return device.brand + device.model; } catch (e) { return "device"; }
+/** 统一的「写回仓」：失败自动进 outbox */
+function writeBack(cfg, files2, path, text, msg, kind) {
+  try {
+    var r = feed.putFile(cfg, path, text, msg);
+    if (r && r.ok) return { ok: true, queued: false };
+  } catch (e) { /* 落队列 */ }
+  outbox.enqueue(cfg, files2,
+    { path: path, content: text, message: msg || (path + " [skip ci]"), kind: kind || "log" });
+  return { ok: false, queued: true };
 }
 
 function capture(rec, logger, fn) {
@@ -36,47 +44,48 @@ function capture(rec, logger, fn) {
   try {
     if (typeof log !== "undefined") globalThis.log = collect;
     logger.start(rec); fn(); logger.end(rec, null);
-  } catch (err) {
-    logger.end(rec, err);
-  } finally {
-    if (oldLog) globalThis.log = oldLog;
-  }
+  } catch (err) { logger.end(rec, err); }
+  finally { if (oldLog) globalThis.log = oldLog; }
 }
 
 function putLog(cfg, md, day) {
-  if (!cfg.write_logs || !cfg.token) return { ok: false, reason: "disabled" };
-  try {
-    return feed.putFile(cfg, (cfg.logs_dir || "logs") + "/" + day + ".md", md,
-      "log: cyber-hand " + day + " [skip ci]");
-  } catch (e) { return { ok: false, reason: e.message || String(e) }; }
+  if (!cfg.write_logs) return;
+  writeBack(cfg, files, (cfg.logs_dir || "logs") + "/" + day + ".md", md,
+    "log: cyber-hand " + day + " [skip ci]", "log");
 }
 
 function putState(cfg, state, runtime) {
-  if (!cfg.write_state || !cfg.token) return;
-  try {
-    feed.putFile(cfg, (cfg.state_dir || "state") + "/executed.json",
-      JSON.stringify(state, null, 2), "state: executed [skip ci]");
-    feed.putFile(cfg, (cfg.state_dir || "state") + "/runtime.json",
-      JSON.stringify(runtime, null, 2), "state: runtime [skip ci]");
-  } catch (e) { /* 回流失败不影响本地执行 */ }
+  if (!cfg.write_state) return;
+  writeBack(cfg, files, (cfg.state_dir || "state") + "/executed.json",
+    JSON.stringify(state, null, 2), "state: executed [skip ci]", "state");
+  writeBack(cfg, files, (cfg.state_dir || "state") + "/runtime.json",
+    JSON.stringify(runtime, null, 2), "state: runtime [skip ci]", "state");
 }
 
-function runTask(cfg, task, commitSha, state, logger, runtime) {
-  var started = new Date().toISOString();
-  var t0 = Date.now();
+/** 回执四阶段；推送失败的路径补进 outbox */
+function receipt(cfg, task, type, extra) {
+  var r = receiptLib.write(cfg, files, feed, task, type, extra || {});
+  if (r.pushed && r.pushed.ok === false) {
+    outbox.enqueue(cfg, files, {
+      path: r.path, content: JSON.stringify(r.receipt, null, 2),
+      message: "receipt: " + r.receipt.task_id + " " + type + " [skip ci]", kind: "receipt"
+    });
+  }
+  return r;
+}
+
+function runTask(cfg, task, commitSha, state, logger, runtime, dev, attempt) {
+  var started = new Date().toISOString(), t0 = nowMs();
   task.commit = commitSha;
 
-  receiptLib.write(cfg, files, feed, task, "ack", {
-    poll_seq: runtime.poll_seq, next_poll_at: runtime.next_poll_at
-  });
-  receiptLib.write(cfg, files, feed, task, "running", {
-    poll_seq: runtime.poll_seq, started_at: started
-  });
+  receipt(cfg, task, "ack", { poll_seq: runtime.poll_seq, next_poll_at: runtime.next_poll_at, attempt: attempt });
+  receipt(cfg, task, "running", { poll_seq: runtime.poll_seq, started_at: started, attempt: attempt });
 
   var rec = logger.begin(task, commitSha);
   var ok = false, errorText = "", stack = "";
   try {
-    var src = feed.fetchRaw(cfg, commitSha, (cfg.commands_dir || "commands") + "/" + task.path);
+    var src = feed.fetchRaw(cfg, commitSha,
+      (cfg.commands_dir || "commands") + "/scripts/" + task.path.substring(task.path.lastIndexOf("/") + 1));
     var bytes = new java.lang.String(src).getBytes("UTF-8");
     if (sync.sha256Hex(bytes) !== task.sha256) {
       throw new Error("sha256 不符，丢弃不执行: " + task.path);
@@ -96,84 +105,138 @@ function runTask(cfg, task, commitSha, state, logger, runtime) {
 
   var finished = new Date().toISOString();
   var excerpt = rec.output.slice(-20).join("\n").slice(0, 4000);
-  receiptLib.write(cfg, files, feed, task, ok ? "done" : "fail", {
+  receipt(cfg, task, ok ? "done" : "fail", {
     poll_seq: runtime.poll_seq, started_at: started, finished_at: finished,
-    duration_ms: Date.now() - t0,
+    duration_ms: nowMs() - t0,
     exit: ok ? "ok" : (stack.indexOf("timeout") >= 0 ? "timeout" : "error"),
     error: errorText, stack: stack, log_excerpt: excerpt,
-    next_poll_at: runtime.next_poll_at
+    next_poll_at: runtime.next_poll_at, attempt: attempt
   });
 
-  return sync.markDone(state, task, commitSha, {
-    ok: ok, ms: Date.now() - t0, error: errorText
-  });
+  var result = { ok: ok, ms: nowMs() - t0, error: errorText, attempt: attempt };
+  if (ok) return { state: sync.markDone(state, task, commitSha, result), retry: null };
+
+  var d = policy.retryDecision(state, task, cfg.max_retries);
+  return {
+    state: sync.markFailed(state, task, commitSha,
+      { ms: result.ms, error: errorText, attempt: d.attempt }, !d.retry),
+    retry: d
+  };
 }
 
-function tick(cfg, state, runtime, logger) {
+function touchHeartbeat(cfg, runtime, dev, extra) {
+  var e = {
+    device_id: dev,
+    outbox_pending: outbox.size(cfg, files),
+    update_pending: !!selfupdate.pending(cfg, files)
+  };
+  if (extra) for (var k in extra) e[k] = extra[k];
+  var hb = heartbeat.make(cfg, runtime, e);
+  if (heartbeat.shouldWrite(lastHeartbeat, hb,
+      cfg.heartbeat_min_interval_ms || 1800000, nowMs())) {
+    heartbeat.write(cfg, files, feed, hb, outbox);
+    lastHeartbeat = hb;
+  }
+  return hb;
+}
+
+function tick(cfg, state, runtime, logger, dev) {
   if (busy) {
     if (typeof log !== "undefined") log("[cyber-hand] 本轮跳过：正在跑任务（single-flight）");
     return;
   }
-  var decision = pollLib.busyDecision(cfg, runtime, Date.now());
+  var decision = pollLib.busyDecision(cfg, runtime, nowMs());
   if (decision.skip) return;
   if (decision.stale) {
-    if (typeof log !== "undefined") log("[cyber-hand] 上一轮僵死超时，重置并写 fail 回执");
     var st = { task_id: runtime.running_task, path: runtime.running_task, sha256: "", commit: runtime.last_commit };
-    receiptLib.write(cfg, files, feed, st, "fail", {
-      poll_seq: runtime.poll_seq, exit: "timeout", error: "stale running beyond task_timeout_ms"
-    });
+    receipt(cfg, st, "fail", { poll_seq: runtime.poll_seq, exit: "timeout", error: "stale beyond task_timeout_ms" });
     runtime = pollLib.finish(runtime, false, "stale task", new Date().toISOString(), runtime.last_commit);
   }
 
   busy = true;
-  var commitSha = runtime.last_commit, hadWork = false, errText = "";
+  var commitSha = runtime.last_commit, hadWork = false, errText = "", skipped = [];
   try {
+    // 0) 先补传上次写失败的
+    var ob = outbox.flush(cfg, files, feed);
+    if (ob.sent && typeof log !== "undefined") log("[cyber-hand] 补传 " + ob.sent + " 条积压");
+
     var info = feed.latest(cfg);
     commitSha = info.sha;
+
+    // 1) 控制文件 + 模块自更新
+    var stopDoc = feed.optionalJson(cfg, commitSha, (cfg.commands_dir || "commands") + "/STOP.json");
+    var cancelDoc = feed.optionalJson(cfg, commitSha, (cfg.commands_dir || "commands") + "/cancel.json");
+    if (cfg.self_update) {
+      var mu = feed.optionalJson(cfg, commitSha, (cfg.commands_dir || "commands") + "/module/manifest.json");
+      var plan = selfupdate.plan(mu, cfg.module_version);
+      if (plan) {
+        var mk = selfupdate.apply(cfg, files, feed, commitSha, plan);
+        if (typeof log !== "undefined") log("[cyber-hand] 模块有新版 " + plan.to + "，已下载到 " + mk.dir + "，重启守护生效");
+      }
+    }
+
+    // 2) 拉指令清单
     var manifestText = feed.fetchRaw(cfg, commitSha,
       (cfg.commands_dir || "commands") + "/manifest.json");
     var manifest = JSON.parse(manifestText);
     if (manifest.commit_sha && manifest.commit_sha !== commitSha) {
       throw new Error("manifest 钉的 SHA 与 feed 不一致，跳过本轮");
     }
+
     var q = queueLib.dedup(queueLib.build(manifest, state));
-    runtime = pollLib.start(runtime, q.length ? q[0].task_id : "", new Date().toISOString());
+    var f = policy.filter(q, stopDoc, cancelDoc, nowMs());
+    skipped = f.skipped;
+    for (var si = 0; si < skipped.length; si++) {
+      receipt(cfg, skipped[si].task, "fail",
+        { poll_seq: runtime.poll_seq, exit: "skipped", error: skipped[si].why });
+    }
+    if (f.stopped && typeof log !== "undefined") log("[cyber-hand] 急停生效：" + policy.stop(stopDoc).reason);
+
+    runtime = pollLib.start(runtime, f.runnable.length ? f.runnable[0].task_id : "", new Date().toISOString());
     sync.saveRuntime(cfg, files, runtime);
 
-    for (var i = 0; i < q.length; i++) {
+    // 3) 逐条认领 → 执行
+    for (var i = 0; i < f.runnable.length; i++) {
+      var task = f.runnable[i];
+      var a = lease.acquire(cfg, files, feed, task, dev, commitSha, 1, nowMs());
+      if (!a.acquired) {
+        if (typeof log !== "undefined") log("[cyber-hand] 让出 " + task.task_id + "：" + a.reason);
+        continue;
+      }
       hadWork = true;
-      // 执行中即使到点也不再拉：busy=true 会让后续 tick 直接返回
-      state = runTask(cfg, q[i], commitSha, state, logger, runtime);
+      var out = runTask(cfg, task, commitSha, state, logger, runtime, dev, 1);
+      state = out.state;
+      lease.done(cfg, feed, task, dev, commitSha, 1, a.claim);
       sync.saveState(cfg, files, state);
-      runtime = pollLib.start(runtime, q[i].task_id, runtime.running_since);
-      sync.saveRuntime(cfg, files, runtime);
+      if (out.retry && typeof log !== "undefined") log("[cyber-hand] " + task.task_id + " " + out.retry.reason);
     }
   } catch (e) {
     errText = e.message || String(e);
     if (typeof log !== "undefined") log("[cyber-hand] 本轮异常: " + errText);
   } finally {
     var success = !errText;
-    var delay = pollLib.nextDelayMs(cfg, runtime, deviceSeed());
-    var nextIso = new Date(Date.now() + delay).toISOString();
+    var delay = pollLib.nextDelayMs(cfg, runtime, seed());
+    var nextIso = new Date(nowMs() + delay).toISOString();
     runtime = pollLib.finish(runtime, success, errText, nextIso, commitSha);
     sync.saveRuntime(cfg, files, runtime);
 
     var md = logger.flush();
     var day = logmod.day();
     putLog(cfg, md, day);
-    putState(cfg, state, runtime);
+    if (hadWork || !success || skipped.length) putState(cfg, state, runtime);
+    touchHeartbeat(cfg, runtime, dev, { queue_len: skipped.length });
     logger.records = [];
     busy = false;
 
-    // 跑完立刻 catch-up：刚执行时有新 commit 进来，不等下一个 15 分钟
     if (hadWork && success) {
-      timer = setTimeout(function () { tick(cfg, state, runtime, logger); }, 1500);
+      timer = setTimeout(function () { tick(cfg, state, runtime, logger, dev); }, 1500);
       return;
     }
-    timer = setTimeout(function () { tick(cfg, state, runtime, logger); }, delay);
+    timer = setTimeout(function () { tick(cfg, state, runtime, logger, dev); }, delay);
     if (typeof log !== "undefined") {
-      log("[cyber-hand] 下次抓取 " + runtime.next_poll_at +
-          "（间隔 " + Math.round(delay / 60000) + " 分钟，连续失败 " + runtime.consecutive_failures + "）");
+      log("[cyber-hand] 下次 " + runtime.next_poll_at +
+          "（" + Math.round(delay / 60000) + " 分钟，失败 " + runtime.consecutive_failures +
+          "，积压 " + outbox.size(cfg, files) + "）");
     }
   }
 }
@@ -183,6 +246,7 @@ function main() {
   if (!cfg.private_repo || !cfg.token) {
     if (typeof log !== "undefined") log("[cyber-hand] 私有中继仓必须在 config.json 填 fine-grained token");
   }
+  var dev = lease.deviceId(cfg, files);
   var state = sync.loadState(cfg, files);
   var runtime = sync.loadRuntime(cfg, files);
   var logger = new logmod.Logger(cfg, files);
@@ -190,9 +254,9 @@ function main() {
     if (typeof log !== "undefined") log("[cyber-hand] auto_execute=false");
     return;
   }
-  tick(cfg, state, runtime, logger);   // 启动立即抓一次
+  tick(cfg, state, runtime, logger, dev);
   if (typeof toast !== "undefined") {
-    toast("Cyber Hand v" + cfg.module_version + " 已启动 · 每 " +
+    toast("Cyber Hand v" + cfg.module_version + " 启动 · " + dev + " · 每 " +
           (cfg.poll_interval_minutes || 15) + " 分钟抓一次");
   }
 }
