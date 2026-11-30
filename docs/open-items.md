@@ -113,7 +113,7 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 | 409 / 401 / 500 路径 | ✅ outbox、lease、主脚本 F 场景覆盖 |
 | 真机抓到的 bug（mock 也复现） | ✅ ① `logger.out` 调全局 log 与 `capture` 互相递归 → `Maximum call stack size exceeded`；② 回执与心跳用了两套 device_id → 回流关联不上。都已修 |
 | AutoJs6 真机 / 模拟器跑守护 | ⬜ **仍没跑过**。mock 运行时再像也不是真机：无障碍、Doze、厂商杀后台、精确闹钟权限都验不了 |
-| 定制 APK 编译 | 🟡 **未交付，且当前无法复验**：上一轮 `assembleRelease` 过了、「自有 keystore 重签」挂了。本轮已修 `zipalign -f`、显式 `--v1/v2-signing-enabled`、加 `if: always()` 的 `custom-apk-diagnostics` artifact（build.log + sign.log + 目录树），不再依赖 git 推分支回传日志。**但凭证已失效，CI 没法重跑**，修改尚未验证 |
+| 定制 APK 编译 | ✅ **已交付**：`custom-apk` run `46455057567` 全步 success → `custom-v1.3` Release 挂 `CyberHand-Custom-v1.3.apk` 36.3 MB。根因不是签名，是 `globalApplicationId` 被当 namespace 用，整变量替换导致 R/KSP 换包、Kotlin `CompilationErrorException`（上一轮 2369 task / 13 分钟失败）。改为只覆盖 `defaultConfig.applicationId` + `resourcePackageName` 指回 namespace 后编译通过；`zipalign -f`、显式 v1/v2 签名、>1MB 校验、`apksigner verify` 均过 |
 
 ## 9. 凭证与信任 ⬜（工程项，不是禁令）
 
@@ -121,20 +121,20 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 |---|---|
 | 手机 `config.json` 明文 token | ⬜ 未加密；AutoJs6 里其他脚本可读 |
 | sha256 与 manifest 同仓自证 | ⬜ 改 manifest 即可改校验值；下一步应验 commit 签名或独立密钥验签 |
-| 细粒度 PAT 替换旧令牌 | 🔴 **已失效**：2026-11-30 复核 `GET /user` 返回 `401 Bad credentials`，沙盒里那把 `ghp_` 不能再用了。必须换新才能推送 / 出 Release / 触发 CI |
-| 一键同步 | ✅ `tools/publish.py`：填新 token 后自动验有效性 → push → 触发 `test-matrix / release / custom-apk` 三条工作流，并把 token 从 `.git/config` 抹掉 |
+| 细粒度 PAT 替换 | ✅ 已换成有效的 fine-grained PAT（无 `scopes` 字段），`GET /user` → `zjh1934`、两个仓都 200、私有仓 `private=true`。旧的两把（明文出现过的 `sk-` 与第一把 `ghp_`）请在平台撤销 |
+| 一键同步 | ✅ `tools/publish.py` 实跑通过：验有效性 → push → push 自身触发三条工作流 → 抹掉 `.git/config` 里的 token。v1.3 已同步上线 |
 | PAT 最小权限复核 | ⬜ 目前是单仓 Contents 读写，理论上能改 `commands/` |
 
 ---
 
 ## 下一轮优先级
 
-0. **换 token 并推送 v1.3**（第 9 组）——当前 GitHub 上还停在 v1.2，本地 v1.3 全绿但没同步。
-   生成新的 fine-grained PAT → 填 `.cyberhand/local.env` → `python3 tools/publish.py`。
-   这一步不做，后面 CI、Release、定制 APK 全都跑不了
-1. **真机跑一次**（第 8 组）——把 `setup.js` + `once.js` 在真 AutoJs6 上跑，抓真实日志。
+v1.3 的同步、测试、发版、定制 APK 都已闭环，剩下按这个顺序：
+
+1. **真机跑一次**（第 8 组）——把 `setup.js` + `once.js` 在真 AutoJs6 / 定制 APK 上跑，抓真实日志。
    这是唯一剩下的硬骨头：mock 再像，也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
-2. **看 `custom-apk-diagnostics` 修重签**——诊断 artifact 现在无论成败都会上传
-3. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
-4. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
-5. **commit 签名验真**（第 9 组）——目前 sha256 与 manifest 同仓自证
+2. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
+3. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
+4. **commit 签名验真 + 细粒度权限拆仓**（第 9 组）——目前 sha256 与 manifest 同仓自证，
+   且 `Contents: write` 是整仓粒度，做不到目录级隔离
+5. **撤销旧的两把凭证**——`sk-` 与第一把 `ghp_` 都曾在对话里明文出现，用完即弃

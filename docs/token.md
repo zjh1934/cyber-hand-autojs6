@@ -14,18 +14,18 @@
 
 **没做**：验 commit 的 GPG/SSH 签名，或用仓外一把独立公钥对 manifest 签名、手机只认那把钥匙。
 
-## 3. 替换成细粒度 PAT
+## 3. 细粒度 PAT（已生效）
 
-当前链路用的还是早前对话里那把 classic `ghp_`（全仓 scope 很宽）。
-该换成 **fine-grained PAT**：
+已换成 **fine-grained PAT**（`GET /user` 无 `scopes` 字段，账号 `zjh1934`）：
+两个仓都 200、`cyber-hand-scripts` 确认 `private=true`，用它完成了 v1.3 的 push、
+三条工作流触发、两个 Release 页与定制 APK 出包。沙盒侧存在 `.cyberhand/local.env`（权限 600），
+**不进仓库、不进交付包、不进任何日志**；`publish.py` 用完后立刻把 token 从 `.git/config` 抹掉。
 
-- 只选 `zjh1934/cyber-hand-scripts` 一个仓
-- Permissions → `Contents: Read and Write`（回执/日志/状态要写回）
-- 设过期（建议 90 天）
-- 生成后填进手机 `config.json`，同时替换沙盒 `.cyberhand/local.env` 的 `GH_TOKEN`
-- GitHub → Settings → Developer settings → Personal access tokens → 旧的那把删掉
+- 手机端 `config.json` 需要填同一把（或另发一把只给手机的），私有仓必填
+- 旧的两把凭证（`sk-` 与第一把 `ghp_`）都曾在对话里明文出现过，请在平台**撤销**
+- 建议给 PAT 设过期（90 天），到期换新的填回 `local.env` 即可，代码不用改
 
-**没做**：替换动作本身。填完不用改任何代码，`config.json` 一个字段的事。
+**仍没做**：手机端加密存储、目录级权限隔离（GitHub 的 Contents 权限是整仓粒度）。
 
 ## 4. PAT 权限复核
 

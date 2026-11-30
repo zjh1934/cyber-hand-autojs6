@@ -2,22 +2,23 @@
 
 在 **AutoJs6** 上加一层守护模块。上游 10396 个文件一行不改，编辑器、选择器、录制、打包、AI、插件、Compose 全保留。
 
-## 当前状态（重要）
+## 当前状态：v1.3 全链路已跑通
 
-**本地 v1.3 已全绿，但 GitHub 上仍停在 v1.2。** 原因：沙盒里那把 `ghp_` 令牌
-2026-11-30 复核返回 `401 Bad credentials`，已失效，无法 push / 出 Release / 触发 CI。
+换新令牌后三条工作流全绿，`custom-apk` 的 `assembleRelease → 自有 keystore 重签 → 发独立 Release` 每一步 success。
 
-- ✅ 已交付：本源码包 `cyber-hand-autojs6.zip`（v1.3，49+ 文件，凭证扫描干净）
-- ✅ 可下载：[v1.2 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/autojs6-v1.2)（上一版，模块版可用）
-- ⬜ **尚未生成**：`autojs6-v1.3` 与 `custom-v1.3` 两个 Release 页、定制版 APK
-- 🔧 换新的 fine-grained PAT 后跑 `python3 tools/publish.py`，一条命令同步 + 触发三条工作流
+- ✅ [autojs6-v1.3 Release](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/autojs6-v1.3)：官方宿主 APK 37.7 MB + `CyberHand-AutoJs6-Module-v1.3.zip`
+- ✅ [custom-v1.3 Release](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/custom-v1.3)：**`CyberHand-Custom-v1.3.apk` 36.3 MB**，包名 `com.cyberhand.assistant`、自有 `cyberhand.jks` 重签，覆盖安装不卸载
+- ✅ 源码包 `cyber-hand-autojs6.zip`（62 文件，凭证扫描干净）
+- ⬜ 仍没在真 AutoJs6 设备上跑过；见 [open-items.md](docs/open-items.md) 第 8 组
 
-## 下载（v1.2 可用 / v1.3 待同步）
+## 下载
 
-- `AutoJs6-official-universal.apk` — 官方宿主，包名 `org.autojs.autojs6` 固定
-- `CyberHand-AutoJs6-Module-v1.2.zip` — 上一版模块（v1.3 请用本源码包）
-- 定制版 `CyberHand-Custom-v*.apk` — `com.cyberhand.assistant` + 自有 `cyberhand.jks` 重签；
-  编译过了但重签步骤失败，修复已写入 workflow，**待 CI 复验**
+| 包 | 包名 | 用途 |
+|---|---|---|
+| `AutoJs6-official-universal.apk` + 模块 zip | `org.autojs.autojs6` | 官方宿主 + 守护模块，功能全保留 |
+| `CyberHand-Custom-v1.3.apk` | `com.cyberhand.assistant` | 定制版，固定签名，版本迭代直接覆盖装 |
+
+**定制版编译踩过的坑**：上游 `globalApplicationId` 同时被当 `namespace` 用，整变量替换会让 R / KSP 生成物换包、编译 13 分钟后报 `CompilationErrorException`。现只覆盖 `defaultConfig.applicationId`，namespace、类包名、插件 action 字符串一律不动。
 
 ## v1.3 做了什么：**保活换架构**
 
@@ -93,9 +94,9 @@ JS/Python 语法检查、三份 workflow YAML 解析、定制版 patch 脚本双
 - `test_setup_runtime.js` 跑装机脚本 5 例
 - `test_keepalive.js` 20 例（主路径契约 + 备选 AlarmManager 纯函数）
 
-**诚实口径**：这些是 mock 运行时，**真机仍没跑过**；`test_feed_contract` 的 API 对账因
-令牌失效跳过 2 项。GitHub 上 `test-matrix` 最近一次成功跑的是 v1.2，v1.3 待令牌恢复后重跑。
-见 `open-items.md` 第 8、9 组。
+**诚实口径**：这些是 mock 运行时，**真机仍没跑过**。GitHub 上 v1.3 的
+`test-matrix` 8 个 job 全绿（`feed-contract` 用新令牌真出网对账通过），
+`release` 与 `custom-apk` 也都是 success。见 `open-items.md` 第 8 组。
 
 ## 仓库
 
