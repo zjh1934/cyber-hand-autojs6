@@ -34,6 +34,7 @@
 |---|---|---|
 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` | Atom | **最稳**，GitHub 官方生成，任何阅读器都认 |
 | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json` | JSON Feed 1.1 | 带 `title` / `items` / `attachments`，APK 作附件 |
+| `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/update.json` | 同上 | raw 偶发超时/缓存时用这个 |
 
 - `update.json` 是合规 **JSON Feed 1.1**（不是自定义清单）：顶层有 `version: https://jsonfeed.org/version/1.1` 与 `title`，每条 item 带 `id / title / url / date_published / content_text`，安装包放在 `attachments[].url`；机器字段放 `_cyber_hand` 扩展里
 - raw 有约 5 分钟 CDN 缓存，刚 push 完稍等再「验证」，或地址后加 `?v=2` 破缓存
