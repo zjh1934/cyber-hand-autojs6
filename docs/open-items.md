@@ -1,8 +1,11 @@
 # 未竟事项清单 · v1.1 → v1.3
 
 逐版把「真正要长期自己跑」还缺的东西全部摊开，标清状态。不粉饰：没做的就写没做。
-当前版本 **v1.3**：保活改用 AutoJs6 自带 `tasks` 模块的单轮架构，真机模拟已跑通；
-仍未在真设备与真 CI 定制编译上验证，见第 8、9 组。
+当前版本 **v1.3**：收敛成「一个中转仓 + 一个软件仓 + 一个 APK」。
+多建的 `cyber-hand-app` 仓库已删，模块版那一套 Release/tag 全清，只剩 `build-app.yml` 一条发版线。
+**2026-12-01 修了装不上的 -991**：旧版 `assembleRelease` 后按路径排序挑包，`inrt/` 排在 `app/` 后面，
+挑中 32 位 inrt 分包；现只 `assembleAppRelease` + 精确取 `*-universal.apk` + 硬校验 `lib/arm64-v8a/`。
+仍未在真设备验证，见第 8 组。
 
 ## 状态记号
 
@@ -113,7 +116,7 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 | 409 / 401 / 500 路径 | ✅ outbox、lease、主脚本 F 场景覆盖 |
 | 真机抓到的 bug（mock 也复现） | ✅ ① `logger.out` 调全局 log 与 `capture` 互相递归 → `Maximum call stack size exceeded`；② 回执与心跳用了两套 device_id → 回流关联不上。都已修 |
 | AutoJs6 真机 / 模拟器跑守护 | ⬜ **仍没跑过**。mock 运行时再像也不是真机：无障碍、Doze、厂商杀后台、精确闹钟权限都验不了 |
-| 定制 APK 编译 | ✅ **已交付**：`custom-apk` run `46455057567` 全步 success → `custom-v1.3` Release 挂 `CyberHand-Custom-v1.3.apk` 36.3 MB。根因不是签名，是 `globalApplicationId` 被当 namespace 用，整变量替换导致 R/KSP 换包、Kotlin `CompilationErrorException`（上一轮 2369 task / 13 分钟失败）。改为只覆盖 `defaultConfig.applicationId` + `resourcePackageName` 指回 namespace 后编译通过；`zipalign -f`、显式 v1/v2 签名、>1MB 校验、`apksigner verify` 均过 |
+| 定制 APK 编译 | ✅ 编译链路已跑通（run `46455057567`）：根因是 `globalApplicationId` 被当 namespace 用，整变量替换导致 R/KSP 换包、Kotlin `CompilationErrorException`。改为只覆盖 `defaultConfig.applicationId` + `resourcePackageName` 指回 namespace 后通过。<br>⚠️ **但那一轮产出的包挑错了**（`AutoJs6.inrt` 32 位分包，64 位机 -991 装不上），已删掉全部旧 Release。现 `build-app.yml` 只 `assembleAppRelease`、精确取 universal、校验 `lib/arm64-v8a/`，正在重出包 |
 
 ## 9. 凭证与信任 ⬜（工程项，不是禁令）
 
@@ -122,19 +125,18 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 | 手机 `config.json` 明文 token | ⬜ 未加密；AutoJs6 里其他脚本可读 |
 | sha256 与 manifest 同仓自证 | ⬜ 改 manifest 即可改校验值；下一步应验 commit 签名或独立密钥验签 |
 | 细粒度 PAT 替换 | ✅ 已换成有效的 fine-grained PAT（无 `scopes` 字段），`GET /user` → `zjh1934`、两个仓都 200、私有仓 `private=true`。旧的两把（明文出现过的 `sk-` 与第一把 `ghp_`）请在平台撤销 |
-| 一键同步 | ✅ `tools/publish.py` 实跑通过：验有效性 → push → push 自身触发三条工作流 → 抹掉 `.git/config` 里的 token。v1.3 已同步上线 |
+| 一键同步 | ✅ `tools/publish.py` 实跑通过：验有效性 → push → 触发 `test-matrix` 与 `build-app` 两条工作流 → 抹掉 `.git/config` 里的 token |
 | PAT 最小权限复核 | ⬜ 目前是单仓 Contents 读写，理论上能改 `commands/` |
 
 ---
 
 ## 下一轮优先级
 
-v1.3 的同步、测试、发版、定制 APK 都已闭环，剩下按这个顺序：
-
-1. **真机跑一次**（第 8 组）——把 `setup.js` + `once.js` 在真 AutoJs6 / 定制 APK 上跑，抓真实日志。
-   这是唯一剩下的硬骨头：mock 再像，也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
-2. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
-3. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
-4. **commit 签名验真 + 细粒度权限拆仓**（第 9 组）——目前 sha256 与 manifest 同仓自证，
-   且 `Contents: write` 是整仓粒度，做不到目录级隔离
-5. **撤销旧的两把凭证**——`sk-` 与第一把 `ghp_` 都曾在对话里明文出现，用完即弃
+1. **`build-app` 重出包并真机装一次**——确认 `CyberHand-v1.3.apk` 是 app flavor universal、
+   含 `lib/arm64-v8a/`、不再报 -991。这是当前最硬的一条：包都装不上，后面全白搭
+2. **真机跑守护**（第 8 组）——`setup.js` + `once.js` 在真机跑一轮，抓真实日志回来。
+   mock 再像也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
+3. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
+4. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
+5. **commit 签名验真**（第 9 组）——目前 sha256 与 manifest 同仓自证
+6. **撤销旧的两把凭证**——`sk-` 与第一把 `ghp_` 都曾在对话里明文出现，用完即弃

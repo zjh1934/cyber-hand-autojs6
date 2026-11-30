@@ -12,7 +12,7 @@ import json, os, subprocess, sys, urllib.request, urllib.error
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OWNER, REPO = "zjh1934", "cyber-hand-autojs6"
-WORKFLOWS = ["test-matrix.yml", "release.yml", "custom-apk.yml"]
+WORKFLOWS = ["test.yml", "build-app.yml"]
 
 
 def token():
@@ -96,8 +96,8 @@ def main():
     except Exception as e:
         print("  （runs 列表读取失败:", str(e)[:80], "）")
 
-    print("\n完成。Actions 页看 test-matrix / release / custom-apk 三个结果；")
-    print("custom-apk 的 custom-apk-diagnostics artifact 里有 build.log 与 sign.log。")
+    print("\n完成。Actions 页看 test-matrix 与 build-app 两个结果；")
+    print("build-app 出唯一一个 CyberHand-v*.apk，诊断在 build-diagnostics artifact。")
     return 0
 
 

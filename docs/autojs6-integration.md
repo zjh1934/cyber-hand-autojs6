@@ -8,9 +8,11 @@
 本次二开**没有 fork 后改源码**，而是加一个纯 JS 模块：
 
 ```
-上游源码（一行不动）
+上游源码（Kotlin/Java 一行不动）
    + app/src/main/assets-app/cyber-hand/   ← 新增目录，放 daemon/ 与 scripts/
-   = 定制版 AutoJs6
+   + defaultConfig.applicationId = com.cyberhand.assistant
+   + 固定 keystore 重签
+    = CyberHand-v1.3.apk   ← 唯一一个软件
 ```
 
 CI 里的 `test_upstream_unchanged.py` 会 clone 上游、列出全部 tree，
@@ -23,9 +25,9 @@ AutoJs6 的扩展生态本来就建在 JS 上：`engines`、`timers`、`files`�
 `app`、`device`、`auto.waitFor()`、选择器、悬浮窗、打包 APK 全都是它暴露给脚本的运行时 API。
 在它上面加功能，最自然的方式就是再加一个脚本 —— 这样：
 
-- 宿主所有功能原样可用，连签名/包名都不用动
-- 模块坏了只影响守护脚本，AutoJs6 本体照常用
-- 迭代不用重编万文件工程，push 一个 js 就是新版本
+- 宿主所有功能原样可用；只改 `defaultConfig.applicationId` 与签名，`namespace` 与类包名一律不动
+- 守护脚本坏了只影响守护层，AutoJs6 本体照常用
+- overlay 已编进 assets，改 JS → 改 `VERSION` → push → CI 重编出唯一 APK
 
 ## 用到的上游 API 对照
 
@@ -69,5 +71,5 @@ Content-Type `application/atom+xml`，实测 200、含 `<feed>` / `<entry>`、�
 
 ## 版本迭代
 
-`VERSION` 从 1.0 起。改模块 → 改 `VERSION` → push → CI 重跑测试矩阵 + 重出 Release 页。
+`VERSION` 从 1.0 起。改 overlay → 改 `VERSION` → push → CI 重跑测试矩阵 + 重编唯一 APK 发 `v<VERSION>` 页。
 宿主包名固定 `org.autojs.autojs6`（官方 APK），模块覆盖更新不用卸载重装。

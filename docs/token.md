@@ -18,7 +18,7 @@
 
 已换成 **fine-grained PAT**（`GET /user` 无 `scopes` 字段，账号 `zjh1934`）：
 两个仓都 200、`cyber-hand-scripts` 确认 `private=true`，用它完成了 v1.3 的 push、
-三条工作流触发、两个 Release 页与定制 APK 出包。沙盒侧存在 `.cyberhand/local.env`（权限 600），
+测试矩阵与唯一一条发版线（一个 Release 页、一个 APK）。沙盒侧存在 `.cyberhand/local.env`（权限 600），
 **不进仓库、不进交付包、不进任何日志**；`publish.py` 用完后立刻把 token 从 `.git/config` 抹掉。
 
 - 手机端 `config.json` 需要填同一把（或另发一把只给手机的），私有仓必填

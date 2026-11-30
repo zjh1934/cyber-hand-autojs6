@@ -1,0 +1,142 @@
+name: build-app
+
+# 唯一发版线。一个仓 = 一个软件 = 一个 APK。
+# 底座是 AutoJs6 上游 app flavor，把 cyber-hand overlay 挂进去，只产 universal 包。
+#
+# 2026-12-01 修复（装不上 -991 的根因）：
+#   旧版用 `assembleRelease` + `find ... | sort | tail -1` 挑包，
+#   排序后 inrt/ 排在 app/ 后面，结果挑中了 AutoJs6.inrt 的 32 位分包 →
+#   64 位-only 机器报「未适配本机 64 位处理器」。
+#   现在只 assembleAppRelease，精确取 *-universal.apk，并校验 lib/arm64-v8a/ 必须存在。
+
+on:
+  workflow_dispatch: {}
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 55
+    steps:
+      - uses: actions/checkout@v4
+        with: { path: mod }
+
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: android-actions/setup-android@v3
+        continue-on-error: true
+
+      - name: SDK
+        run: |
+          SM="${ANDROID_HOME:-/usr/local/lib/android/sdk}/cmdline-tools/latest/bin/sdkmanager"
+          [[ -x "$SM" ]] || SM="$(command -v sdkmanager)"
+          yes | "$SM" --licenses > /dev/null 2>&1 || true
+          "$SM" "platforms;android-35" "build-tools;35.0.0" "platform-tools" > /dev/null || true
+
+      - name: clone 上游 AutoJs6
+        run: git clone --depth 1 https://github.com/SuperMonster003/AutoJs6.git /tmp/up
+
+      - name: 固定 applicationId + 挂 overlay + 拷 keystore
+        run: python3 mod/custom-apk/patch_upstream.py /tmp/up "$PWD/mod"
+
+      - name: 确认 namespace 未动
+        run: |
+          grep -n 'applicationId = "com.cyberhand.assistant"' /tmp/up/app/build.gradle.kts
+          grep -n 'namespace = globalApplicationId' /tmp/up/app/build.gradle.kts
+          grep -n 'val globalApplicationId = "org.autojs.autojs6"' /tmp/up/app/build.gradle.kts
+
+      # 只构建 app flavor。绝不 assembleRelease（那会连带产 inrt 变体）。
+      - name: assembleAppRelease
+        working-directory: /tmp/up
+        run: |
+          set -o pipefail
+          chmod +x ./gradlew || true
+          ./gradlew assembleAppRelease --no-daemon --stacktrace 2>&1 | tee /tmp/build.log | tail -80
+
+      - name: 精确取 universal 包并校验 64 位，再用固定 keystore 重签
+        id: sign
+        run: |
+          exec > >(tee -a /tmp/sign.log) 2>&1
+          set -euo pipefail
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          OUT=/tmp/up/app/build/outputs/apk/app/release
+          echo "--- app/release 产物 ---"
+          find "$OUT" -type f -name '*.apk' | sort || true
+          SRC=$(find "$OUT" -maxdepth 1 -type f -name '*-universal.apk' | head -1)
+          if [ -z "$SRC" ] || [ ! -f "$SRC" ]; then
+            echo "::error::没找到 app flavor 的 universal APK"; exit 1
+          fi
+          case "$SRC" in
+            *inrt*) echo "::error::挑到 inrt 变体，拒绝"; exit 1 ;;
+          esac
+          echo "选中: $SRC ($(stat -c%s "$SRC") bytes)"
+          # 64 位硬校验：没有 arm64-v8a 原生库就不发版
+          if ! unzip -l "$SRC" | grep -q 'lib/arm64-v8a/'; then
+            echo "::error::APK 缺少 lib/arm64-v8a/，64 位机器装不上"; exit 1
+          fi
+          echo "✅ 含 lib/arm64-v8a/"
+          if [ "$(stat -c%s "$SRC")" -lt 1000000 ]; then
+            echo "::error::APK 体积异常"; exit 1
+          fi
+          BT=$(find "$SDK/build-tools" -maxdepth 2 -type f -name zipalign | sort | tail -1)
+          APKSIGNER=$(find "$SDK/build-tools" -maxdepth 2 -type f -name apksigner | sort | tail -1)
+          [ -n "$BT" ] && [ -n "$APKSIGNER" ] || { echo "::error::签名工具缺失"; exit 1; }
+          V=$(tr -d ' \r\n' < mod/VERSION)
+          "$BT" -f -p 4 "$SRC" /tmp/aligned.apk
+          "$APKSIGNER" sign \
+            --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled false \
+            --ks mod/cyberhand.jks --ks-pass pass:cyberhand123 \
+            --key-pass pass:cyberhand123 \
+            --out "CyberHand-v$V.apk" /tmp/aligned.apk
+          "$APKSIGNER" verify --print-certs "CyberHand-v$V.apk" | head -8
+          unzip -l "CyberHand-v$V.apk" | grep -q 'lib/arm64-v8a/' || { echo "::error::重签后丢了 64 位库"; exit 1; }
+          echo "version=$V" >> "$GITHUB_OUTPUT"
+          echo "✅ CyberHand-v$V.apk ($(stat -c%s "CyberHand-v$V.apk") bytes)"
+
+      - name: 发唯一 Release 页
+        if: steps.sign.outcome == 'success'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ steps.sign.outputs.version }}
+          name: Cyber Hand v${{ steps.sign.outputs.version }}
+          body: |
+            ## 一个软件，一个包
+
+            以 **AutoJs6 6.8.0** 为底座，在上面加自动抓取指令 / 排队执行 / 回执 / 日志导出 / 保活。
+            原有编辑器、选择器、录制、打包、AI、插件、Compose 全部保留。
+
+            - 包名 `com.cyberhand.assistant`（固定，覆盖安装不卸载）
+            - 签名 仓内 `cyberhand.jks`（固定）
+            - **universal 包，含 arm64-v8a / armeabi-v7a / x86 / x86_64**，64 位机器直接装
+            - 中继仓 `cyber-hand-scripts`（私有）：`commands/` 我写，`receipts/ logs/ state/` 手机写
+
+            装完在 AutoJs6 里跑一次 `daemon/setup.js`，按打印的清单开权限，之后闹钟自己拉起 `once.js`。
+          files: CyberHand-v*.apk
+          generate_release_notes: true
+
+      - uses: actions/upload-artifact@v4
+        if: steps.sign.outcome == 'success'
+        with:
+          name: CyberHand-apk
+          path: CyberHand-v*.apk
+          if-no-files-found: error
+
+      - name: 上传诊断（无论成败）
+        if: always()
+        run: |
+          mkdir -p /tmp/diag
+          cp /tmp/build.log /tmp/diag/build.log 2>/dev/null || echo "(无 build.log)" > /tmp/diag/build.log
+          cp /tmp/sign.log  /tmp/diag/sign.log  2>/dev/null || echo "(无 sign.log)"  > /tmp/diag/sign.log
+          { echo "=== app/release ==="; find /tmp/up/app/build/outputs/apk/app/release -type f 2>/dev/null || true;
+            echo "=== 全部 apk（应无 inrt）==="; find /tmp/up/app/build/outputs/apk -type f -name '*.apk' 2>/dev/null || true;
+          } > /tmp/diag/tree.txt
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: build-diagnostics
+          path: /tmp/diag/*
+          if-no-files-found: warn

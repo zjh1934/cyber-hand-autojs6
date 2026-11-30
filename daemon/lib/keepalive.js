@@ -5,8 +5,8 @@
 //   once.js 跑一轮 → clearPending 清旧 → scheduleNext 排下一次 → 进程退出。
 //   进程被杀 / Doze / 开机都由系统调度恢复，不需要前台服务、不需要常驻 setInterval。
 //
-// 备选路径（定制版 APK / 非 AutoJs6 宿主）：本文件下半段的 AlarmManager 纯函数与
-//   custom-apk/kotlin 里的 CyberHandService 是一套，仅在宿主没有 tasks 模块时才用。
+// 备选路径（宿主没有 tasks 模块时）：本文件下半段的 AlarmManager 纯函数与
+//   custom-apk/kotlin 里的 CyberHandService 是一套，默认不启用。
 //
 // 所有「算时间 / 计划」的部分抽成纯函数，tests/test_keepalive.js 在 Node 里验证；
 // 端到端由 tests/test_once_runtime.js、test_setup_runtime.js 在 mock 运行时里跑主脚本。
@@ -232,7 +232,7 @@ function foregroundPolicy(cfg) {
     needed: false,
     service: "com.cyberhand.assistant.CyberHandService",
     notification_channel: "cyber-hand-keepalive",
-    why: "主路径单轮即退不需要前台服务；仅定制版常驻时安卓 8+ 需 startForegroundService"
+    why: "主路径单轮即退不需要前台服务；仅宿主常驻时安卓 8+ 需 startForegroundService"
   };
 }
 

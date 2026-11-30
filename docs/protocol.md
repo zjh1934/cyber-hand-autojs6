@@ -118,14 +118,18 @@ duration_ms / exit / error / stack / log_excerpt / next_poll_at`。
 
 ## 包名与签名
 
-| 形态 | applicationId | 签名 | 覆盖安装 |
-|---|---|---|---|
-| 模块版 | `org.autojs.autojs6`（官方宿主） | 官方签名 | 同签名直接覆盖 |
-| 定制版 | `com.cyberhand.assistant` | 自有 `cyberhand.jks` | 固定不卸载 |
+只有一个软件、一个包：
 
-模块版装的是官方 AutoJs6 APK + `daemon/` 模块，包名天然固定，不会变。
-定制版由 `custom-apk.yml` 改 `globalApplicationId` 并换自有 keystore 编出，
-从 `VERSION = 1.2` 起迭代，改 VERSION push 即出下一版。
+| 项 | 值 |
+|---|---|
+| applicationId | `com.cyberhand.assistant` |
+| 签名 | 仓内 `cyberhand.jks`（固定） |
+| ABI | universal，含 `arm64-v8a` |
+| 迭代 | 改 `VERSION` push 即出下一版，直接覆盖安装 |
+
+`build-app.yml` 用 `assembleAppRelease` 编出 app flavor 的 universal 包再重签。
+上游 `namespace`（`org.autojs.autojs6`）、类包名、插件 action 字符串一律不动 ——
+动 namespace 会让 R / KSP 生成物换包，Kotlin 编译直接失败。
 
 ## v1.2 增量（v1.1 只有主链路）
 
@@ -177,8 +181,8 @@ once.js（单轮，跑完退出）
 - 心跳新增 `mode / keepalive / paused`；回执与心跳统一 `device_id`，型号另存 `hardware`
 - 本地 `round.lock` 写入非原子，极端并发靠仓库 `claims` 先写先得兜底，不会重复执行同一任务
 
-**装机步骤改为**：装官方 APK → 解压模块 → 填 `config.json` → 运行 **setup.js** 一次 →
-按打印清单开权限。之后不用再手动运行 `once.js`，闹钟会自己拉。
+**装机步骤**：装 `CyberHand-v1.3.apk`（overlay 已编进 assets）→ 填 `config.json` →
+运行 **setup.js** 一次 → 按打印清单开权限。之后不用再手动运行 `once.js`，闹钟会自己拉。
 
 **新增控制项**：`commands/PAUSE.json`（`enabled=true` 暂停，拉长到 60 分钟再醒）、
 manifest 每条可带 `depends_on: ["task_id"]`（前置失败则下游跳过并写 `fail/skipped`）。
