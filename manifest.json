@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "generated_at": "",
+  "commit_sha": "",
+  "note": "commit_sha 由 publish job 钉死；scripts[].sha256 与文件逐字节一致，tests/test_manifest.py 会校验。",
+  "assistant_state": "",
+  "scripts": [
+    {
+      "path": "scripts/hello.js",
+      "sha256": "e65dd6da2cf4ac926ff7d5c3590f877d51a688d4e737ca71f0e42e0e4e3f4f7d",
+      "desc": "示例：自动执行后写一条日志"
+    }
+  ]
+}

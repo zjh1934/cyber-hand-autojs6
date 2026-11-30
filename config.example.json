@@ -1,0 +1,15 @@
+{
+  "owner": "zjh1934",
+  "repo": "cyber-hand-scripts",
+  "branch": "main",
+  "token": "",
+  "interval_minutes": 15,
+  "scripts_dir": "scripts",
+  "logs_dir": "logs",
+  "state_file": "executed.json",
+  "auto_execute": true,
+  "log_to_repo": true,
+  "log_repo_path": "logs",
+  "feed_mode": "api",
+  "user_agent": "cyber-hand-autojs6/1.0"
+}
