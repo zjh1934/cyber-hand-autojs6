@@ -28,11 +28,16 @@
 
 ## 订阅地址
 
-**软件版本订阅**（公开、免 token，APP 检查更新用）：
-`https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json`
+**软件版本订阅**（公开、免 token，粘进 RSS 阅读器即可）：
 
-- 同内容备用：`https://github.com/zjh1934/cyber-hand-autojs6/releases.atom`
-- raw 有约 5 分钟 CDN 缓存，发新版后稍等再拉
+| 地址 | 格式 | 说明 |
+|---|---|---|
+| `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` | Atom | **最稳**，GitHub 官方生成，任何阅读器都认 |
+| `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json` | JSON Feed 1.1 | 带 `title` / `items` / `attachments`，APK 作附件 |
+
+- `update.json` 是合规 **JSON Feed 1.1**（不是自定义清单）：顶层有 `version: https://jsonfeed.org/version/1.1` 与 `title`，每条 item 带 `id / title / url / date_published / content_text`，安装包放在 `attachments[].url`；机器字段放 `_cyber_hand` 扩展里
+- raw 有约 5 分钟 CDN 缓存，刚 push 完稍等再「验证」，或地址后加 `?v=2` 破缓存
+- 别把 `commits/main` 填进阅读器：那是私有仓指令接口，要 PAT 且不是 feed
 
 **指令订阅**（私有中继，手机 `config.json` 里填 `owner / repo / branch / token`，代码拼成）：
 `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main`
