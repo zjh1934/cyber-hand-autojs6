@@ -116,7 +116,7 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 | 409 / 401 / 500 路径 | ✅ outbox、lease、主脚本 F 场景覆盖 |
 | 真机抓到的 bug（mock 也复现） | ✅ ① `logger.out` 调全局 log 与 `capture` 互相递归 → `Maximum call stack size exceeded`；② 回执与心跳用了两套 device_id → 回流关联不上。都已修 |
 | AutoJs6 真机 / 模拟器跑守护 | ⬜ **仍没跑过**。mock 运行时再像也不是真机：无障碍、Doze、厂商杀后台、精确闹钟权限都验不了 |
-| 定制 APK 编译 | ✅ 编译链路已跑通（run `46455057567`）：根因是 `globalApplicationId` 被当 namespace 用，整变量替换导致 R/KSP 换包、Kotlin `CompilationErrorException`。改为只覆盖 `defaultConfig.applicationId` + `resourcePackageName` 指回 namespace 后通过。<br>⚠️ **但那一轮产出的包挑错了**（`AutoJs6.inrt` 32 位分包，64 位机 -991 装不上），已删掉全部旧 Release。现 `build-app.yml` 只 `assembleAppRelease`、精确取 universal、校验 `lib/arm64-v8a/`，正在重出包 |
+| 定制 APK 编译 | ✅ 编译链路已跑通（run `46455057567`）：根因是 `globalApplicationId` 被当 namespace 用，整变量替换导致 R/KSP 换包、Kotlin `CompilationErrorException`。改为只覆盖 `defaultConfig.applicationId` + `resourcePackageName` 指回 namespace 后通过。<br>⚠️ **但那一轮产出的包挑错了**（`AutoJs6.inrt` 32 位分包，64 位机 -991 装不上），已删掉全部旧 Release。<br>✅ **已修并验证**：`build-app` run `46471168577` 全步 success → 唯一 `v1.3` Release 挂 `CyberHand-v1.3.apk` 38.1 MB；只 `assembleAppRelease`、精确取 `*-universal.apk`、CI 内硬校验 `lib/arm64-v8a/`（含重签后二次校验） |
 
 ## 9. 凭证与信任 ⬜（工程项，不是禁令）
 
@@ -132,8 +132,8 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 
 ## 下一轮优先级
 
-1. **`build-app` 重出包并真机装一次**——确认 `CyberHand-v1.3.apk` 是 app flavor universal、
-   含 `lib/arm64-v8a/`、不再报 -991。这是当前最硬的一条：包都装不上，后面全白搭
+1. ✅ **包已重出**：`v1.3` 唯一 Release，`CyberHand-v1.3.apk` 38.1 MB，CI 内已校验含
+   `lib/arm64-v8a/`。**剩下的是你真机装一次**，确认不再报 -991
 2. **真机跑守护**（第 8 组）——`setup.js` + `once.js` 在真机跑一轮，抓真实日志回来。
    mock 再像也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
 3. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
