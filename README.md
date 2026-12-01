@@ -37,13 +37,21 @@ state/heartbeat.json · shots/
 
 **没有 ntfy、没有 Webhook、没有本地 HTTP 端口、没有第二个 APP。**
 
-## 软件里有什么
+## 先看清链路，再谈保活
 
-- **打开即自启**：`FirstRun` 首次弹一次 PAT → `BootService` 释放 assets → `ShortcutActivity` 拉起 `agent.js` → 立刻抓一轮
-- **脚本能力完整**：官方 AutoJs6 v6.8.0 universal 原包重签，上游 10396 文件一行未删；编辑器/选择器/录制/打包/AI/插件/Compose 全在，脚本列表也能手动跑任意 js
-- **日志排错**：APP 内「赛博助手日志」页可看、清空、导出分享；本地滚动日志自动 PUT 回私有仓 `logs/`
-- **保活**：开机广播 / 宿主 `IntentTaskDatabase` / JobScheduler 看门狗三条并行
-- **兜底**：厂商拦后台启动时发一条可点击通知，点一下拉起
+**本阶段的重点是「我能给它什么、它能回我什么」**，见 **[v2/CAPABILITIES.md](v2/CAPABILITIES.md)**：
+下行任意 JS / 配置 / 数据 / 控制字，上行四阶段回执 / 任意 `results/` / 截图 / 日志 / 心跳。
+脚本 eval 进 AutoJs6，全部 API 可用，所以能力不是一张固定表，是无限种可能。
+
+链路已用 `tools/device_sim.js` 跑过**两轮接力实证**（我发→它回→我读→再发→它再回），
+`tools/read_relay.py` 能把 `results/` 摊开成我下一步的输入。
+
+- **脚本能力完整**：官方 AutoJs6 v6.8.0 universal 原包重签，上游 10396 文件一行未删；编辑器/选择器/录制/打包/AI/插件/Compose 全在
+- **日志排错**：APP 内日志页可看、清空、导出分享；本地滚动日志自动 PUT 回 `logs/`
+- **打开即自启**：`FirstRun` 首次弹一次 PAT → `ShortcutActivity` 拉起 `agent.js` → 立刻抓一轮
+
+保活（开机广播 / `IntentTaskDatabase` / JobScheduler / 兜底通知）已在包里，但那是**后面**
+让链路一直活着的工程问题，不在这个阶段反复折腾。链路不通，常驻进程也只是不会说话。
 
 ## 下载
 
