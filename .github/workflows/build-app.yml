@@ -84,7 +84,7 @@ jobs:
           ck("不用 http.put / http.get", "http.put(" not in code and "http.get(" not in code)
           ck("HTTP 全用 java.net.URL", "java.net.URL(" in code and "openConnection()" in code)
           ck("原始字节读流（不破坏 sha256）", "ByteArrayOutputStream" in code
-             and "stream.read(buf)" in code)
+             and "stream.read()" in code)
           ck("不用 setInterval", "setInterval(" not in code and "clearInterval(" not in code)
           ck("主循环 while(true)+Java sleep", "while (true)" in code
              and "java.lang.Thread.sleep" in code)
