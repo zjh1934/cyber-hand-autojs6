@@ -1,0 +1,59 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Cyber Hand 版本发布",
+  "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
+  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v3.json",
+  "description": "一个软件、一个 APK。v2.1：我随时发一条 pull_logs 指令，设备就把新增日志（含 APP Java 层镜像）增量写回 results/，我 read_relay.py 直接读到，不需要用户甩日志。抓取频率由我下发的 manifest 远程改成 2 分钟。开机不再覆盖已填 PAT。task.paths 可指定任意文件读全设备数据。",
+  "language": "zh-CN",
+  "authors": [
+    {
+      "name": "Cyber Hand"
+    }
+  ],
+  "items": [
+    {
+      "id": "cyber-hand-v2.1",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.1.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.1",
+      "title": "CyberHand-v2.1.apk",
+      "date_published": "2026-12-01T04:10:00+08:00",
+      "summary": "v2.1：我主动发指令读增量日志，APP Java 日志已镜像可远程取",
+      "content_text": "v2.1：我随时发一条 pull_logs 指令，设备就把新增日志（含 APP Java 层镜像）增量写回 results/，我 read_relay.py 直接读到，不需要用户甩日志。抓取频率由我下发的 manifest 远程改成 2 分钟。开机不再覆盖已填 PAT。task.paths 可指定任意文件读全设备数据。\n\n底座仍是官方 AutoJs6 v6.8.0 universal 原包，上游 10396 文件一行未删，含 arm64-v8a。条目 url 直接指向 APK 二进制（无 302、非 HTML）。",
+      "tags": [
+        "android",
+        "autojs6",
+        "release",
+        "v2",
+        "v2.1"
+      ],
+      "attachments": [
+        {
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.1.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.1.apk"
+        },
+        {
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.1/CyberHand-v2.1.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.1.apk（GitHub Release 直链，会 302）"
+        }
+      ],
+      "_cyber_hand": {
+        "schema": 1,
+        "app": "Cyber Hand",
+        "package": "com.cyberhand.assistant",
+        "version": "2.1",
+        "version_code": 6,
+        "abi": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "min_android": "8.0",
+        "signature": "fixed: cyberhand.jks",
+        "relay_repo": "zjh1934/cyber-hand-scripts (private)"
+      }
+    }
+  ]
+}

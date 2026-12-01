@@ -83,9 +83,53 @@
         catch (e) { return ""; }
     }
 
+    /**
+     * v2.1：列出所有能被指令读回的日志源。
+     * 含 agent 自己的 md，也含 v2.1 起 AppLogStore 镜像过来的 app-*.log（APP Java 层日志）。
+     */
+    function sources() {
+        var out = [];
+        try {
+            var list = files.listDir(LOG_DIR) || [];
+            for (var i = 0; i < list.length; i++) {
+                var n = list[i];
+                if (/\.md$/.test(n) || /^app-.*\.log$/.test(n)) {
+                    out.push({ path: LOG_DIR + "/" + n,
+                               kind: /^app-/.test(n) ? "app-java" : "agent-js" });
+                }
+            }
+        } catch (e) {}
+        out.sort(function (a, b) { return a.path < b.path ? -1 : (a.path > b.path ? 1 : 0); });
+        return out;
+    }
+
+    /**
+     * v2.1：按字节/字符偏移做增量读取。cursor = { "文件绝对路径": 上次读到的位置 }。
+     * 文件被清空或轮转（off > 当前长度）时从头重读并标 reset，不会静默丢日志。
+     * 我随时发一条 pull_logs 指令，就只拿到「新增的那一段」。
+     */
+    function readSince(cursor) {
+        cursor = cursor || {};
+        var chunks = [], next = {}, total = 0;
+        var list = sources();
+        for (var i = 0; i < list.length; i++) {
+            var p = list[i].path, full = "";
+            try { full = files.exists(p) ? files.read(p) : ""; } catch (e) {}
+            var off = cursor[p] || 0, reset = false;
+            if (off > full.length) { off = 0; reset = true; }
+            var delta = full.slice(off);
+            chunks.push({ path: p, kind: list[i].kind, from: off, to: full.length,
+                          bytes: delta.length, reset: reset, text: delta });
+            next[p] = full.length;
+            total += delta.length;
+        }
+        return { chunks: chunks, cursor: next, total_new_bytes: total, sources: list.length };
+    }
+
     var mod = {
         addLog: addLog, err: err, fileLog: fileLog, syncToRelay: syncToRelay,
-        rotate: rotate, readAll: readAll, tail: function () { return lines.slice(); },
+        rotate: rotate, readAll: readAll, sources: sources, readSince: readSince,
+        tail: function () { return lines.slice(); },
         LOG_DIR: LOG_DIR, localPath: localPath
     };
     if (typeof module !== "undefined" && module.exports) module.exports = mod;

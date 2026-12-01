@@ -1,6 +1,11 @@
-# Cyber Hand · v2.0
+# Cyber Hand · v2.1
 
-**两个仓，一个软件，装完自己动。** v1.x 整条线作废，这一版是重新设计的。
+**两个仓，一个软件，装完自己动；我想读它的日志，就自己发一条指令，不用你甩给我。**
+v1.x 整条线作废；v2.0 是重新设计，v2.1 把「我主动读设备数据」编译进 APP。
+
+> v2.1 变化：APP Java 日志镜像到公共目录 → 指令可读；开机不再覆盖已填 PAT；
+> 增量游标 `readSince()`；抓取频率由我下发的 manifest 远程定（默认 2 分钟）；
+> 新增 `pull_logs` 指令，只回新增日志。详见 [v2/CAPABILITIES.md](v2/CAPABILITIES.md)。
 
 | 仓 | 作用 | 可见性 |
 |---|---|---|
@@ -55,13 +60,13 @@ state/heartbeat.json · shots/
 
 ## 下载
 
-[v2.0 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.0)
+[v2.1 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.1)
 
 | 用途 | 地址 |
 |---|---|
-| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.0.apk` |
-| JSON Feed 订阅（**实测已刷新到 2.0**） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v2.json` |
-| 同上备用（新文件名，无 CDN 缓存） | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v2.json` |
+| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.1.apk` |
+| JSON Feed 订阅（新文件名，无 CDN 缓存） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v3.json` |
+| 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v3.json` |
 | Atom 订阅 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` |
 | 指令订阅（私有，手机填 config 用） | `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main` |
 

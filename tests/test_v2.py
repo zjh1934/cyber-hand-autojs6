@@ -22,7 +22,9 @@ FILES = ["app/build.gradle.kts",
 
 
 def git_show(rel):
-    return subprocess.run(["git", "-C", SRC, "show", "HEAD:" + rel],
+    # -c 直接在命令行给白名单，不依赖每次沙盒都重置的 ~/.gitconfig
+    return subprocess.run(["git", "-C", SRC, "-c", "safe.directory=" + SRC,
+                           "show", "HEAD:" + rel],
                           capture_output=True).stdout
 
 
@@ -51,13 +53,16 @@ def main():
     java = {f: open(jd + "/" + f, encoding="utf-8").read()
             for f in os.listdir(jd) if f.endswith(".java")}
     alljava = "".join(java.values())
+    agent_src = open(assets + "/agent.js", encoding="utf-8").read()
+    logjs = open(assets + "/lib/log.js", encoding="utf-8").read()
+    cfgjs = open(assets + "/config.json", encoding="utf-8").read()
 
     checks = [
         ("applicationId 覆盖", 'applicationId = "com.cyberhand.assistant"' in g),
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.0", 'versionName = "2.0"' in g),
+        ("versionName 2.1", 'versionName = "2.1"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in
@@ -93,8 +98,20 @@ def main():
         ("agent 不接服务器", not re.search(r"ntfy|webhook|HttpServer|ServerSocket",
                                           open(assets + "/agent.js", encoding="utf-8").read(),
                                           re.I)),
+        ("v2.1 Java 日志镜像到公共目录", "MIRROR_DIR" in java.get("AppLogStore.java", "")
+                                        and "app-" in java.get("AppLogStore.java", "")),
+        ("v2.1 开机不覆盖用户 PAT", "mergeConfig" in java.get("BootService.java", "")),
+        ("v2.1 log.js 支持枚举源+增量", "function sources" in logjs and "function readSince" in logjs),
+        ("v2.1 agent 显式挂运行时全局", "globalThis.Relay" in agent_src
+                                       and "globalThis.Log" in agent_src),
+        ("v2.1 轮询频率由我下发指令控制", "function arm(" in agent_src
+                                        and "poll_interval_minutes" in agent_src),
+        ("v2.1 默认 2 分钟", '"poll_interval_minutes": 2' in cfgjs),
+        ("v2.1 pull_logs 已编进包", os.path.isfile(assets + "/pull_logs.js")),
+        ("v2.1 pull_logs 按 HEAD 读上行游标", "latestCommit" in
+         open(assets + "/pull_logs.js", encoding="utf-8").read()),
         ("凭证未编进源码", not re.search(r"(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}",
-                                       g + mk + x + alljava)),
+                                       g + mk + x + alljava + agent_src + logjs + cfgjs)),
         ("keystore", os.path.isfile(UP + "/cyberhand.jks")),
     ]
     bad = [n for n, ok in checks if not ok]

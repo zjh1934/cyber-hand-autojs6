@@ -2,9 +2,12 @@
 //   原文件: utils/AppLogStore.kt + utils/XLog.java
 // 保留：active/prev 双文件滚动、512KB 轮转、每条带时间/级别/线程/PID/堆栈。
 // 改掉：Kotlin → Java 单文件；日志落 filesDir/app_logs/，供 LogViewActivity 导出。
+// v2.1 新增：同一条日志同时镜像到 /sdcard/CyberHand/logs/app-YYYY-MM-DD.log。
+//   原因：APP 私有 filesDir 里的 Java 日志，JS 引擎读起来不稳；镜像到公共目录后，
+//   我下发一条 pull_logs 指令就能把「APP 自己写的日志」一起带回 GitHub，不再需要用户手动导出。
 //
 // 为什么需要它：Android 上 logcat 用户拿不到，出 bug 时只能靠猜。
-// 这个文件让「排错」变成 APP 里能看、能导出、能自动回传仓库的一等公民。
+// 这个文件让「排错」变成 APP 里能看、能导出、能被我远程指令读到的一等公民。
 package com.cyberhand.boot;
 
 import android.content.Context;
@@ -23,6 +26,8 @@ public final class AppLogStore {
     public static final String LOG_DIR = "app_logs";
     public static final String ACTIVE = "cyberhand-app.log";
     public static final String PREVIOUS = "cyberhand-app.prev.log";
+    /** JS 侧 Log.sources() 会扫到这里，指令可读 */
+    public static final String MIRROR_DIR = "/sdcard/CyberHand/logs";
     private static final long MAX_BYTES = 512L * 1024L;
 
     private static volatile Context ctx;
@@ -60,6 +65,16 @@ public final class AppLogStore {
                     out.write(payload);
                     out.flush();
                 }
+                // v2.1：镜像一份到公共目录，供 JS 侧增量指令读取
+                try {
+                    File mdir = new File(MIRROR_DIR);
+                    if (!mdir.exists()) mdir.mkdirs();
+                    String d = new SimpleDateFormat("yyyy-MM-dd", Locale.US).format(new Date());
+                    try (FileOutputStream mo = new FileOutputStream(new File(mdir, "app-" + d + ".log"), true)) {
+                        mo.write(payload);
+                        mo.flush();
+                    }
+                } catch (Throwable ignored) {}
             } catch (Throwable ignored) {}
         }
         android.util.Log.println(levelToPriority(level), tag, entry.trim());

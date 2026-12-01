@@ -21,7 +21,7 @@ V2 = os.path.join(MOD, "v2")
 APP_ID = "com.cyberhand.assistant"
 NS = "org.autojs.autojs6"
 VERSION = open(os.path.join(MOD, "VERSION"), encoding="utf-8").read().strip()
-VCODE = 5
+VCODE = 6
 
 # ---------- 1) applicationId / 版本 ----------
 p = os.path.join(UP, "app/build.gradle.kts")
@@ -119,6 +119,10 @@ for rel in ["agent.js", "lib/relay.js", "lib/log.js", "lib/ticket.js",
     os.makedirs(os.path.dirname(out), exist_ok=True)
     shutil.copyfile(src, out)
     count += 1
+# v2.1：把我主动读日志的指令脚本也放进 assets（下发以私有仓为准）
+shutil.copyfile(os.path.join(MOD, "commands", "pull_logs.js"),
+                os.path.join(dst, "pull_logs.js"))
+count += 1
 # 预置空 token 配置，FirstRun 检测到为空会弹窗
 shutil.copyfile(os.path.join(V2, "js", "config.example.json"),
                 os.path.join(dst, "config.json"))

@@ -2,8 +2,8 @@
   "version": "https://jsonfeed.org/version/1.1",
   "title": "Cyber Hand 版本发布",
   "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
-  "feed_url": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed.json",
-  "description": "一个软件、一个 APK。每出一个版本发一条，条目链接就是安装包本身（非 HTML 页面）。",
+  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json",
+  "description": "一个软件、一个 APK。v2.1：我随时发一条 pull_logs 指令，设备就把新增日志（含 APP Java 层镜像）增量写回 results/，我 read_relay.py 直接读到，不需要用户甩日志。抓取频率由我下发的 manifest 远程改成 2 分钟。开机不再覆盖已填 PAT。task.paths 可指定任意文件读全设备数据。",
   "language": "zh-CN",
   "authors": [
     {
@@ -12,38 +12,38 @@
   ],
   "items": [
     {
-      "id": "cyber-hand-v2.0",
-      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.0.apk",
-      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.0",
-      "title": "CyberHand-v2.0.apk",
-      "date_published": "2026-12-01T02:40:00+08:00",
-      "summary": "v2.0 重新设计：借鉴大肥鱼/PokeClaw 自启与日志，装完自己抓中转仓自己执行",
-      "content_text": "v2.0 推倒 v1.x 自造的 Kotlin 自启层，从真机跑过的二开项目搬来：大肥鱼 BootService（ShortcutActivity 启动脚本 + 8/20/40s 重试 + MIUI 兜底通知）、PokeClaw 滚动日志与 JobScheduler 看门狗、官方 MCP 插件的调用-执行-回结果模型。\n\n指令不经过任何服务器：我写私有仓 commands/ → 手机主动抓 → 单 Executor 串行执行 → 四阶段回执 → 日志/心跳回流。第一次打开弹一次 PAT，之后一次都不用点。\n\n底座仍是官方 AutoJs6 v6.8.0 universal 原包，上游 10396 文件一行未删，含 arm64-v8a。条目 url 直接指向 APK 二进制（无 302、非 HTML）。",
+      "id": "cyber-hand-v2.1",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.1.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.1",
+      "title": "CyberHand-v2.1.apk",
+      "date_published": "2026-12-01T04:10:00+08:00",
+      "summary": "v2.1：我主动发指令读增量日志，APP Java 日志已镜像可远程取",
+      "content_text": "v2.1：我随时发一条 pull_logs 指令，设备就把新增日志（含 APP Java 层镜像）增量写回 results/，我 read_relay.py 直接读到，不需要用户甩日志。抓取频率由我下发的 manifest 远程改成 2 分钟。开机不再覆盖已填 PAT。task.paths 可指定任意文件读全设备数据。\n\n底座仍是官方 AutoJs6 v6.8.0 universal 原包，上游 10396 文件一行未删，含 arm64-v8a。条目 url 直接指向 APK 二进制（无 302、非 HTML）。",
       "tags": [
         "android",
         "autojs6",
-        "release"
+        "release",
+        "v2",
+        "v2.1"
       ],
       "attachments": [
         {
-          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.0.apk",
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.1.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v2.0.apk",
-          "size_in_bytes": 38081941
+          "title": "CyberHand-v2.1.apk"
         },
         {
-          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.0/CyberHand-v2.0.apk",
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.1/CyberHand-v2.1.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v2.0.apk（官方直链，会 302）",
-          "size_in_bytes": 38081941
+          "title": "CyberHand-v2.1.apk（GitHub Release 直链，会 302）"
         }
       ],
       "_cyber_hand": {
         "schema": 1,
         "app": "Cyber Hand",
         "package": "com.cyberhand.assistant",
-        "version": "2.0",
-        "version_code": 5,
+        "version": "2.1",
+        "version_code": 6,
         "abi": [
           "arm64-v8a",
           "armeabi-v7a",

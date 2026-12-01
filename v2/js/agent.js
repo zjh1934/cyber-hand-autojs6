@@ -168,6 +168,7 @@ function round(cfg, state, seq) {
     Log.rotate();
     heartbeat(cfg, {});
     Log.addLog("第 " + seq + " 轮结束");
+    return manifest;   // v2.1：manifest 可带 poll_interval_minutes，由我远程改抓取频率
 }
 
 function main() {
@@ -178,8 +179,14 @@ function main() {
         Log.err("配置读取失败", e);
         return;
     }
-    Log.addLog("agent v2.0 启动 | 设备 " + deviceInfo().model
-               + " | 间隔 " + (cfg.poll_interval_minutes || 15) + " 分钟");
+    // v2.1：把运行时显式挂成全局，任务脚本里 cfg / Relay / Log / Ticket 百分百拿得到
+    try {
+        globalThis.cfg = cfg; globalThis.Relay = Relay;
+        globalThis.Log = Log; globalThis.Ticket = Ticket;
+    } catch (e) {}
+
+    Log.addLog("agent v" + cfg.version + " 启动 | 设备 " + deviceInfo().model
+               + " | 间隔 " + (cfg.poll_interval_minutes || 2) + " 分钟");
 
     // 首次运行登记开机自启（借鉴大肥鱼 setup_boot.js）
     try {
@@ -189,21 +196,37 @@ function main() {
 
     var state = Ticket.load();
     var seq = 0;
+    var timer = null;
+    var currentMinutes = cfg.poll_interval_minutes || 2;
+
+    /** v2.1：清掉旧定时器重排。我在 manifest 里写多少分钟，它就按多少分钟抓。 */
+    function arm(minutes) {
+        currentMinutes = Math.max(1, minutes);
+        cfg.poll_interval_minutes = currentMinutes;   // 心跳里也反映真实频率
+        var ms = currentMinutes * 60 * 1000;
+        try { if (timer) clearInterval(timer); } catch (e) {}
+        try { timer = setInterval(tick, ms); }
+        catch (e) { Log.err("setInterval 不可用", e); }
+        return ms;
+    }
+
     function tick() {
         seq++;
-        try { round(cfg, state, seq); }
+        var m = null;
+        try { m = round(cfg, state, seq); }
         catch (e) {
             Log.err("第 " + seq + " 轮异常", e);
             try { heartbeat(cfg, { error: String(e.message || e) }); } catch (x) {}
         }
+        if (m && typeof m.poll_interval_minutes === "number"
+                && m.poll_interval_minutes !== currentMinutes) {
+            arm(m.poll_interval_minutes);
+            Log.addLog("轮询间隔按我下发的指令改为 " + currentMinutes + " 分钟");
+        }
     }
 
-    tick();   // 启动立刻抓一次，不等 15 分钟
-
-    var intervalMs = (cfg.poll_interval_minutes || 15) * 60 * 1000;
-    // 主保险：常驻循环
-    try { setInterval(tick, intervalMs); }
-    catch (e) { Log.err("setInterval 不可用", e); }
+    tick();   // 启动立刻抓一次
+    var intervalMs = arm(currentMinutes);   // 主保险：常驻循环
 
     // 双保险：宿主 tasks 模块排下一次（进程被杀也能被系统闹钟拉起）
     try {
@@ -212,7 +235,7 @@ function main() {
         }
     } catch (e) { Log.addLog("tasks 模块不可用，仅靠常驻循环", "W"); }
 
-    Log.addLog("常驻就绪，等待下一轮");
+    Log.addLog("常驻就绪，等待下一轮（间隔 " + currentMinutes + " 分钟，可由我远程改）");
 }
 
 try { main(); }

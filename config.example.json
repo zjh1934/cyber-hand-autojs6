@@ -13,7 +13,7 @@
   "claims_dir": "claims",
   "outbox_dir": "outbox",
   "selfupdate_dir": "daemon.new",
-  "poll_interval_minutes": 15,
+  "poll_interval_minutes": 2,
   "poll_jitter_minutes": 5,
   "backoff_cap_minutes": 60,
   "task_timeout_ms": 600000,
@@ -28,5 +28,5 @@
   "write_logs": true,
   "write_state": true,
   "self_update": true,
-  "user_agent": "cyber-hand-autojs6/2.0"
+  "user_agent": "cyber-hand-autojs6/2.1"
 }

@@ -199,6 +199,17 @@ def main():
                 lines.append(json.dumps(payload, ensure_ascii=False, indent=2)[:1800])
                 lines.append("```")
                 lines.append("")
+            # v2.1：我发一条 pull_logs 指令，日志正文就直接出现在这里，不需要用户甩给我
+            if d.get("kind") == "incremental_logs" and isinstance(d.get("chunks"), list):
+                lines += ["**新增日志正文（我主动读回来的）**：", "", "```text"]
+                for ch in d["chunks"]:
+                    t = str(ch.get("text", ""))
+                    if t.strip():
+                        lines.append("--- %s [%s] %s→%s ---" %
+                                     (ch.get("path", "?"), ch.get("kind", "?"),
+                                      ch.get("from", 0), ch.get("to", 0)))
+                        lines.append(t.rstrip()[:3000])
+                lines += ["```", ""]
             if d.get("next_suggestion"):
                 lines.append("> 设备建议下一步: " + str(d["next_suggestion"])[:200])
                 lines.append("")

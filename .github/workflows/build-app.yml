@@ -67,10 +67,19 @@ jobs:
           grep -n 'com.cyberhand.boot.BootService\|BootReceiver\|KeepAlive\|BOOT_COMPLETED\|LogViewActivity' \
             $U/app/src/main/AndroidManifest.xml | head -12
           echo "--- assets overlay ---"
-          for f in agent.js setup_boot.js lib/relay.js lib/log.js lib/ticket.js config.json shot.js; do
+          for f in agent.js setup_boot.js lib/relay.js lib/log.js lib/ticket.js config.json shot.js pull_logs.js; do
             test -f "$U/app/src/main/assets-app/cyber-hand/$f" || { echo "缺 assets/$f"; exit 1; }
           done
-          echo "  OK 7 个 overlay 文件"
+          echo "  OK 8 个 overlay 文件"
+          echo "--- v2.1：我能远程读它的日志 ---"
+          grep -n 'MIRROR_DIR' $U/app/src/main/java/com/cyberhand/boot/AppLogStore.java
+          grep -n 'mergeConfig' $U/app/src/main/java/com/cyberhand/boot/BootService.java
+          grep -n 'function readSince\|function sources' $U/app/src/main/assets-app/cyber-hand/lib/log.js
+          grep -n 'function arm(\|poll_interval_minutes\|globalThis.Relay' \
+            $U/app/src/main/assets-app/cyber-hand/agent.js | head -5
+          grep -n 'latestCommit\|readSince\|state/log_cursor.json' \
+            $U/app/src/main/assets-app/cyber-hand/pull_logs.js | head -5
+          echo "  OK APP 日志已镜像 / 增量读取 / 频率由我下发指令控制"
           echo "--- 凭证未编进源码 ---"
           ! grep -rE '(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}' \
             $U/app/src/main/java/com/cyberhand/boot/ $U/app/src/main/assets-app/cyber-hand/

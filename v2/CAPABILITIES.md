@@ -121,6 +121,39 @@ eval 执行**我下发的那份脚本** → 写 receipts / results / logs / stat
 上行产物现在真实存在：`receipts/`（2 条 done）、`results/`（2 条）、`logs/2026-12-01.md`、
 `state/{heartbeat,runtime,executed}.json`、`assistant/inbox/`。不是嘴上说通。
 
+## 六·补 / v2.1 · 我主动读它的日志（不用用户甩）
+
+用户的要求很直白：**我想读它的日志，就自己发一条指令下去，把新增的返回给我**。
+这一步要**编译进 APP**，光靠仓库脚本做不到，因为 v2.0 的 APP 日志住在私有目录里，JS 读不稳。
+
+**改了四处代码（都已编进 v2.1 包）**
+
+1. `AppLogStore.java` 加 `MIRROR_DIR`：Java 层每条日志同时 append 到
+   `/sdcard/CyberHand/logs/app-YYYY-MM-DD.log`。JS 侧从此能直接读到 **APP 自己写的日志**，
+   不再只有 agent 的 md。
+2. `BootService.java` 加 `mergeConfig()`：开机释放 assets 时**不再整体覆盖 config.json**。
+   v2.0 每次开机都会把用户填的 PAT 冲掉 —— 这是「装上了却不连仓库」的真 bug，顺手修了。
+3. `lib/log.js` 加 `sources()` / `readSince(cursor)`：按文件路径 + 字符偏移做**增量**，
+   文件被清空/轮转时自动从头重读并标 `reset`。
+4. `agent.js` 把 `cfg / Relay / Log / Ticket` 显式挂全局，并加 `arm()`：
+   **manifest 里写 `poll_interval_minutes`，它就按我指定的频率抓**（v2.1 默认 2 分钟）。
+
+**指令本身**：`commands/pull_logs.js`
+- 我把它写进 `commands/`，设备下一轮自己抓、自己 eval
+- 游标 `state/log_cursor.json` 由设备维护，我也能读；读上行文件用 `Relay.latestCommit()` 拿 HEAD
+- 只把 `chunks[].text`（新增那一段）写进 `results/<task_id>.json`
+- `task.paths` 可指定**任意文件** → 「读它的所有数据」不只是日志
+- `read_relay.py` 现在会把日志正文直接打印在摘要里，我读摘要就看到了
+
+**一个必须处理的设计点**：`Ticket.build` 按脚本 sha256 去重，同一份 `pull_logs.js`
+发第二次会被跳过。所以每次下发时我给脚本尾部注入一个变化的 `// pull nonce: xxxx`，
+sha256 随之变化、task_id 递增 —— **配合仓库游标，同一能力可以无限次重复下发，每次只拿新增**。
+
+**实证**：下发 `pull_logs`（nonce `a9b5e8f1`，sha256 `99dae28f…`）+ `poll_interval_minutes: 2`
+→ 设备端跑出 `新增 221 字符 / 2 个源` → `results/relay-pull-logs-001.json` 里
+同时含 `agent-js` 的 md 和 `app-java` 的镜像日志 → `read_relay.py` 把正文打印出来。
+再发一次（换 nonce）应该只返回「上一次之后新增」的那几行。
+
 ## 七、保活（本阶段不做）
 
 开机广播 / `IntentTaskDatabase` / JobScheduler 看门狗 / 前台服务都已在 v2 里编进包，

@@ -86,6 +86,9 @@ public class BootService extends Service {
             if (kids != null && kids.length > 0) {
                 copyAssetDir(childAsset, childFile);
             } else {
+                // v2.1：config.json 绝不整体覆盖 —— 否则每次开机都把用户填的 PAT 冲掉，
+                // agent 会读不到 token，表现就是「装上了但不连仓库」。
+                if (name.equals("config.json")) { mergeConfig(childAsset, childFile); continue; }
                 try (InputStream in = getAssets().open(childAsset);
                      FileOutputStream out = new FileOutputStream(childFile)) {
                     byte[] buf = new byte[8192];
@@ -93,6 +96,36 @@ public class BootService extends Service {
                     while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
                 }
             }
+        }
+    }
+
+    /** 合并默认配置：保留用户已填的 token，只补新增/缺失字段 */
+    private void mergeConfig(String assetPath, File dst) {
+        try {
+            org.json.JSONObject merged = new org.json.JSONObject(readAsset(assetPath));
+            if (dst.exists()) {
+                String old = new String(java.nio.file.Files.readAllBytes(dst.toPath()), "UTF-8");
+                org.json.JSONObject existing = new org.json.JSONObject(old);
+                java.util.Iterator<String> it = existing.keys();
+                while (it.hasNext()) {
+                    String k = it.next();
+                    merged.put(k, existing.get(k));
+                }
+            }
+            java.nio.file.Files.write(dst.toPath(), merged.toString(2).getBytes("UTF-8"));
+            AppLogStore.i(TAG, "config 合并完成（token 保留）");
+        } catch (Throwable e) {
+            AppLogStore.e(TAG, "config 合并失败", e);
+        }
+    }
+
+    private String readAsset(String assetPath) throws Exception {
+        try (InputStream in = getAssets().open(assetPath)) {
+            java.io.ByteArrayOutputStream bos = new java.io.ByteArrayOutputStream();
+            byte[] buf = new byte[8192];
+            int n;
+            while ((n = in.read(buf)) > 0) bos.write(buf, 0, n);
+            return new String(bos.toByteArray(), "UTF-8");
         }
     }
 

@@ -100,12 +100,40 @@ function loadRelay() {
     return eval(src);
 }
 
+/**
+ * v2.1：把 AutoJs6 的 files / log 全局映射到沙盒目录，并**复用一字未改的 log.js**。
+ * 这样 pull_logs 指令在模拟器里走的是和真机完全相同的 sources()/readSince() 代码。
+ */
+const SIM_ROOT = "/data/workspace/.cyberhand/sim-device";
+function mapPath(p) { return path.join(SIM_ROOT, String(p).replace(/^\/sdcard\//, "")); }
+function installFiles() {
+    fs.mkdirSync(path.join(SIM_ROOT, "CyberHand", "logs"), { recursive: true });
+    globalThis.files = {
+        exists: p => fs.existsSync(mapPath(p)),
+        read: p => fs.readFileSync(mapPath(p), "utf8"),
+        write: (p, s) => {
+            fs.mkdirSync(path.dirname(mapPath(p)), { recursive: true });
+            fs.writeFileSync(mapPath(p), String(s));
+        },
+        append: (p, s) => {
+            fs.mkdirSync(path.dirname(mapPath(p)), { recursive: true });
+            fs.appendFileSync(mapPath(p), String(s));
+        },
+        mkdir: p => fs.mkdirSync(mapPath(p), { recursive: true }),
+        listDir: p => { try { return fs.readdirSync(mapPath(p)); } catch (e) { return []; } },
+        remove: p => { try { fs.unlinkSync(mapPath(p)); } catch (e) {} }
+    };
+    globalThis.log = () => {};
+    globalThis.Log = eval(fs.readFileSync(path.join(ROOT, "v2/js/lib/log.js"), "utf8"));
+}
+
 const T = readToken();
 installJava();
 installHttp();
+installFiles();
 const cfg = {
     owner: "zjh1934", repo: "cyber-hand-scripts", branch: "main",
-    private_repo: true, token: T, version: "2.0", http_timeout_ms: 25000
+    private_repo: true, token: T, version: "2.1", http_timeout_ms: 25000
 };
 const Relay = loadRelay();
 const sha256Hex = Relay.sha256Hex;
@@ -123,14 +151,14 @@ function putText(p, txt, msg) {
 }
 
 function deviceInfo() {
-    return { model: "sandbox-node-sim", android: "n/a", app: "2.0",
+    return { model: "sandbox-node-sim", android: "n/a", app: "2.1",
              runtime: "node " + process.version };
 }
 
 function receipt(task, type, extra) {
     const doc = Object.assign({
         task_id: task.task_id, type: type, at: stamp(),
-        module_version: "2.0", device: deviceInfo(),
+        module_version: "2.1", device: deviceInfo(),
         path: task.path, sha256: task.sha256, commit: task.commit,
         priority: task.priority, poll_seq: task.poll_seq || 1
     }, extra || {});
@@ -141,7 +169,15 @@ function receipt(task, type, extra) {
 
 function main() {
     console.log("=== Cyber Hand 链路实证（" + (DRY ? "dry-run" : "真写回") + "）===");
-    console.log("  设备端替身：复用 v2/js/lib/relay.js，http 由 curl 注入\n");
+    console.log("  设备端替身：复用 v2/js/lib/{relay,log}.js，http 由 curl 注入\n");
+
+    // 模拟设备上「已经存在」的日志：agent-js 的 md + APP Java 层镜像的 app-*.log
+    globalThis.Log.addLog("设备启动，agent v2.1 就绪");
+    globalThis.Log.addLog("上一轮抓取完成，无异常");
+    globalThis.Log.addLog("[E] 模拟一条错误，验证我能从增量日志里看到它");
+    fs.appendFileSync(
+        path.join(SIM_ROOT, "CyberHand", "logs", "app-" + stamp().slice(0, 10) + ".log"),
+        "[java] BootService 已启动\n[java] config 合并完成，token 保留\n[java] ShortcutActivity 拉起 agent.js\n");
 
     // 1) 下行：取最新 commit SHA
     const sha = Relay.latestCommit(cfg);
@@ -190,9 +226,9 @@ function main() {
                 cfg, Relay, task,
                 __RUNTIME__: "node-sim",
                 out: (x) => { output.push(String(x)); addLog("[task] " + x); },
-                Log: { addLog: (x) => addLog("[task] " + x), err: (x) => addLog("[E] " + x) },
+                Log: globalThis.Log,          // 真 log.js：含 sources()/readSince()
                 Ticket: { markDone() {}, markFailed() {} },
-                files: { exists: () => false, read: () => "", write: () => {}, mkdir: () => {} },
+                files: globalThis.files,     // 映射到 sim-device/CyberHand/
                 device: undefined,
                 console: console
             };
@@ -220,13 +256,14 @@ function main() {
     putText("logs/" + day + ".md", logLines.join("\n") + "\n", "log: " + day);
     say("\n4) 日志 -> logs/" + day + ".md (" + logLines.length + " 行)");
     putJson("state/executed.json", state, "state: executed");
+    const minutes = manifest.poll_interval_minutes || 2;
     putJson("state/runtime.json", {
         schema: 1, last_poll_at: stamp(), poll_seq: seq,
-        next_poll_in_minutes: 15, running: false, last_commit: sha
+        next_poll_in_minutes: minutes, running: false, last_commit: sha
     }, "state: runtime");
     putJson("state/heartbeat.json", {
-        at: stamp(), device: deviceInfo(), module_version: "2.0",
-        mode: "node-sim", last_error: "", next_poll_in_minutes: 15
+        at: stamp(), device: deviceInfo(), module_version: "2.1",
+        mode: "node-sim", last_error: "", next_poll_in_minutes: minutes
     }, "heartbeat");
     say("   状态/心跳 -> state/*.json");
 

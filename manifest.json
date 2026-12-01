@@ -1,16 +1,18 @@
 {
   "schema": 2,
-  "generated_at": "",
+  "generated_at": "2026-12-01T03:45:58.485082+00:00",
   "commit_sha": "",
-  "note": "我(元宝)只写 commands/；手机只写 receipts/ logs/ state/。task_id 必填，回执按它命名。",
+  "poll_interval_minutes": 2,
+  "note": "我（元宝）主动读设备数据：pull_logs 只把新增日志写回 results/，含 APP Java 层镜像日志；抓取频率由我远程改成 2 分钟。task.paths 可指定任意文件。",
   "scripts": [
     {
-      "task_id": "demo-hello-001",
-      "path": "scripts/hello.js",
-      "sha256": "e65dd6da2cf4ac926ff7d5c3590f877d51a688d4e737ca71f0e42e0e4e3f4f7d",
-      "priority": 10,
+      "task_id": "relay-pull-logs-001",
+      "path": "scripts/pull_logs.js",
+      "sha256": "99dae28fca85aa743dd231d1c57fe34f9df6021b43de7e71a9f3db34ac58db6a",
+      "priority": 1,
       "timeout_ms": 120000,
-      "desc": "示例指令：自动执行后写日志与回执"
+      "max_retries": 2,
+      "desc": "增量回传设备日志（agent-js + app-java），我只读新增"
     }
   ]
 }
