@@ -48,6 +48,22 @@ public final class Report {
         return cachedToken == null ? "" : cachedToken;
     }
 
+    /**
+     * v2.3-buildfix：调用点直接写 new JSONObject().put(...) 会抛 **受检异常 JSONException**，
+     * 而 `Report.event(...)` 不在 try 里时 javac 直接报错（CI 真实编译错误：
+     * `BootService.java:194: unreported exception JSONException`）。
+     * 这个重载把 extra 的构造收进本类自己的 try，调用点只传 kv，永不再抛受检异常。
+     */
+    public static void event(final String kind, final Object... kv) {
+        JSONObject extra = new JSONObject();
+        try {
+            for (int i = 0; i + 1 < kv.length; i += 2) {
+                extra.put(String.valueOf(kv[i]), kv[i + 1]);
+            }
+        } catch (Throwable ignored) {}
+        event(kind, extra);
+    }
+
     /** 异步上报一个阶段事件；写不进去也不影响主流程。 */
     public static void event(final String kind, final JSONObject extra) {
         final Context c = ctx;

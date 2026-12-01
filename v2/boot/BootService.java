@@ -59,8 +59,7 @@ public class BootService extends Service {
                 files.put(n, new org.json.JSONObject()
                         .put("exists", f.exists()).put("bytes", f.length()));
             }
-            Report.event("boot_start", new org.json.JSONObject()
-                    .put("overlay_root", path).put("files", files));
+            Report.event("boot_start", "overlay_root", path, "files", files);
         } catch (Throwable ignored) {}
         KeepAlive.schedule(this);
         launchAgent(path);
@@ -177,10 +176,10 @@ public class BootService extends Service {
                         android.content.Context.class, android.content.Intent.class);
                 m.invoke(null, this, intent);
                 AppLogStore.i(TAG, "宿主直接执行 agent.js 已发出，第 " + (i + 1) + " 次");
-                Report.event("launch_direct_ok", new org.json.JSONObject()
-                        .put("attempt", i + 1).put("path", dir + "/agent.js")
-                        .put("method", "ScriptIntents.handleIntent")
-                        .put("can_draw_overlays", Settings.canDrawOverlays(this)));
+                Report.event("launch_direct_ok",
+                        "attempt", i + 1, "path", dir + "/agent.js",
+                        "method", "ScriptIntents.handleIntent",
+                        "can_draw_overlays", Settings.canDrawOverlays(this));
                 updateNotification("守护已发出", "赛博助手正在轮询中转仓");
                 sleep(6000);
                 stopSelf();
@@ -190,8 +189,8 @@ public class BootService extends Service {
                 Report.failure("launch_direct_fail", e);
             }
         }
-        Report.event("launch_all_failed", new org.json.JSONObject()
-                .put("hint", "三种延迟都试过；检查 results/agent-start-* 是否出现"));
+        Report.event("launch_all_failed",
+                "hint", "三种延迟都试过；检查 results/agent-start-* 是否出现");
         updateNotification("启动未确认", "点开通知查看日志页");
         showFallback(dir);
         stopSelf();

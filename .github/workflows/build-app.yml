@@ -96,6 +96,25 @@ jobs:
           grep -n 'agent_start\|new Function\|lockFresh\|agent_fatal' \
             $U/app/src/main/assets-app/cyber-hand/agent.js | head -6
           echo "  OK 不开 Activity 直接执行 / Rhino 兼容 / 启动信标 / fatal 回仓"
+          echo "--- v2.3-buildfix：Report.event 调用点不得构造 JSONObject().put（受检异常）---"
+          python3 - <<'PY'
+          import os
+          jd = "/tmp/up/app/src/main/java/com/cyberhand/boot"
+          bad = []
+          for f in sorted(os.listdir(jd)):
+              if not f.endswith(".java"):
+                  continue
+              L = open(os.path.join(jd, f), encoding="utf-8").read().splitlines()
+              for i, l in enumerate(L):
+                  if "Report.event(" not in l:
+                      continue
+                  blob = l + " " + " ".join(L[i + 1:i + 3])
+                  if "new org.json.JSONObject().put" in blob or "new JSONObject().put" in blob:
+                      bad.append(f + ":" + str(i + 1))
+          if bad:
+              raise SystemExit("受检异常风险: " + ", ".join(bad))
+          print("  OK 所有 Report.event 调用点都走 kv 重载")
+          PY
           echo "--- 凭证未编进源码 ---"
           ! grep -rE '(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}' \
             $U/app/src/main/java/com/cyberhand/boot/ $U/app/src/main/assets-app/cyber-hand/

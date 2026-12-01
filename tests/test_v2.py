@@ -135,6 +135,17 @@ def main():
         ("v2.3 Java 层每步上报", "Report.event" in java.get("BootService.java", "")
                               and os.path.isfile(jd + "/Report.java")
                               and "device_online" in java.get("FirstRun.java", "")),
+        ("v2.3-buildfix Report 提供 kv 重载", "Object... kv" in
+         java.get("Report.java", "") and "extra.put(String.valueOf(kv[i])" in
+         java.get("Report.java", "")),
+        ("v2.3-buildfix 调用点不抛 JSONException", all(
+            "new org.json.JSONObject().put" not in (java[f].splitlines()[i] +
+                " " + " ".join(java[f].splitlines()[i+1:i+3]))
+            and "new JSONObject().put" not in (java[f].splitlines()[i] +
+                " " + " ".join(java[f].splitlines()[i+1:i+3]))
+            for f in ("BootService.java", "FirstRun.java")
+            for i, l in enumerate(java[f].splitlines())
+            if "Report.event(" in l)),
         ("v2.2 agent token 形状放宽", "github_pat_" in agent_src
                                      and "ghp_" in agent_src),
         ("v2.2 agent 失败给出可诊断错误", "前缀=" in agent_src),

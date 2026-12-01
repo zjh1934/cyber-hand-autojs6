@@ -119,8 +119,8 @@ public final class FirstRun {
             i.putExtra("path", BootService.SCRIPT_DIR + "/agent.js");
             i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             a.startActivity(i);
-            Report.event("launch_activity_ok", new org.json.JSONObject()
-                    .put("path", BootService.SCRIPT_DIR + "/agent.js"));
+            Report.event("launch_activity_ok",
+                    "path", BootService.SCRIPT_DIR + "/agent.js");
             AppLogStore.i(TAG, "Activity 前台已发出 ShortcutActivity 启动");
         } catch (Throwable e) {
             Report.failure("launch_activity_fail", e);
