@@ -188,7 +188,7 @@ public final class FirstRun {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
                 conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.3");
+                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.4");
                 code = conn.getResponseCode();
                 conn.disconnect();
                 status = (code == 200) ? "ok" : "http_" + code;
@@ -207,7 +207,7 @@ public final class FirstRun {
                 r.put("phase", phase);
                 r.put("api_status", status);
                 r.put("http_code", code);
-                r.put("app_version", "2.3");
+                r.put("app_version", "2.4");
                 r.put("package", c.getPackageName());
                 r.put("token_prefix", token.substring(0, Math.min(4, token.length())));
                 r.put("token_length", token.length());
@@ -218,13 +218,24 @@ public final class FirstRun {
                 r.put("config_exists", new File(CFG).exists());
                 r.put("agent_path", BootService.SCRIPT_DIR + "/agent.js");
                 r.put("agent_exists", new File(BootService.SCRIPT_DIR + "/agent.js").exists());
+                boolean allFiles = false;
+                try {
+                    // Android 11+ 的 PathChecker 只看这一项（Environment.isExternalStorageManager），
+                    // 不看 READ_EXTERNAL_STORAGE。没开它 → ShortcutActivity 静默拒绝执行脚本。
+                    allFiles = android.os.Build.VERSION.SDK_INT >= 30
+                            && android.os.Environment.isExternalStorageManager();
+                } catch (Throwable ignored) {}
                 r.put("permissions", new JSONObject()
                         .put("read_media_images", c.checkSelfPermission(
                                 "android.permission.READ_MEDIA_IMAGES") ==
                                 android.content.pm.PackageManager.PERMISSION_GRANTED)
                         .put("read_external_storage", c.checkSelfPermission(
                                 "android.permission.READ_EXTERNAL_STORAGE") ==
-                                android.content.pm.PackageManager.PERMISSION_GRANTED));
+                                android.content.pm.PackageManager.PERMISSION_GRANTED)
+                        .put("all_files_access", allFiles)
+                        .put("hint", allFiles ? "OK" :
+                                "未开「所有文件访问权限」→ 去 设置→应用→Cyber Hand→权限 打开；"
+                                + "这是 Android 11+ PathChecker 的硬门槛"));
                 r.put("note", "这条是 APP Java 层写的，不依赖 agent 起没起来。看到它 = 真机上线且 token 有效。");
                 String path = "results/device-online-" + System.currentTimeMillis() + ".json";
                 putContents(token, path, r.toString(2), "device: online " + status);
@@ -253,7 +264,7 @@ public final class FirstRun {
         conn.setRequestProperty("Accept", "application/vnd.github+json");
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.3");
+        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.4");
         conn.getOutputStream().write(body.toString().getBytes(StandardCharsets.UTF_8));
         int rc = conn.getResponseCode();
         conn.disconnect();

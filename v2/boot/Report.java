@@ -72,7 +72,7 @@ public final class Report {
                 JSONObject doc = new JSONObject();
                 doc.put("kind", kind);
                 doc.put("at", new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ssZ", Locale.US).format(new Date()));
-                doc.put("app_version", "2.3");
+                doc.put("app_version", "2.4");
                 doc.put("package", c == null ? "?" : c.getPackageName());
                 doc.put("device", Build.MANUFACTURER + " " + Build.MODEL);
                 doc.put("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
@@ -126,7 +126,7 @@ public final class Report {
         conn.setRequestProperty("Accept", "application/vnd.github+json");
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "cyber-hand-report/2.3");
+        conn.setRequestProperty("User-Agent", "cyber-hand-report/2.4");
         conn.getOutputStream().write(body.toString().getBytes(StandardCharsets.UTF_8));
         int rc = conn.getResponseCode();
         conn.disconnect();

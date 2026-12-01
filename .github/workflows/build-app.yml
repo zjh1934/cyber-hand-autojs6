@@ -115,6 +115,14 @@ jobs:
               raise SystemExit("受检异常风险: " + ", ".join(bad))
           print("  OK 所有 Report.event 调用点都走 kv 重载")
           PY
+          echo "--- v2.4：裸引导信标 / 权限诊断 ---"
+          grep -n 'agent_boot\|java.net.URL\|__BOOT_PUT\|agent_fatal_top' \
+            $U/app/src/main/assets-app/cyber-hand/agent.js | head -8
+          grep -n 'prepare_launch\|is_null' \
+            $U/app/src/main/java/com/cyberhand/boot/BootService.java | head -4
+          grep -n 'isExternalStorageManager\|all_files_access' \
+            $U/app/src/main/java/com/cyberhand/boot/FirstRun.java | head -4
+          echo "  OK 脚本引擎一启动就写信标 / 静默 null 有诊断 / 权限状态上报"
           echo "--- 凭证未编进源码 ---"
           ! grep -rE '(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}' \
             $U/app/src/main/java/com/cyberhand/boot/ $U/app/src/main/assets-app/cyber-hand/

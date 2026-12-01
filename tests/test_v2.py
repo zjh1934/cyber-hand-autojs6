@@ -62,7 +62,7 @@ def main():
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.3", 'versionName = "2.3"' in g),
+        ("versionName 2.4", 'versionName = "2.4"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in
@@ -135,6 +135,16 @@ def main():
         ("v2.3 Java 层每步上报", "Report.event" in java.get("BootService.java", "")
                               and os.path.isfile(jd + "/Report.java")
                               and "device_online" in java.get("FirstRun.java", "")),
+        ("v2.4 裸引导信标（不依赖 lib 的 Java HTTP）", "agent_boot" in agent_src
+                            and "java.net.URL" in agent_src
+                            and "java.util.Base64" in agent_src
+                            and "__BOOT_PUT" in agent_src),
+        ("v2.4 lib 加载失败也写 stack 回仓", "agent_fatal_top" in agent_src
+                            and "stage: \"lib-load\"" in agent_src),
+        ("v2.4 prepareLaunch 静默 null 诊断", "prepare_launch" in java.get("BootService.java", "")
+                            and "is_null" in java.get("BootService.java", "")),
+        ("v2.4 上报 MANAGE_EXTERNAL_STORAGE", "isExternalStorageManager" in java.get("FirstRun.java", "")
+                            and "all_files_access" in java.get("FirstRun.java", "")),
         ("v2.3-buildfix Report 提供 kv 重载", "Object... kv" in
          java.get("Report.java", "") and "extra.put(String.valueOf(kv[i])" in
          java.get("Report.java", "")),

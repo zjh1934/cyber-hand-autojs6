@@ -1,4 +1,4 @@
-# Cyber Hand · v2.3
+# Cyber Hand · v2.4
 
 **两个仓，一个软件；APP 自己把每一步写回仓，我在仓库里调试，不用问你。**
 v1.x 整条线作废；v2.0 重新设计，v2.1 把「我主动读设备数据」编译进 APP，v2.2 修掉让真机根本连不上仓库的三个断点。
@@ -70,13 +70,13 @@ state/heartbeat.json · shots/
 
 ## 下载
 
-[v2.3 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3)
+[v2.4 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.4)
 
 | 用途 | 地址 |
 |---|---|
-| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk` |
-| JSON Feed 订阅（订阅源，已刷新到 2.2） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v5.json` |
-| 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v5.json` |
+| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.4.apk` |
+| JSON Feed 订阅（订阅源，已刷新到 2.2） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v6.json` |
+| 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v6.json` |
 | Atom 订阅 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` |
 | 指令订阅（私有，手机填 config 用） | `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main` |
 

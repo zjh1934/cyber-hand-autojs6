@@ -169,9 +169,28 @@ public class BootService extends Service {
             try {
                 Intent intent = new Intent();
                 intent.putExtra("path", dir + "/agent.js");
-                // 反射调用：不对 Kotlin object 产生编译期强依赖（上游混淆/版本差异都可能让
-                // 直接引用编不过）。运行时找不到就抛异常 → Report.failure 写回仓，我看得到。
+                // 反射调用：不对 Kotlin object 产生编译期强依赖。
                 Class<?> si = Class.forName("org.autojs.autojs.external.ScriptIntents");
+
+                // v2.4 关键诊断：上游 prepareLaunch 在 PathChecker 不过时**返回 null**，
+                // handleIntent 里 `?.let` 直接跳过、不抛异常 → 这就是 v2.3「Java 层全 ok
+                // 但脚本一行没跑」的静默断点。先单独调一次，把结果写回仓。
+                Object prepared = null;
+                try {
+                    java.lang.reflect.Method prep = si.getMethod("prepareLaunch",
+                            android.content.Context.class, android.content.Intent.class);
+                    prepared = prep.invoke(null, this, intent);
+                } catch (Throwable pe) {
+                    Report.failure("prepare_launch_throw", pe);
+                }
+                Report.event("prepare_launch",
+                        "is_null", prepared == null,
+                        "context", "BootService(Service, 非 Activity)",
+                        "path", dir + "/agent.js",
+                        "hint", prepared == null
+                                ? "上游 prepareLaunch 返回 null：路径/权限/工厂拒了，脚本不会执行"
+                                : "prepareLaunch 非 null，接下来调 handleIntent");
+
                 java.lang.reflect.Method m = si.getMethod("handleIntent",
                         android.content.Context.class, android.content.Intent.class);
                 m.invoke(null, this, intent);

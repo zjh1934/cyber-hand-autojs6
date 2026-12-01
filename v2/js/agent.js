@@ -19,12 +19,84 @@ var DIR = "/sdcard/CyberHand";
 var LIB = DIR + "/lib";
 var CONFIG = DIR + "/config.json";
 
+// ============================================================
+// v2.4 裸引导信标：必须在任何 eval / lib 加载之前。
+// 只用 Rhino 原生 + Java 标准类，不依赖 Relay/Log/Ticket。
+// 目的：区分「宿主根本没执行脚本」和「脚本执行后崩在第一行」。
+// 之前 v2.3 只有 Java 层 launch_*_ok，脚本一崩就全静默，我无从定位。
+// ============================================================
+var __BOOT_CFG = null;
+var __BOOT_PUT = null;
+(function () {
+    function put(kind, extra) {
+        var cfg = __BOOT_CFG;
+        if (!cfg || !cfg.token) return;
+        try {
+            var doc = { kind: kind, at: new Date().toISOString(),
+                        runtime: "autojs6-rhino", stage: "top-of-agent-js",
+                        device: String(device.model) + " / API " + String(device.sdkInt),
+                        extra: extra };
+            var body = {
+                message: "agent: " + kind + " [skip ci]",
+                content: java.util.Base64.getEncoder().encodeToString(
+                    new java.lang.String(JSON.stringify(doc)).getBytes("UTF-8")),
+                branch: cfg.branch || "main"
+            };
+            var u = new java.net.URL("https://api.github.com/repos/" + cfg.owner + "/"
+                    + cfg.repo + "/contents/results/" + kind + "-" + Date.now() + ".json");
+            var conn = u.openConnection();
+            conn.setRequestMethod("PUT");
+            conn.setConnectTimeout(15000);
+            conn.setReadTimeout(20000);
+            conn.setDoOutput(true);
+            conn.setRequestProperty("Authorization", "Bearer " + cfg.token);
+            conn.setRequestProperty("Content-Type", "application/json");
+            conn.setRequestProperty("Accept", "application/vnd.github+json");
+            conn.setRequestProperty("User-Agent", "cyber-hand-agent/2.4");
+            var os = conn.getOutputStream();
+            os.write(new java.lang.String(JSON.stringify(body)).getBytes("UTF-8"));
+            os.close();
+            var code = conn.getResponseCode();
+            conn.disconnect();
+            if (code < 200 || code >= 300) {
+                try { toast("赛博助手引导信标 HTTP " + code); } catch (x) {}
+            }
+        } catch (e) {
+            try { toast("赛博助手引导信标失败: " + String(e.message || e)); } catch (x) {}
+        }
+    }
+    __BOOT_PUT = put;
+    try {
+        __BOOT_CFG = JSON.parse(files.read(CONFIG));
+        put("agent_boot", { config_ok: true, agent_bytes: files.read(DIR + "/agent.js").length });
+    } catch (e) {
+        var err = String(e && e.message ? e.message : e);
+        var stk = "";
+        try { stk = String(e.stack || "").slice(0, 1500); } catch (x) {}
+        put("agent_boot_fail", { error: err, stack: stk });
+        try { toast("赛博助手 config 读取失败: " + err); } catch (x) {}
+    }
+})();
+
 function readJS(p) { return files.read(p); }
 
 // 三个模块既能在 Node 里 require，也能在 Rhino 里 eval 拿返回值
-var Relay = eval(readJS(LIB + "/relay.js"));
-var Log = eval(readJS(LIB + "/log.js"));
-var Ticket = eval(readJS(LIB + "/ticket.js"));
+var Relay, Log, Ticket;
+try {
+    Relay = eval(readJS(LIB + "/relay.js"));
+    Log = eval(readJS(LIB + "/log.js"));
+    Ticket = eval(readJS(LIB + "/ticket.js"));
+} catch (e) {
+    // Rhino 与 Node 差异最可能崩在这三行；裸信道把真实 stack 写回仓
+    try {
+        if (__BOOT_PUT) __BOOT_PUT("agent_fatal_top", {
+            stage: "lib-load", error: String(e && e.message ? e.message : e),
+            stack: String((e && e.stack) || "").slice(0, 3000),
+            note: "relay/log/ticket 加载失败，按 stack 改 lib"
+        });
+    } catch (x) {}
+    throw e;
+}
 
 function loadCfg() {
     var cfg = JSON.parse(files.read(CONFIG));
@@ -276,12 +348,23 @@ catch (e) {
     Log.err("agent 启动级异常", e);
     // v2.3：以前这里只写本地日志，我永远看不到 → 现在把堆栈写回仓
     try {
-        if (__CFG) Relay.putJson(__CFG, "results/agent-fatal-" + Date.now() + ".json", {
+        var __fatalCfg = __CFG || __BOOT_CFG;
+        if (__fatalCfg) Relay.putJson(__fatalCfg, "results/agent-fatal-" + Date.now() + ".json", {
             kind: "agent_fatal", at: new Date().toISOString(),
             runtime: "autojs6-rhino", device: deviceInfo(),
             error: String(e && e.message ? e.message : e),
             stack: String((e && e.stack) || "").slice(0, 4000),
             note: "脚本已启动但 main() 抛异常，按 stack 定位"
         }, "agent: fatal");
-    } catch (x) {}
+    } catch (x) {
+        // Relay 可能在加载阶段就崩了（lib/*.js 在 Rhino 里不兼容），
+        // 此时只有裸信标的 put 还能把堆栈写回仓。
+        try {
+            if (__BOOT_PUT) __BOOT_PUT("agent_fatal_top", {
+                error: String(e && e.message ? e.message : e),
+                stack: String((e && e.stack) || "").slice(0, 3000),
+                note: "崩在文件顶层（lib 加载或 main() 之前），按 stack 定位"
+            });
+        } catch (y) {}
+    }
 }
