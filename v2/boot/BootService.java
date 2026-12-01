@@ -170,7 +170,12 @@ public class BootService extends Service {
             try {
                 Intent intent = new Intent();
                 intent.putExtra("path", dir + "/agent.js");
-                org.autojs.autojs.external.ScriptIntents.handleIntent(this, intent);
+                // 反射调用：不对 Kotlin object 产生编译期强依赖（上游混淆/版本差异都可能让
+                // 直接引用编不过）。运行时找不到就抛异常 → Report.failure 写回仓，我看得到。
+                Class<?> si = Class.forName("org.autojs.autojs.external.ScriptIntents");
+                java.lang.reflect.Method m = si.getMethod("handleIntent",
+                        android.content.Context.class, android.content.Intent.class);
+                m.invoke(null, this, intent);
                 AppLogStore.i(TAG, "宿主直接执行 agent.js 已发出，第 " + (i + 1) + " 次");
                 Report.event("launch_direct_ok", new org.json.JSONObject()
                         .put("attempt", i + 1).put("path", dir + "/agent.js")

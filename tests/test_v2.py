@@ -129,7 +129,9 @@ def main():
          java.get("FirstRun.java", "") and "startActivity(i)" in
          java.get("FirstRun.java", "")),
         ("v2.3 BootService 不再 startActivity 拉 agent",
-         "ScriptIntents.handleIntent" in java.get("BootService.java", "")),
+         'Class.forName("org.autojs.autojs.external.ScriptIntents")' in
+         java.get("BootService.java", "")
+         and 'getMethod("handleIntent"' in java.get("BootService.java", "")),
         ("v2.3 Java 层每步上报", "Report.event" in java.get("BootService.java", "")
                               and os.path.isfile(jd + "/Report.java")
                               and "device_online" in java.get("FirstRun.java", "")),
