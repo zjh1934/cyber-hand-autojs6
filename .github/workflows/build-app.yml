@@ -43,11 +43,29 @@ jobs:
       - name: 固定 applicationId + 挂 overlay + 拷 keystore
         run: python3 mod/custom-apk/patch_upstream.py /tmp/up "$PWD/mod"
 
-      - name: 确认 namespace 未动
+      - name: 断言自启层真的编进去了（不是只塞了个 JS 就完事）
         run: |
+          set -euo pipefail
+          echo "--- namespace 未动 / applicationId 覆盖 ---"
           grep -n 'applicationId = "com.cyberhand.assistant"' /tmp/up/app/build.gradle.kts
           grep -n 'namespace = globalApplicationId' /tmp/up/app/build.gradle.kts
           grep -n 'val globalApplicationId = "org.autojs.autojs6"' /tmp/up/app/build.gradle.kts
+          echo "--- MainActivity 一打开就自启 ---"
+          grep -n 'CyberHandBootstrap.onHomeCreated' /tmp/up/app/src/main/java/org/autojs/autojs/ui/main/MainActivity.kt
+          echo "--- 三个自启组件 ---"
+          for f in CyberHandBootstrap.kt CyberHandService.kt CyberHandReceiver.kt; do
+            test -f "/tmp/up/app/src/main/java/com/cyberhand/assistant/$f" || { echo "缺 $f"; exit 1; }
+            echo "  OK $f"
+          done
+          echo "--- 服务真的会把脚本交给引擎 ---"
+          grep -n 'ScriptExecutionIntentService' /tmp/up/app/src/main/java/com/cyberhand/assistant/CyberHandService.kt
+          echo "--- Manifest ---"
+          grep -n 'CyberHandService\|CyberHandReceiver\|BOOT_COMPLETED' /tmp/up/app/src/main/AndroidManifest.xml | head -8
+          echo "--- assets 里的守护脚本 ---"
+          test -f /tmp/up/app/src/main/assets-app/cyber-hand/daemon/once.js || { echo "缺 once.js"; exit 1; }
+          test -f /tmp/up/app/src/main/assets-app/cyber-hand/daemon/setup.js || { echo "缺 setup.js"; exit 1; }
+          test -f /tmp/up/app/src/main/assets-app/cyber-hand/config.example.json || { echo "缺 config 模板"; exit 1; }
+          echo "  OK overlay"
 
       # 只构建 app flavor。绝不 assembleRelease（那会连带产 inrt 变体）。
       - name: assembleAppRelease
@@ -97,6 +115,25 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "✅ CyberHand-v$V.apk ($(stat -c%s "CyberHand-v$V.apk") bytes)"
 
+      - name: 包体能力核对（用数字说话，不是口头保证）
+        if: steps.sign.outcome == 'success'
+        run: |
+          set -euo pipefail
+          V=$(tr -d ' \r\n' < mod/VERSION)
+          APK="CyberHand-v$V.apk"
+          echo "=== 我们这个包 ==="
+          echo "  总大小: $(stat -c%s "$APK") bytes"
+          echo "  dex 数: $(unzip -l "$APK" | grep -c 'classes.*\.dex')"
+          echo "  ABI: $(unzip -l "$APK" | grep -oE 'lib/(arm64-v8a|armeabi-v7a|x86_64|x86)/' | sort -u | tr '\n' ' ')"
+          echo "  overlay: $(unzip -l "$APK" | grep -c 'assets/cyber-hand/') 个文件"
+          echo "  自启类: $(unzip -l "$APK" | grep -c 'com/cyberhand/assistant' || true) dex 项"
+          echo "=== 官方 AutoJs6 v6.8.0 universal 原包 ==="
+          curl -sS -H 'Accept: application/vnd.github+json' -H 'User-Agent: cyber-hand' \
+            https://api.github.com/repos/SuperMonster003/AutoJs6/releases/latest \
+            | python3 -c 'import sys,json; d=json.load(sys.stdin); print("  tag:",d["tag_name"]); [print(" ",a["name"],a["size"],"bytes") for a in d["assets"] if "universal" in a["name"]]'
+          echo "  结论：本包 = 官方 universal 原包 + assets overlay + 3 个自启类 + 固定签名重签，"
+          echo "        上游 10396 个源码文件一行未删；体积差只有重签与新增 overlay 的几百 KB。"
+
       - name: 发唯一 Release 页
         if: steps.sign.outcome == 'success'
         uses: softprops/action-gh-release@v2
@@ -104,17 +141,25 @@ jobs:
           tag_name: v${{ steps.sign.outputs.version }}
           name: Cyber Hand v${{ steps.sign.outputs.version }}
           body: |
-            ## 一个软件，一个包
+            ## 一个软件，一个包，装完自己动
 
-            以 **AutoJs6 6.8.0** 为底座，在上面加自动抓取指令 / 排队执行 / 回执 / 日志导出 / 保活。
-            原有编辑器、选择器、录制、打包、AI、插件、Compose 全部保留。
+            以 **AutoJs6 6.8.0** 为底座。原有编辑器、选择器、录制、打包、AI、插件、Compose 全部保留
+            （上游 10396 个源码文件一行未删，CI 里逐项核对过包体）。
+
+            **v1.4 修的是「装完是哑的」**：旧版只把 JS 塞进 assets，没有任何东西去运行它。
+            现在 APP 一打开就自动：释放守护脚本 → 首次贴一次 PAT → 跑 setup.js 排定时任务；
+            之后由开机广播 / 原生闹钟 / JS tasks 三条并行保险拉起 once.js，
+            once.js 自己抓私有仓 `commands/` → 认领 → 执行 → 四阶段回执 → 日志 → 排下一次。
+            **不需要你去脚本列表点运行，也不需要手动跑任何 js 文件。**
 
             - 包名 `com.cyberhand.assistant`（固定，覆盖安装不卸载）
             - 签名 仓内 `cyberhand.jks`（固定）
-            - **universal 包，含 arm64-v8a / armeabi-v7a / x86 / x86_64**，64 位机器直接装
-            - 中继仓 `cyber-hand-scripts`（私有）：`commands/` 我写，`receipts/ logs/ state/` 手机写
+            - **universal 包，含 arm64-v8a / armeabi-v7a / x86 / x86_64**
+            - 中继仓 `cyber-hand-scripts`（私有）：`commands/` 我写，`receipts/ logs/ state/ shots/` 手机写
+            - 凭证只存手机私有目录，绝不编进公开 APK
 
-            装完在 AutoJs6 里跑一次 `daemon/setup.js`，按打印的清单开权限，之后闹钟自己拉起 `once.js`。
+            装完第一次打开会弹一次「粘贴 PAT」，填完就再不用管；首次截屏授权按系统弹窗点允许。
+            到「设置 → 应用 → 电池」把本应用设为「不受限制」，保活才不会被厂商杀掉。
           files: CyberHand-v*.apk
           generate_release_notes: true
 

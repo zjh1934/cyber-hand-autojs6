@@ -5,15 +5,22 @@
 上游 `SuperMonster003/AutoJs6` 是 `org.autojs.autojs6`，master 分支，约 **1.04 万个文件**（4587 个 Kotlin、850 个 Java），
 包含 `build-logic`、KSP 处理器、OpenCV / R8 / apk-signer 等子模块、 Compose UI、AI runtime、插件 API、录制回放、打包 APK。
 
-本次二开**没有 fork 后改源码**，而是加一个纯 JS 模块：
+本次二开**不删上游任何文件**，只做加法：
 
 ```
-上游源码（Kotlin/Java 一行不动）
-   + app/src/main/assets-app/cyber-hand/   ← 新增目录，放 daemon/ 与 scripts/
-   + defaultConfig.applicationId = com.cyberhand.assistant
+上游 10396 个源码文件（一行不删、不阉割）
+   + app/src/main/assets-app/cyber-hand/        ← JS overlay：daemon/ scripts/ config 模板
+   + app/src/main/java/com/cyberhand/assistant/ ← 3 个原生自启类
+   + MainActivity.onCreate 末尾一行 hook        ← APP 一打开就自己动
+   + Manifest：7 权限 + service + receiver
+   + defaultConfig.applicationId = com.cyberhand.assistant（namespace 不动）
    + 固定 keystore 重签
-    = CyberHand-v1.3.apk   ← 唯一一个软件
+    = CyberHand-v1.4.apk   ← 唯一一个软件
 ```
+
+> v1.4 之前这里只写了「加一个纯 JS 模块」，那就是缺陷：JS 塞进 assets 却没人运行它，
+> 装完的 APP 是哑的。现在补的是**谁去运行**这一层，用上游公开的
+> `ScriptExecutionIntentService`（`path` extra）把 `once.js` 交给引擎执行。
 
 CI 里的 `test_upstream_unchanged.py` 会 clone 上游、列出全部 tree，
 断言我们挂载的路径**没有一条与上游已有文件重合**，并打印上游规模作为证据。

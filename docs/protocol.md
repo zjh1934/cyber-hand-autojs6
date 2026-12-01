@@ -181,8 +181,11 @@ once.js（单轮，跑完退出）
 - 心跳新增 `mode / keepalive / paused`；回执与心跳统一 `device_id`，型号另存 `hardware`
 - 本地 `round.lock` 写入非原子，极端并发靠仓库 `claims` 先写先得兜底，不会重复执行同一任务
 
-**装机步骤**：装 `CyberHand-v1.3.apk`（overlay 已编进 assets）→ 填 `config.json` →
-运行 **setup.js** 一次 → 按打印清单开权限。之后不用再手动运行 `once.js`，闹钟会自己拉。
+**装机步骤（v1.4 起）**：装 `CyberHand-v1.4.apk` → 第一次打开弹一次「粘贴 PAT」→ 完事。
+APP 自己在 `MainActivity.onCreate` 里调 `CyberHandBootstrap.onHomeCreated()`：释放 assets、
+写 config、跑 setup.js 排定时任务；之后由开机广播 / 原生闹钟 / JS tasks 三条并行拉起 once.js。
+**不需要用户去脚本列表点运行，也不需要手动跑任何 js 文件。**
+`daemon.js` 保留为常驻兼容模式，主路径是单轮 `once.js`。
 
 **新增控制项**：`commands/PAUSE.json`（`enabled=true` 暂停，拉长到 60 分钟再醒）、
 manifest 每条可带 `depends_on: ["task_id"]`（前置失败则下游跳过并写 `fail/skipped`）。

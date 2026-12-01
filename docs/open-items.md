@@ -1,11 +1,20 @@
-# 未竟事项清单 · v1.1 → v1.3
+# 未竟事项清单 · v1.1 → v1.4
 
 逐版把「真正要长期自己跑」还缺的东西全部摊开，标清状态。不粉饰：没做的就写没做。
-当前版本 **v1.3**：收敛成「一个中转仓 + 一个软件仓 + 一个 APK」。
-多建的 `cyber-hand-app` 仓库已删，模块版那一套 Release/tag 全清，只剩 `build-app.yml` 一条发版线。
-**2026-12-01 修了装不上的 -991**：旧版 `assembleRelease` 后按路径排序挑包，`inrt/` 排在 `app/` 后面，
-挑中 32 位 inrt 分包；现只 `assembleAppRelease` + 精确取 `*-universal.apk` + 硬校验 `lib/arm64-v8a/`。
-仍未在真设备验证，见第 8 组。
+
+当前版本 **v1.4**。已修三件：
+
+1. 收敛成「一个中转仓 + 一个软件仓 + 一个 APK」；多建的 `cyber-hand-app` 已删，模块版 Release/tag 全清
+2. 修装不上的 -991（旧版挑中 32 位 inrt 分包）：只 `assembleAppRelease` + 精确 universal + 硬校验 `lib/arm64-v8a/`
+3. **修「装完是哑的」**：旧版只把 JS 塞进 assets，没有任何东西运行它，我还让用户手动跑一个 js 文件——
+   这是链路设计错误，不是用户操作问题。v1.4 在 AutoJs6 里编进
+   `CyberHandBootstrap / CyberHandService / CyberHandReceiver` 三个原生类 + MainActivity 一行 hook，
+   APP 一打开自动释放 overlay → 首次贴一次 PAT → 跑 setup.js；之后开机广播 / 原生闹钟 / JS tasks
+   三条并行拉起服务，服务通过上游 `ScriptExecutionIntentService` 执行 once.js，
+   once.js 自己抓指令、自己执行、自己回执。
+
+**仍未在真设备验证**：Doze、厂商杀后台、精确闹钟权限、首次截屏授权、反射拿上游类是否成功。
+编译期静态断言 27 项能证明自启层编进包里，但证明不了它在真机上醒得来。见第 8 组。
 
 ## 状态记号
 
@@ -109,7 +118,7 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 | 项 | 状态 |
 |---|---|
 | 逻辑单测 | ✅ 16 组 JS（139 例）+ 3 组契约（77 项）= **216 例全过**，含 keepalive / 主脚本实跑 / 装机脚本实跑 |
-| 定制版 patch 脚本演练 | ✅ `patch_upstream.py` 对本地上游副本跑通两种模式：默认只改包名 + 29 个 overlay 文件 + keystore；`--keepalive` 才注入 3 个 Kotlin + 6 权限 + 3 组件。顺手修了 `copytree` 在受限文件系统报 `Operation not permitted`，改逐文件 `copyfile` |
+| 自启注入演练 | ✅ `patch_upstream.py` 对本地上游副本跑通，静态断言 27 项（`tests/test_bootstrap.py`）：MainActivity hook 在 onCreate 内、3 个 Kotlin 存在、服务引用 `ScriptExecutionIntentService`、Manifest 有 BOOT_COMPLETED、assets 含 setup.js/once.js/config 模板、凭证未编进源码。顺手修了 `copytree` 在受限文件系统报 `Operation not permitted`（改逐文件 copyfile） |ted`，改逐文件 `copyfile` |
 | 端到端 mock 一轮 tick | ✅ `test_e2e.js` 串起主链路 |
 | **主脚本完整实跑** | ✅ `tests/harness/autojs6-runtime.js` 模拟 AutoJs6 全部全局 API，直接 `require("daemon/once.js")` 跑 25 例：抢锁→抓→认领→eval 脚本→四阶段回执→心跳→清锁→排闹钟；另含幂等/持锁跳过/失败/PAUSE/写失败补传 6 个场景 |
 | **装机脚本实跑** | ✅ `test_setup_runtime.js` 5 例，验证开机广播 + 首个闹钟 + `state/setup.json` |
@@ -132,10 +141,12 @@ queryTimedTasks / removeTimedTask`，以及 Manifest 里的 `RECEIVE_BOOT_COMPLE
 
 ## 下一轮优先级
 
-1. ✅ **包已重出**：`v1.3` 唯一 Release，`CyberHand-v1.3.apk` 38.1 MB，CI 内已校验含
-   `lib/arm64-v8a/`。**剩下的是你真机装一次**，确认不再报 -991
-2. **真机跑守护**（第 8 组）——`setup.js` + `once.js` 在真机跑一轮，抓真实日志回来。
-   mock 再像也验不了无障碍、Doze、厂商杀后台、精确闹钟权限
+1. ✅ **包与自启层已出**：`v1.4` 唯一 Release，CI 内校验 `lib/arm64-v8a/`
+   与自启层编译期断言。**剩下的是真机装一次**，确认不再报 -991
+2. **真机验自启闭环**（第 8 组）——覆盖安装 v1.4 → 打开 APP → 填一次 PAT →
+   看 `state/heartbeat.json` 是否出现、`receipts/` 是否有 `relay-shot-001`、
+   `shots/` 是否回传了图。这是唯一剩下的硬骨头：mock 和静态断言都验不了
+   Doze、厂商杀后台、精确闹钟权限、反射拿上游类、首次截屏授权
 3. **人格回写**（第 7 组）——把「赛博助手」从分发器变回养成的那个她
 4. **commit 合并写**（第 4 组）——四阶段四次 commit 压成一天一个 jsonl
 5. **commit 签名验真**（第 9 组）——目前 sha256 与 manifest 同仓自证

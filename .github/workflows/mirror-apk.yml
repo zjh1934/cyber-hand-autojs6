@@ -10,9 +10,9 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: '要镜像的 release tag'
+        description: '要镜像的 release tag（留空=最新）'
         required: false
-        default: 'v1.3'
+        default: ''
   release:
     types: [published]
 
@@ -29,16 +29,20 @@ jobs:
       - name: 从 Release 下载 APK
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || 'v1.3' }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name || '' }}
         run: |
           mkdir -p /tmp/apk
-          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir /tmp/apk --clobber
+          if [ -n "$TAG" ]; then
+            gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir /tmp/apk --clobber
+          else
+            gh release download --repo "$GITHUB_REPOSITORY" --pattern '*.apk' --dir /tmp/apk --clobber
+          fi
           ls -lh /tmp/apk
           test -n "$(ls -A /tmp/apk/*.apk 2>/dev/null)" || { echo "::error::没下到 APK"; exit 1; }
 
       - name: 推到 dist 分支（orphan，不污染 main、不触发重编译）
         env:
-          TAG: ${{ github.event.inputs.tag || github.event.release.tag_name || 'v1.3' }}
+          TAG: ${{ inputs.tag || github.event.release.tag_name || 'latest' }}
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           mkdir -p /tmp/dist

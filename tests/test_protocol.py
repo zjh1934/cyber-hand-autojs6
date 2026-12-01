@@ -35,8 +35,11 @@ check("本地日志保留 14 天", cfg["log_retention_days"] == 14)
 check("自动执行 / 写回执 / 写日志 / 写状态 全开",
       all(cfg[k] is True for k in ["auto_execute", "write_receipts", "write_logs", "write_state"]))
 V = open(os.path.join(ROOT, "VERSION"), encoding="utf-8").read().strip()
-check("版本 = 1.3", V == "1.3")
+check("版本是语义化 x.y", len(V.split(".")) == 2 and all(p.isdigit() for p in V.split(".")))
 check("UA 版本与 VERSION 一致", cfg["user_agent"].endswith(V))
+check("订阅源版本与 VERSION 一致",
+      json.load(open(os.path.join(ROOT, "feed.json"), encoding="utf-8"))
+      ["items"][0]["_cyber_hand"]["version"] == V)
 
 m = json.load(open(os.path.join(ROOT, "commands/manifest.json"), encoding="utf-8"))
 check("commands/manifest.json 每条带 task_id", all(s.get("task_id") for s in m["scripts"]))
