@@ -14,7 +14,7 @@
   "api_releases": "https://api.github.com/repos/zjh1934/cyber-hand-autojs6/releases",
   "mirror": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/latest-release.json",
   "card_md": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/release-latest.md",
-  "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v7.json",
+  "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v8.json",
   "dist_apk_pattern": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v{version}.apk",
   "resolve": {
     "online": "GET api_latest -> tag_name / published_at / assets[].{name,size,digest,browser_download_url}；html_url 即 Release 页",

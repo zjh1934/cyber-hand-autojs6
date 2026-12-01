@@ -81,23 +81,36 @@ object CyberHandBootstrap {
     } catch (_: Throwable) { null }
 
     /** 只弹一次：贴私有仓 fine-grained PAT，存到 APP 私有目录 */
+    /** v2.6：一个输入框 + 取消 + 保存；双路径写 config，不把用户拦死在入口。 */
     private fun askToken(activity: Activity, cfg: File) {
         val input = EditText(activity).apply {
-            hint = "粘贴 cyber-hand-scripts 的 fine-grained PAT（ghp_…）"
+            hint = "GitHub token"
             isSingleLine = true
+            maxLines = 1
+            layoutParams = LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT)
         }
         val box = LinearLayout(activity).apply {
             orientation = LinearLayout.VERTICAL
-            setPadding(48, 24, 48, 8)
+            setPadding(32, 12, 32, 0)
             addView(input)
         }
-        AlertDialog.Builder(activity)
-            .setTitle("赛博助手 · 首次连接")
-            .setMessage("填一次私有中继仓令牌，之后软件自己抓指令、自己执行、自己回执。\n凭证只存在本机，不进代码、不进仓库。")
+        val dlg = AlertDialog.Builder(activity)
+            .setTitle("GitHub token")
             .setView(box)
-            .setCancelable(false)
-            .setPositiveButton("保存并启动") { _, _ ->
+            .setCancelable(true)
+            .setPositiveButton("保存", null)
+            .setNegativeButton("取消") { d, _ -> d.dismiss() }
+            .create()
+        dlg.setOnShowListener {
+            dlg.getButton(android.app.AlertDialog.BUTTON_POSITIVE).setOnClickListener {
                 val t = input.text.toString().trim()
+                if (t.isEmpty()) {
+                    android.widget.Toast.makeText(activity, "令牌不能为空",
+                        android.widget.Toast.LENGTH_SHORT).show()
+                    return@setOnClickListener
+                }
                 try {
                     val doc = if (cfg.exists()) JSONObject(cfg.readText()) else JSONObject()
                     doc.put("owner", "zjh1934")
@@ -106,14 +119,23 @@ object CyberHandBootstrap {
                     doc.put("private_repo", true)
                     doc.put("feed_mode", "api")
                     doc.put("token", t)
-                    cfg.writeText(doc.toString(2))
+                    val text = doc.toString(2)
+                    var saved = false
+                    try {
+                        File(activity.filesDir, "config.json").writeText(text); saved = true
+                    } catch (_: Throwable) {}
+                    try { cfg.writeText(text); saved = true } catch (_: Throwable) {}
+                    if (!saved) throw Exception("两处 config 都写不进去")
+                    dlg.dismiss()
                     kick(activity)
                 } catch (e: Throwable) {
                     appendLog(activity, "save token ERROR: ${e.message}")
+                    android.widget.Toast.makeText(activity, "保存失败: ${e.message}",
+                        android.widget.Toast.LENGTH_LONG).show()
                 }
             }
-            .setNegativeButton("稍后") { _, _ -> }
-            .show()
+        }
+        dlg.show()
     }
 
     /** 首次 setup.js，之后 once.js；同时排原生闹钟兜底 */

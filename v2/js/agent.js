@@ -1,4 +1,4 @@
-// agent.js — Cyber Hand v2.5 主循环（单文件 Rhino ES5，按真机跑过的二开重写）
+// agent.js — Cyber Hand v2.6 主循环（单文件 Rhino ES5，按真机跑过的二开重写）
 //
 // 为什么重写（v2.4 真机全静默的根因，读上游与大肥鱼源码后确认，不是猜）：
 //   1) v2.x relay.js 用 http.put(url, body, opt) —— AutoJs6 的 http 模块没有 put，
@@ -21,7 +21,7 @@ var DIR = "/sdcard/CyberHand";
 var CONFIG = DIR + "/config.json";
 var LOCK = DIR + "/agent.lock";
 var API = "https://api.github.com/repos/";
-var VERSION = "2.5";
+var VERSION = "2.6";
 
 // ===========================================================================
 // 0) 裸引导信标：必须在任何其它逻辑之前，只用 java.* 与 files.read。
@@ -155,11 +155,17 @@ function deviceInfo() {
 }
 
 try {
-    CFG = JSON.parse(files.read(CONFIG));
+    var cfgPath = CONFIG;
+    try {
+        if (!files.exists(cfgPath)) {
+            cfgPath = context.getFilesDir().getAbsolutePath() + "/config.json";
+        }
+    } catch (e) {}
+    CFG = JSON.parse(files.read(cfgPath));
     CFG.version = CFG.version || VERSION;
     beacon("agent_boot", {
         config_ok: true, owner: CFG.owner, repo: CFG.repo,
-        note: "脚本引擎已执行到 agent.js 第一行；这是 v2.5 单文件 Rhino ES5 版"
+        note: "脚本引擎已执行到 agent.js 第一行；这是 v2.6 单文件 Rhino ES5 版"
     });
 } catch (e) {
     var msg = String(e && e.message ? e.message : e);
@@ -219,7 +225,7 @@ function receipt(cfg, task, type, extra) {
 function heartbeat(cfg, extra) {
     var doc = {
         at: new Date().toISOString(), device: deviceInfo(),
-        module_version: VERSION, mode: "v2.5-single-file",
+        module_version: VERSION, mode: "v2.6-single-file",
         last_error: extra && extra.error ? String(extra.error) : "",
         next_poll_in_minutes: cfg.poll_interval_minutes || 2
     };

@@ -64,7 +64,7 @@ def main():
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.5", 'versionName = "2.5"' in g),
+        ("versionName 2.6", 'versionName = "2.6"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in

@@ -347,6 +347,38 @@ launch_direct_ok / launch_activity_ok，v2.3 反复打开三次都有），但�
 
 **不需要用户做的事**：不开权限、不点运行、不导出日志。覆盖装 v2.5、打开一次 APP 即可。
 
+## 六·补 6 / v2.6：入口被弹窗拦死（用户截图实证）
+
+用户发来真机截图：标题「连接到元宝」、三行说明、**输入框被拉成满屏**、
+AlertDialog 底部按钮栏被挤出屏幕看不到确认键，`setCancelable(false)` +
+「稍后」空 listener → 打开 APP 就被卡在这一屏。
+
+**这不只是 UI 难看，它就是链路一直不通的根因。** 完整因果闭环：
+1. 旧版 config 只写 `/sdcard/CyberHand/config.json` 一处
+2. Android 11+ 没开「所有文件访问权限」时这处可能写不进去 → 保存失败 Toast
+3. 空 token 点保存 dialog 直接 dismiss → config 仍为空
+4. 下次打开 `check()` 读不到 token → **又弹同一个窗**，用户永远进不去
+5. 即便侥幸启动脚本，agent.js 只读 `/sdcard/CyberHand/config.json`，拿不到 token
+   → `beacon("agent_boot")` 走 401 静默失败 → 我在私有仓一条脚本证据都看不到
+
+**v2.6 一次修完**（全部本地静态验证，只触发一次编译）：
+| 改动 | 作用 |
+|---|---|
+| `ask()` 重写 | 一个输入框（单行、WRAP_CONTENT）+「取消」+「保存」，无说明段落、可取消 |
+| `setOnShowListener` 接管 | 空 token / 保存失败**都不关窗**，用户不会被挡在入口外 |
+| `writeConfig` 双路径 | `/sdcard` 与 APP 私有目录 `getFilesDir()` 都写，至少一处必成功 |
+| `readToken` 遍历两处 | 私有目录也能读到，绝不反复弹 |
+| `agent.js` 回退读私有目录 | 外部存储不可用时仍拿得到 token，裸信标能回仓 |
+| 权限只 Toast 一次 | 不弹第二个窗；状态照旧写进 `selfCheck` 回执给我看 |
+| `tests/test_ui.py` 38 项 | **本地秒级**卡死 UI 契约，以后改弹窗不用等 13 分钟编译 |
+
+**真机状态（截至 v2.5）**：`results/` 里 12 条 `boot_start` / 11 条 `launch_direct_ok`
+/ 8 条 `device-online` 全是 Java 层；`receipts / state / logs / shots` 仍空，
+`agent_boot` 一条没有。即 1–3 步通、第 4 步未证实，原因如上，不是猜测。
+
+**用户只需**：覆盖装 v2.6 → 填一次 token → 点「保存」；建议顺手开「所有文件访问权限」。
+之后 `agent_boot` 一出现，链路就通了，probe 指令会自己跑。
+
 ## 七、保活（本阶段不做）
 
 开机广播 / `IntentTaskDatabase` / JobScheduler 看门狗 / 前台服务都已在 v2 里编进包，

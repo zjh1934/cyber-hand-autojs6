@@ -2,8 +2,8 @@
   "version": "https://jsonfeed.org/version/1.1",
   "title": "Cyber Hand 版本发布",
   "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
-  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/update.json",
-  "description": "v2.5：按真机跑过的二开重写 agent.js（单文件 Rhino ES5 / Java 原生 HTTP / 主线程 while(true)），启动层改反射上游 Scripts.run 三条路径全试。",
+  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v8.json",
+  "description": "v2.6：极简 token 弹窗（取消/保存）、config 双路径兜底、agent 回退读私有目录；入口不再被拦死。",
   "language": "zh-CN",
   "authors": [
     {
@@ -12,38 +12,38 @@
   ],
   "items": [
     {
-      "id": "cyber-hand-v2.5",
-      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.5.apk",
-      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.5",
-      "title": "CyberHand-v2.5.apk",
-      "date_published": "2026-12-01T13:10:00+08:00",
-      "summary": "v2.5：修好脚本引擎静默失败，装上打开即可干活",
-      "content_text": "v2.5 根因修复：不用 http.put（AutoJs6 无此 API）、不用 setInterval（后台上下文不执行）、不用 eval 加载 lib；全部改 Java 原生 HTTP + 单文件 Rhino ES5 + while(true)/java.lang.Thread.sleep。启动层反射上游 Scripts.run 绕开 prepareLaunch/PathChecker，三条路径全试。",
+      "id": "cyber-hand-v2.6",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.6.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.6",
+      "title": "CyberHand-v2.6.apk",
+      "date_published": "2026-12-01T09:10:00Z",
+      "summary": "v2.6：极简弹窗 + config 双路径",
+      "content_text": "v2.6 修掉入口被拦死：一个输入框、取消、保存；config 同时写 /sdcard 与 APP 私有目录；agent 回退读私有目录。",
       "tags": [
         "android",
         "autojs6",
         "release",
         "v2",
-        "v2.5"
+        "v2.6"
       ],
       "attachments": [
         {
-          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.5.apk",
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.6.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v2.5.apk"
+          "title": "CyberHand-v2.6.apk"
         },
         {
-          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.5/CyberHand-v2.5.apk",
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.6/CyberHand-v2.6.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v2.5.apk（Release 直链）"
+          "title": "CyberHand-v2.6.apk（Release 直链）"
         }
       ],
       "_cyber_hand": {
         "schema": 1,
         "app": "Cyber Hand",
         "package": "com.cyberhand.assistant",
-        "version": "2.5",
-        "version_code": 10,
+        "version": "2.6",
+        "version_code": 11,
         "abi": [
           "arm64-v8a",
           "armeabi-v7a",

@@ -45,23 +45,17 @@ public final class FirstRun {
 
     public static void check(Activity a) {
         AppLogStore.init(a);
-        Report.init(a);   // v2.3：Activity 路径的上报也要拿到 Context
+        Report.init(a);
         try {
-            String token = readToken();
+            String token = readToken(a);
             if (token != null && looksLikeToken(token)) {
                 AppLogStore.i(TAG, "配置已存在，直接拉起");
-                BootService.start(a);
-                KeepAlive.schedule(a);
-                launchFromActivity(a);     // v2.3：Activity 前台时机是合法的
-                selfCheck(a, token, "existing");
+                kick(a, token, "existing");
                 return;
             }
             if (token != null && !token.isEmpty()) {
                 AppLogStore.w(TAG, "已有 token 但前缀不认识，仍尝试拉起并自检");
-                BootService.start(a);
-                KeepAlive.schedule(a);
-                launchFromActivity(a);
-                selfCheck(a, token, "unknown-prefix");
+                kick(a, token, "unknown-prefix");
                 return;
             }
             ask(a);
@@ -70,17 +64,60 @@ public final class FirstRun {
         }
     }
 
+    /** 启动 + 自检三处共用，避免改弹窗时漏掉某条路径。 */
+    private static void kick(Activity a, String token, String phase) {
+        BootService.start(a);
+        KeepAlive.schedule(a);
+        launchFromActivity(a);
+        selfCheck(a, token, phase);
+    }
+
     /** 接受 classic(ghp_) / fine-grained(github_pat_) / OAuth(gho_) / 用户级(ghu_) */
     private static boolean looksLikeToken(String t) {
         return t.startsWith("ghp_") || t.startsWith("github_pat_")
                 || t.startsWith("gho_") || t.startsWith("ghu_");
     }
 
-    private static String readToken() throws Exception {
-        File f = new File(CFG);
-        if (!f.exists()) return null;
-        String s = new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8");
-        return new JSONObject(s).optString("token", "");
+    /** 两处候选：/sdcard（agent.js 优先）与 APP 私有目录（永远可写）。 */
+    private static File[] cfgCandidates(Context c) {
+        return new File[]{
+            new File(BootService.SCRIPT_DIR + "/config.json"),
+            new File(c.getFilesDir(), "config.json")
+        };
+    }
+
+    private static String readToken(Context c) throws Exception {
+        for (File f : cfgCandidates(c)) {
+            if (!f.exists()) continue;
+            String s = new String(java.nio.file.Files.readAllBytes(f.toPath()), "UTF-8");
+            String t = new JSONObject(s).optString("token", "");
+            if (!t.isEmpty()) return t;
+        }
+        return null;
+    }
+
+    /**
+     * v2.6 根因修复：Android 11+ 没开「所有文件访问权限」时 /sdcard 可能写不进去，
+     * 旧版只写那一处、失败就 Toast → 下次打开又弹窗 → 用户被死死拦在入口。
+     * 现在两处都写（至少私有目录必成功），保存一次就再也不会反复弹。
+     */
+    private static String writeConfig(Context c, String text) throws Exception {
+        String ok = null;
+        for (File f : cfgCandidates(c)) {
+            try {
+                File parent = f.getParentFile();
+                if (parent != null && !parent.exists()) parent.mkdirs();
+                java.nio.file.Files.write(f.toPath(), text.getBytes("UTF-8"));
+                ok = f.getAbsolutePath();
+            } catch (Throwable ignored) {}
+        }
+        if (ok == null) throw new Exception("两处 config 都写不进去");
+        return ok;
+    }
+
+    private static String configPathUsed(Context c) {
+        for (File f : cfgCandidates(c)) if (f.exists()) return f.getAbsolutePath();
+        return "(无)";
     }
 
     /** 从 assets 的完整模板生成 config，只覆盖 token / 版本 / 轮询间隔 */
@@ -94,7 +131,7 @@ public final class FirstRun {
             c = new JSONObject(new String(bos.toByteArray(), "UTF-8"));
         }
         c.put("token", token);
-        c.put("version", "2.5");
+        c.put("version", "2.6");
         c.put("owner", OWNER);
         c.put("repo", REPO);
         c.put("branch", "main");
@@ -115,46 +152,58 @@ public final class FirstRun {
         DirectRunner.runAll(a, BootService.SCRIPT_DIR + "/agent.js", "activity-foreground");
     }
 
+    /** v2.6：按用户要求，一个输入框 + 取消 + 保存，没有说明段落、不拦死入口。 */
     private static void ask(Activity a) {
         final EditText input = new EditText(a);
-        input.setHint("粘贴 cyber-hand-scripts 私有仓的 PAT");
+        input.setHint("GitHub token");
         input.setSingleLine(true);
+        input.setMaxLines(1);
+        input.setInputType(android.text.InputType.TYPE_CLASS_TEXT);
+        // 关键：高度必须 WRAP_CONTENT。旧版在某些全面屏主题下被拉成满屏，
+        // 把 AlertDialog 自带的按钮栏挤出屏幕 → 用户看不到「保存」，入口被拦死。
+        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(
+                LinearLayout.LayoutParams.MATCH_PARENT,
+                LinearLayout.LayoutParams.WRAP_CONTENT);
+        input.setLayoutParams(lp);
+
         LinearLayout box = new LinearLayout(a);
         box.setOrientation(LinearLayout.VERTICAL);
-        box.setPadding(48, 24, 48, 8);
-        box.addView(input);
+        box.setPadding(32, 12, 32, 0);
+        box.addView(input, lp);
 
-        new AlertDialog.Builder(a)
-                .setTitle("赛博助手 · 首次连接")
-                .setMessage("填一次私有中转仓令牌（ghp_ 或 github_pat_ 都行）。\n"
-                        + "保存后软件会立刻向仓库报一次到，然后自己抓指令、自己执行、自己回执。\n"
-                        + "凭证只存在本机。")
+        AlertDialog dlg = new AlertDialog.Builder(a)
+                .setTitle("GitHub token")
                 .setView(box)
-                .setCancelable(false)
-                .setPositiveButton("保存并启动", (d, w) -> {
+                .setCancelable(true)
+                .setPositiveButton("保存", null)   // onShow 接管：空 token 不关窗
+                .setNegativeButton("取消", (d, w) -> d.dismiss())
+                .create();
+        dlg.setOnShowListener(d -> dlg.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
                     String t = input.getText().toString().trim();
                     if (t.isEmpty()) {
                         Toast.makeText(a, "令牌不能为空", Toast.LENGTH_SHORT).show();
-                        return;
+                        return;                 // 不 dismiss，用户还能继续填
                     }
                     try {
-                        File dir = new File(BootService.SCRIPT_DIR);
-                        if (!dir.exists()) dir.mkdirs();
-                        String cfg = buildConfig(a, t);
-                        java.nio.file.Files.write(new File(CFG).toPath(),
-                                cfg.getBytes("UTF-8"));
-                        AppLogStore.i(TAG, "配置已保存（完整模板 + token）");
-                        BootService.start(a);
-                        KeepAlive.schedule(a);
-                        launchFromActivity(a);
-                        selfCheck(a, t, "just-saved");
+                        String path = writeConfig(a, buildConfig(a, t));
+                        AppLogStore.i(TAG, "配置已保存 -> " + path);
+                        dlg.dismiss();
+                        kick(a, t, "just-saved");
+                        // 权限只提示一次 Toast，不弹第二个窗；状态写进自检回执给我看
+                        if (Build.VERSION.SDK_INT >= 30
+                                && !android.os.Environment.isExternalStorageManager()) {
+                            Toast.makeText(a, "建议到系统设置开「所有文件访问权限」",
+                                    Toast.LENGTH_LONG).show();
+                        }
                     } catch (Throwable e) {
                         AppLogStore.e(TAG, "保存配置失败", e);
-                        Toast.makeText(a, "保存失败: " + e.getMessage(), Toast.LENGTH_LONG).show();
+                        Toast.makeText(a, "保存失败: " + e.getMessage(),
+                                Toast.LENGTH_LONG).show();
+                        // 不关窗：绝不把用户挡在入口外
                     }
-                })
-                .setNegativeButton("稍后", (d, w) -> { })
-                .show();
+                }));
+        dlg.show();
     }
 
     /**
@@ -175,7 +224,7 @@ public final class FirstRun {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
                 conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.5");
+                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.6");
                 code = conn.getResponseCode();
                 conn.disconnect();
                 status = (code == 200) ? "ok" : "http_" + code;
@@ -194,15 +243,15 @@ public final class FirstRun {
                 r.put("phase", phase);
                 r.put("api_status", status);
                 r.put("http_code", code);
-                r.put("app_version", "2.5");
+                r.put("app_version", "2.6");
                 r.put("package", c.getPackageName());
                 r.put("token_prefix", token.substring(0, Math.min(4, token.length())));
                 r.put("token_length", token.length());
                 r.put("token_shape", looksLikeToken(token) ? "recognized" : "unknown");
                 r.put("device", Build.MANUFACTURER + " " + Build.MODEL);
                 r.put("android", Build.VERSION.RELEASE + " (API " + Build.VERSION.SDK_INT + ")");
-                r.put("config_path", CFG);
-                r.put("config_exists", new File(CFG).exists());
+                r.put("config_path", configPathUsed(c));
+                r.put("config_exists", !"(无)".equals(configPathUsed(c)));
                 r.put("agent_path", BootService.SCRIPT_DIR + "/agent.js");
                 r.put("agent_exists", new File(BootService.SCRIPT_DIR + "/agent.js").exists());
                 boolean allFiles = false;
@@ -251,7 +300,7 @@ public final class FirstRun {
         conn.setRequestProperty("Accept", "application/vnd.github+json");
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.5");
+        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.6");
         conn.getOutputStream().write(body.toString().getBytes(StandardCharsets.UTF_8));
         int rc = conn.getResponseCode();
         conn.disconnect();

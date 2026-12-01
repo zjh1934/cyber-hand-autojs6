@@ -25,7 +25,7 @@ const probeSha = crypto.createHash("sha256").update(PROBE).digest("hex");
 const mem = {
     "/sdcard/CyberHand/config.json": JSON.stringify({
         owner: "tester", repo: "relay", branch: "main",
-        token: "ghp_fake_for_local_test_only", version: "2.5",
+        token: "LOCAL_TEST_TOKEN_PLACEHOLDER", version: "2.5",
         poll_interval_minutes: 2
     })
 };
@@ -222,7 +222,7 @@ const checks = [
     })()],
     ["回执内容不含 token", (() => {
         const r = decoded("results/relay-probe-001");
-        return r && JSON.stringify(r).indexOf("ghp_fake") < 0;
+        return r && JSON.stringify(r).indexOf("LOCAL_TEST_TOKEN") < 0;
     })()],
     ["没有任何真实域名请求", gets.every((g) => g.indexOf("api.github.com") < 0)]
 ];

@@ -93,6 +93,15 @@ jobs:
         with: { python-version: '3.12' }
       - run: python3 tests/test_protocol.py
 
+  ui-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 极简 token 弹窗契约（本地秒级，不用等编译）
+        run: python3 tests/test_ui.py
+
   release-module:
     runs-on: ubuntu-latest
     permissions:

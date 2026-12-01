@@ -1,0 +1,59 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Cyber Hand 版本发布",
+  "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
+  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v8.json",
+  "description": "v2.6：极简 token 弹窗（取消/保存）、config 双路径兜底、agent 回退读私有目录；入口不再被拦死。",
+  "language": "zh-CN",
+  "authors": [
+    {
+      "name": "Cyber Hand"
+    }
+  ],
+  "items": [
+    {
+      "id": "cyber-hand-v2.6",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.6.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.6",
+      "title": "CyberHand-v2.6.apk",
+      "date_published": "2026-12-01T09:10:00Z",
+      "summary": "v2.6：极简弹窗 + config 双路径",
+      "content_text": "v2.6 修掉入口被拦死：一个输入框、取消、保存；config 同时写 /sdcard 与 APP 私有目录；agent 回退读私有目录。",
+      "tags": [
+        "android",
+        "autojs6",
+        "release",
+        "v2",
+        "v2.6"
+      ],
+      "attachments": [
+        {
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.6.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.6.apk"
+        },
+        {
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.6/CyberHand-v2.6.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.6.apk（Release 直链）"
+        }
+      ],
+      "_cyber_hand": {
+        "schema": 1,
+        "app": "Cyber Hand",
+        "package": "com.cyberhand.assistant",
+        "version": "2.6",
+        "version_code": 11,
+        "abi": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "min_android": "8.0",
+        "signature": "fixed: cyberhand.jks",
+        "relay_repo": "zjh1934/cyber-hand-scripts (private)"
+      }
+    }
+  ]
+}
