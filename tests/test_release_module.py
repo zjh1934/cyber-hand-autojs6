@@ -11,9 +11,11 @@ import re
 import string
 import sys
 
-ROOT = "/data/workspace/cyber-hand-autojs6"
-if not os.path.isdir(ROOT):
-    ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+# 始终按测试文件自身位置推导仓库根：CI runner 上可能存在同名 /data/workspace
+# 导致硬编码路径误判（v1 job 在 CI 失败的疑似根因）。
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+if not os.path.isfile(os.path.join(ROOT, "commands/module/latest_release.json")):
+    ROOT = "/data/workspace/cyber-hand-autojs6"
 
 passed = 0
 

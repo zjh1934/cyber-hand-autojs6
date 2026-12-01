@@ -93,12 +93,30 @@ jobs:
 
   release-module:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with: { python-version: '3.12' }
       - name: 最新版 Release 模块契约（含模拟发 v9.9 不改模块）
-        run: python3 tests/test_release_module.py
+        run: |
+          set -o pipefail
+          python3 tests/test_release_module.py 2>&1 | tee /tmp/release-module.log
+      - name: 失败时把输出推回 ci-logs-test 分支
+        if: failure()
+        run: |
+          rm -rf /tmp/ci && mkdir -p /tmp/ci && cd /tmp/ci
+          git init -q -b ci-logs-test
+          git config user.email "ci@cyberhand"; git config user.name "cyberhand-ci"
+          cp /tmp/release-module.log ./release-module.log 2>/dev/null || echo "(无日志)" > ./release-module.log
+          { echo "GITHUB_WORKSPACE=$GITHUB_WORKSPACE"; echo "PWD=$PWD";
+            echo "--- root 文件 ---"; ls -la /home/runner/work/*/*/ 2>/dev/null | head -30;
+          } > ./env.txt
+          git add -A && git commit -qm "release-module failed"
+          git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          git push -f origin ci-logs-test
+          echo "已推回 ci-logs-test 分支"
       - name: 我侧卡片工具可导入且离线渲染
         run: |
           python3 - <<'PY'
