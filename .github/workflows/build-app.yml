@@ -203,6 +203,24 @@ jobs:
           files: CyberHand-v*.apk
           generate_release_notes: true
 
+      # 「最新版 Release 模块」：发版成功后自动把最新版写进公开仓两个固定文件。
+      # 路径永远不变，任何时候读都是最新版；[skip ci] 防止触发新一轮编译。
+      - name: 发版后自动刷新最新版模块（同仓，免额外权限）
+        if: always() && steps.sign.outcome == 'success'
+        run: |
+          export GITHUB_REPOSITORY="${{ github.repository }}"
+          export GH_TOKEN="${{ github.token }}"
+          python3 mod/tools/refresh_release.py mod
+          cd mod
+          git config user.email "ci@cyberhand"
+          git config user.name "cyberhand-ci"
+          git add latest-release.json release-latest.md
+          git diff --cached --quiet && { echo "内容无变化，跳过提交"; exit 0; }
+          git commit -qm "chore: latest release card auto-refresh [skip ci]"
+          git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
+          git push origin HEAD:main
+          echo "✅ 最新版模块已刷新"
+
       - uses: actions/upload-artifact@v4
         if: always() && steps.sign.outcome == 'success'
         with: { name: CyberHand-apk, path: CyberHand-v*.apk, if-no-files-found: error }

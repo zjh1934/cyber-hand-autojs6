@@ -90,6 +90,16 @@ state/heartbeat.json · shots/
 
 之后一次都不用点。出问题去「赛博助手日志」页导出，或直接看私有仓 `logs/` + `receipts/` 里的 `stack`。
 
+## 最新版 Release（模块，随时发）
+
+不用每次翻 GitHub。`commands/module/latest_release.json` 是一个**指针模块**，路径固定不变：
+
+- 固定入口 `https://github.com/zjh1934/cyber-hand-autojs6/releases/latest` 永远重定向到最新 tag，存一次就够
+- 我跑 `python3 tools/release_card.py` → 读模块 → 实时打 `api_latest` → 生成卡片发给你；`--publish` 还会写进私有仓 `assistant/cards/latest_release.md`，`--offline` 用快照，`--sync` 刷新 known
+- 发版后 `build-app` 自动调用 `tools/refresh_release.py`，刷新公开仓 `latest-release.json` + `release-latest.md`（免 token 可读，`[skip ci]` 防循环）
+- **发新版不改模块**：`tests/test_release_module.py` 会模拟 GitHub 返回 `v9.9`，断言解析结果跟着变而模块文件一字未动
+- APP 侧可选指令 `commands/scripts/release_card.js`：对比本机版本与最新，回写 `results/release-card-*.json`（默认不挂 manifest，我要查真机是不是最新时临时挂）
+
 ## 测试
 
 本地 16 组 JS 单测 139 例 + 协议 68 项 + **v2 编译前静态断言 30 项**（`tests/test_v2.py`），

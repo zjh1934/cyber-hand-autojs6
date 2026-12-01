@@ -91,6 +91,28 @@ jobs:
         with: { python-version: '3.12' }
       - run: python3 tests/test_protocol.py
 
+  release-module:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: '3.12' }
+      - name: 最新版 Release 模块契约（含模拟发 v9.9 不改模块）
+        run: python3 tests/test_release_module.py
+      - name: 我侧卡片工具可导入且离线渲染
+        run: |
+          python3 - <<'PY'
+          import importlib.util, json, os
+          spec = importlib.util.spec_from_file_location("rc", "tools/release_card.py")
+          m = importlib.util.module_from_spec(spec); spec.loader.exec_module(m)
+          mod = json.load(open("commands/module/latest_release.json", encoding="utf-8"))
+          d, src = m.resolve(mod, offline=True)
+          card = m.render(mod, d)
+          assert "Cyber Hand " + mod["known"]["version"] in card
+          assert mod["latest_page"] in card
+          print("  离线卡片渲染 OK |", src, "|", len(card), "chars")
+          PY
+
   upstream-unchanged:
     runs-on: ubuntu-latest
     steps:
