@@ -30,13 +30,14 @@ def token():
     t = os.environ.get("GH_TOKEN", "")
     if t:
         return t
-    for line in open(ENV, encoding="utf-8"):
-        line = line.strip()
-        if line and not line.startswith("#") and "=" in line:
-            k, v = line.split("=", 1)
-            if k.strip() == "GH_TOKEN":
-                return v.strip()
-    raise SystemExit("没有 GH_TOKEN")
+    if os.path.isfile(ENV):
+        for line in open(ENV, encoding="utf-8"):
+            line = line.strip()
+            if line and not line.startswith("#") and "=" in line:
+                k, v = line.split("=", 1)
+                if k.strip() == "GH_TOKEN":
+                    return v.strip()
+    return ""   # 公开信息匿名也能读；CI 里 import 不会炸
 
 
 T = token()
