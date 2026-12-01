@@ -110,23 +110,25 @@ jobs:
           echo "version=$V" >> "$GITHUB_OUTPUT"
           echo "✅ CyberHand-v$V.apk ($(stat -c%s "CyberHand-v$V.apk") bytes)"
 
+      # 纯展示，绝不阻断发版。grep -c 无匹配返回 1，curl 匿名可能限流，都吞掉。
       - name: 包体能力核对（用数字说话）
         if: steps.sign.outcome == 'success'
+        continue-on-error: true
         run: |
-          set -euo pipefail
           V=$(tr -d ' \r\n' < mod/VERSION); APK="CyberHand-v$V.apk"
           echo "=== 本包 ==="
-          echo "  大小: $(stat -c%s "$APK") B | dex: $(unzip -l "$APK" | grep -c 'classes.*\.dex')"
-          echo "  ABI: $(unzip -l "$APK" | grep -oE 'lib/(arm64-v8a|armeabi-v7a|x86_64|x86)/' | sort -u | tr '\n' ' ')"
-          echo "  overlay: $(unzip -l "$APK" | grep -c 'assets/cyber-hand/') 文件"
+          echo "  大小: $(stat -c%s "$APK") B"
+          echo "  dex: $(unzip -l "$APK" | grep -c 'classes.*\.dex' || true)"
+          echo "  ABI: $(unzip -l "$APK" | grep -oE 'lib/(arm64-v8a|armeabi-v7a|x86_64|x86)/' | sort -u | tr '\n' ' ' || true)"
+          echo "  overlay: $(unzip -l "$APK" | grep -c 'assets/cyber-hand/' || true) 文件"
           echo "=== 官方 AutoJs6 v6.8.0 universal ==="
           curl -sS -H 'Accept: application/vnd.github+json' -H 'User-Agent: cyber-hand' \
-            https://api.github.com/repos/SuperMonster003/AutoJs6/releases/latest \
-            | python3 -c 'import sys,json; d=json.load(sys.stdin); print("  tag:",d["tag_name"]); [print(" ",a["name"],a["size"],"bytes") for a in d["assets"] if "universal" in a["name"]]'
+            https://api.github.com/repos/SuperMonster003/AutoJs6/releases/latest 2>/dev/null \
+            | python3 -c 'import sys,json; d=json.load(sys.stdin); print("  tag:",d["tag_name"]); [print(" ",a["name"],a["size"],"bytes") for a in d["assets"] if "universal" in a["name"]]' 2>/dev/null || true
           echo "  结论：官方 universal 原包 + overlay + 6 个 Java 类 + 固定签名；上游 10396 文件一行未删。"
 
       - name: 发唯一 Release 页
-        if: steps.sign.outcome == 'success'
+        if: always() && steps.sign.outcome == 'success'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.sign.outputs.version }}
@@ -154,7 +156,7 @@ jobs:
           generate_release_notes: true
 
       - uses: actions/upload-artifact@v4
-        if: steps.sign.outcome == 'success'
+        if: always() && steps.sign.outcome == 'success'
         with: { name: CyberHand-apk, path: CyberHand-v*.apk, if-no-files-found: error }
 
       - name: 上传诊断（无论成败）

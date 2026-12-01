@@ -2,7 +2,18 @@
 
 逐版把「真正要长期自己跑」还缺的东西全部摊开，标清状态。不粉饰：没做的就写没做。
 
-当前版本 **v1.4**。已修三件：
+当前版本 **v2.0（重新设计）**。v1.x 整条线作废：用户明确指出「不是让你在一坨屎上再改」，
+要求参考已经跑在真机上的 AutoJs6 / AutoX.js AI 二开版本重新设计。见根目录 `REDESIGN.md`。
+
+v2.0 借鉴清单（代码在 `v2/`）：
+- 大肥鱼 `DafeiyuBoot`（MIT）：`BootService` 前台服务 + `ShortcutActivity + path` 启动脚本 +
+  8/20/40s 重试 + MIUI 兜底通知；`setup_boot.js` 往宿主 `IntentTaskDatabase` 登记开机任务
+- PokeClaw（Apache-2.0）：`AppLogStore` 滚动日志 + `KeepAlive` JobScheduler 看门狗
+- 官方 `AutoJs6-Plugin-MCP-Server`（MPL-2.0）：调用→宿主执行→回结果模型，换成仓库文件版
+- 指令源改为**私有中转仓主动轮询**，不接 ntfy / Webhook / 本地 HTTP server
+- APP 内新增日志页（看 / 清空 / 导出分享），日志自动 PUT 回 `logs/`
+
+**v1.4 及之前已修（历史，不是当前方案）**：
 
 1. 收敛成「一个中转仓 + 一个软件仓 + 一个 APK」；多建的 `cyber-hand-app` 已删，模块版 Release/tag 全清
 2. 修装不上的 -991（旧版挑中 32 位 inrt 分包）：只 `assembleAppRelease` + 精确 universal + 硬校验 `lib/arm64-v8a/`
