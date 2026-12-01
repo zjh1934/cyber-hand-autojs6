@@ -114,15 +114,13 @@ def render(mod, d):
         "feed": mod["feed"], "apk_size": f"{d['apk_size']:,}",
         "apk_sha256_short": d["apk_sha256"][:16] + "…",
         "package": d["package"],
+        "latest_page": mod["latest_page"],
+        "module_url": "https://github.com/" + OWNER + "/" + RELAY + "/blob/main/" + MODULE,
+        "mirror": mod["mirror"],
     }
-    lines = [s.format(**v) for s in mod["card_template"]]
-    lines += [
-        "",
-        "固定入口（永远指向最新，存一次就够）：" + mod["latest_page"],
-        "模块：" + "https://github.com/" + OWNER + "/" + RELAY + "/blob/main/" + MODULE,
-        "镜像（免 token）：" + mod["mirror"],
-    ]
-    return "\n".join(lines)
+    # 链接一律由 card_template 里的独立 fenced code block 承载；
+    # 这里不再追加任何行内 URL，否则手机端复制会带上中文。
+    return "\n".join(s.format(**v) for s in mod["card_template"])
 
 
 def main():
