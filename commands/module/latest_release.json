@@ -1,0 +1,51 @@
+{
+  "module": "latest_release",
+  "kind": "release_card",
+  "version": 1,
+  "owner": "assistant",
+  "readers": ["assistant", "device", "user"],
+  "description": "永远指向最新版 Release 的模块。路径固定不变，内容靠指针实时解析，不需要每次发版手改。我（元宝）随时读它生成卡片发给你；APP 也能抓它对比本机版本。",
+
+  "latest_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/latest",
+  "api_latest": "https://api.github.com/repos/zjh1934/cyber-hand-autojs6/releases/latest",
+  "api_releases": "https://api.github.com/repos/zjh1934/cyber-hand-autojs6/releases",
+  "mirror": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/latest-release.json",
+  "card_md": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/release-latest.md",
+  "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v5.json",
+  "dist_apk_pattern": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v{version}.apk",
+
+  "resolve": {
+    "online": "GET api_latest -> tag_name / published_at / assets[].{name,size,digest,browser_download_url}；html_url 即 Release 页",
+    "offline": "用 known 快照；known 由 build-app 发版后自动刷新，同时同步进公开仓 latest-release.json",
+    "rule": "tag_name 去掉前缀 v 即 version；APK 取 assets 里 name 以 .apk 结尾且含 universal 或唯一的那一条",
+    "never_hardcode": "发新版不改本文件，只改公开仓 latest-release.json / release-latest.md"
+  },
+
+  "known": {
+    "tag": "v2.3",
+    "version": "2.3",
+    "published_at": "2026-12-01T06:35:18Z",
+    "release_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3",
+    "apk_name": "CyberHand-v2.3.apk",
+    "apk_size": 38059750,
+    "apk_sha256": "3dfd30350d164cd1bc66e8e1d955ea614180097d48beb7b2fc388e11df14e047",
+    "apk_download": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.3/CyberHand-v2.3.apk",
+    "apk_direct": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
+    "package": "com.cyberhand.assistant",
+    "signing": "cyberhand.jks（仓内固定，覆盖安装不卸载）",
+    "abi": ["arm64-v8a", "armeabi-v7a", "x86_64", "x86"],
+    "base": "官方 AutoJs6 v6.8.0 universal 原包重签，上游 10396 文件一行未删"
+  },
+
+  "card_template": [
+    "**Cyber Hand {version}** · {published_at}",
+    "Release 页：{release_page}（固定入口 /releases/latest 永远指向最新）",
+    "直链：{apk_direct}",
+    "订阅：{feed}",
+    "{apk_size} B · sha256 {apk_sha256_short} · {package} · 固定签名覆盖装"
+  ],
+
+  "device_script": "commands/scripts/release_card.js",
+  "device_script_note": "可选下发指令：APP 读本模块 → 对比本机 config.version / 包名 → 回写 results/release-card-*.json。默认不挂 commands/manifest.json，避免干扰 diag + pick_shots 队列；我要查真机装的是不是最新时临时挂。",
+  "auto_update": "build-app workflow 发版成功后自动写公开仓 latest-release.json + release-latest.md；本文件的 known 由 tools/release_card.py --sync 刷新"
+}
