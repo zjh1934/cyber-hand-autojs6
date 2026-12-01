@@ -29,7 +29,7 @@ https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.5/CyberHand-v
 
 订阅
 ```
-https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v6.json
+https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v8.json
 ```
 
 覆盖装即可，不用卸载（签名固定）。
