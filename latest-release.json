@@ -11,5 +11,6 @@
   "package": "com.cyberhand.assistant",
   "signing": "cyberhand.jks（固定）",
   "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v9.json",
-  "note": "v2.7：只干核心活，不再跑自启；真实任务已挂到私有仓 commands/manifest.json"
+  "note": "v2.7：只干核心活，不再跑自启；真实任务已挂到私有仓 commands/manifest.json",
+  "latest_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/latest"
 }
