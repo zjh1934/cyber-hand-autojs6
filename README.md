@@ -69,8 +69,8 @@ state/heartbeat.json · shots/
 | 用途 | 地址 |
 |---|---|
 | **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.2.apk` |
-| JSON Feed 订阅（订阅源，已刷新到 2.2） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v3.json` |
-| 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v3.json` |
+| JSON Feed 订阅（订阅源，已刷新到 2.2） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v4.json` |
+| 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v4.json` |
 | Atom 订阅 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` |
 | 指令订阅（私有，手机填 config 用） | `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main` |
 
