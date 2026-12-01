@@ -1,0 +1,20 @@
+{
+  "module": "latest_release",
+  "kind": "release_card_snapshot",
+  "version": "2.3",
+  "generated_at": "2026-12-01T06:53:13Z",
+  "tag": "v2.3",
+  "published_at": "2026-12-01T06:35:18Z",
+  "release_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3",
+  "latest_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/latest",
+  "apk_name": "CyberHand-v2.3.apk",
+  "apk_size": 38059750,
+  "apk_sha256": "3dfd30350d164cd1bc66e8e1d955ea614180097d48beb7b2fc388e11df14e047",
+  "apk_download": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.3/CyberHand-v2.3.apk",
+  "apk_direct": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
+  "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v5.json",
+  "package": "com.cyberhand.assistant",
+  "signing": "cyberhand.jks（仓内固定，覆盖安装不卸载）",
+  "source_module": "https://github.com/zjh1934/cyber-hand-scripts/blob/main/commands/module/latest_release.json",
+  "note": "由 build-app 发版后自动写出；路径固定，永远指向最新版。"
+}
