@@ -45,6 +45,7 @@ public final class FirstRun {
 
     public static void check(Activity a) {
         AppLogStore.init(a);
+        Report.init(a);   // v2.3：Activity 路径的上报也要拿到 Context
         try {
             String token = readToken();
             if (token != null && looksLikeToken(token)) {
