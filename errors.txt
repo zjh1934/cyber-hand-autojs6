@@ -1,0 +1,16 @@
+437:Note: Some input files use or override a deprecated API.
+438:Note: Recompile with -Xlint:deprecation for details.
+441:Note: Some input files use or override a deprecated API.
+442:Note: Recompile with -Xlint:deprecation for details.
+478:Note: Some input files use or override a deprecated API.
+479:Note: Recompile with -Xlint:deprecation for details.
+484:Note: Some input files use or override a deprecated API.
+485:Note: Recompile with -Xlint:deprecation for details.
+931:Note: Some input files use or override a deprecated API.
+932:Note: Recompile with -Xlint:deprecation for details.
+2339:Note: Some input files use or override a deprecated API.
+2340:Note: Recompile with -Xlint:deprecation for details.
+2341:Note: Some input files use unchecked or unsafe operations.
+2342:Note: Recompile with -Xlint:unchecked for details.
+2363:Version name: 6.8.0
+2364:Version code: 6640

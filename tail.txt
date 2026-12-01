@@ -1,0 +1,150 @@
+> Task :plugin-api:opencv-api:generateReleaseLintVitalModel
+> Task :plugin-api:package-archive-parser:generateReleaseLintVitalModel
+> Task :plugin-api:paddle-ocr-api:generateReleaseLintVitalModel
+> Task :plugin-api:paddle-ocr-engine:generateReleaseLintVitalModel
+> Task :plugin-api:paddle-ocr-onnx-engine:generateReleaseLintVitalModel
+> Task :plugin-api:pinyin-api:generateReleaseLintVitalModel
+> Task :plugin-api:pinyin4j-api:generateReleaseLintVitalModel
+> Task :plugin-api:plugin-tool-api:generateReleaseLintVitalModel
+> Task :plugin-api:protocol-wire-api:generateReleaseLintVitalModel
+> Task :plugin-api:python-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:quickjs-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:rapid-ocr-engine:generateReleaseLintVitalModel
+> Task :plugin-api:screen-color-picker-api:generateReleaseLintVitalModel
+> Task :plugin-api:speech-api:generateReleaseLintVitalModel
+> Task :plugin-api:terminal-api:generateReleaseLintVitalModel
+> Task :plugin-api:three-stove-agent-api:generateReleaseLintVitalModel
+> Task :plugin-api:typescript-api:generateReleaseLintVitalModel
+> Task :plugin-api:ui-preview-api:generateReleaseLintVitalModel
+> Task :plugin-api:yolo-api:generateReleaseLintVitalModel
+> Task :plugin-api:yolo-api:lintVitalAnalyzeRelease
+> Task :app:collectAppReleaseDependencies
+> Task :app:sdkAppReleaseDependencyData
+> Task :app:writeAppReleaseAppMetadata
+> Task :app:writeAppReleaseSigningConfigVersions
+> Task :app:optimizeAppReleaseResources
+> Task :app:packageAppReleaseRoomSchemaAssets
+> Task :app:mergeAppReleaseAssets
+> Task :app:compressAppReleaseAssets
+> Task :app:compileAppReleaseKotlin
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/accessibility/codegen/render/ClassicRenderer.kt:72:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/accessibility/codegen/render/FlowRenderer.kt:36:67 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:148:56 This class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:148:111 This class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:149:58 This class is not recommended for use in Kotlin. Use 'kotlin.Short' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:149:107 This class is not recommended for use in Kotlin. Use 'kotlin.Byte' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/autojs4/AutoJs4Comparison.kt:163:17 This call may have inconsistent results because 'AtomicReference' uses identity equality and 'Long?' does not have a consistent identity. Consider using 'AtomicLong' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/autojs4/AutoJs4Comparison.kt:163:47 This call may have inconsistent results because the type of this argument, 'Long', does not have a consistent identity.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/center/PluginStorageAccess.kt:52:18 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/compose/ComposeActivityInsets.kt:35:48 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/compose/ComposeThemeBridge.kt:23:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/hostbroker/HostCapabilityBrokerCore.kt:149:20 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/nativealign/ElfDynamicInfo.kt:159:31 Redundant call of conversion method.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/terminal/TerminalPluginInspector.kt:33:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/tool/PluginToolRegistry.kt:124:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PluginInfo'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/AgentOwnedScriptExecution.kt:37:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/BunHostCapabilityBroker.kt:237:56 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/BunHostCapabilityBroker.kt:275:141 Redundant call of conversion method.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/NodeAdvancedImages.kt:262:147 'enum entry WEBP: Bitmap.CompressFormat' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/NodeScreenRecording.kt:190:56 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeComposeBridge.kt:294:97 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeFlowQuery.kt:57:49 Redundant call of conversion method.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:83:25 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:84:59 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:222:20 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:245:20 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeShellBridge.kt:164:23 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeTtsBridge.kt:136:38 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:126:64 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:163:64 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:198:64 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:580:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeViewAttributes.kt:265:160 Expression is unused.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeViewAttributes.kt:302:79 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeViewAttributes.kt:316:150 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebActionActivity.kt:157:82 'static field FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebCallbacks.kt:522:33 Unnecessary safe call on a non-null receiver of type 'RuntimeWebActionActivity.Action'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebFileChooser.kt:32:42 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebLocalDownloads.kt:146:65 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpURLConnection'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebLocalDownloads.kt:147:93 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpURLConnection'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebLocalDownloads.kt:149:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpURLConnection'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/external/open/ProjectArchive.kt:96:59 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:94:66 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:96:99 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:134:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:135:24 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:137:67 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:138:32 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/bootstrap/ContinuationPrototype.kt:64:75 'constructor(p0: Any!): JavaScriptException' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/bootstrap/ResultAdapterFunction.kt:156:56 'constructor(p0: Any!): JavaScriptException' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/colors/ColorsModule.kt:94:132 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/compose/Compose.kt:290:103 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/compose/ComposeNodeNativeObject.kt:25:115 Expression is unused.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/global/GlobalJavaClasses.kt:88:51 This class is not recommended for use in Kotlin. Use 'kotlin.Throwable' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/terminal/TerminalPromises.kt:141:104 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:117:76 Elvis operator (?:) is redundant if the right operand is always null.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:130:15 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:162:49 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:170:31 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilModule.kt:332:60 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/web/WebSocketModule.kt:75:37 Java type mismatch: inferred type is 'Map<String, Any?>', but 'Map<String, Any>' was expected.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/tts/TtsEngineDirectory.kt:21:61 Unnecessary safe call on a non-null receiver of type 'CharSequence'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/app/ColorSelectBaseActivity.kt:568:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PaletteHistoryDao'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/intelligent/IntelligentColorPlanner.kt:123:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/intelligent/IntelligentColorPlanner.kt:124:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/intelligent/IntelligentColorPlanner.kt:138:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/edit/editor/ace/font/FontStore.kt:505:26 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenResultDialog.kt:46:17 This property hides Java field 'field selectedIndex: Int' thus making it inaccessible.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenText.kt:72:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenerateDialog.kt:94:17 This property hides Java field 'field adapter: RecyclerView.Adapter<*>!' thus making it inaccessible.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenerateDialog.kt:108:61 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/layoutinspector/search/InspectorSearchBar.kt:563:89 'static field SHOW_IMPLICIT: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/util/ViewUtils.kt:112:92 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+
+> Task :app:compileAppReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:dexBuilderAppRelease
+> Task :app:mergeAppReleaseGlobalSynthetics
+> Task :app:generateAppReleaseLintVitalReportModel
+> Task :app:lintVitalAnalyzeAppRelease SKIPPED
+> Task :app:processAppReleaseJavaRes
+> Task :app:lintVitalReportAppRelease
+> Task :app:lintVitalAppRelease
+> Task :app:mergeAppReleaseJavaResource
+> Task :app:mergeDexAppRelease
+> Task :app:l8DexDesugarLibAppRelease
+> Task :app:compileAppReleaseArtProfile
+> Task :app:packageAppRelease
+> Task :app:createAppReleaseApkListingFileRedirect
+
+> Task :app:assembleAppRelease
+
+==============================================================
+Version information for AutoJs6 app library
+--------------------------------------------------------------
+Version name: 6.8.0
+Version code: 6640
+SDK versions: min [24] / target [37] / compile [37]
+JDK versions: min [17] / select [17] / current [17] / max [26]
+Java version: 17
+==============================================================
+
+
+> Task :app:verifyAppReleaseNativePageAlignment
+Native page alignment verified (16384 bytes): /tmp/up/app/build/reports/native-alignment/AppRelease.json
+
+[Incubating] Problems report is available at: file:///tmp/up/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 10m 29s
+1927 actionable tasks: 1927 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html

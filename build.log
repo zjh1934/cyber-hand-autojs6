@@ -1,0 +1,2384 @@
+Downloading https://services.gradle.org/distributions/gradle-9.7.1-bin.zip
+..............10%..............20%...............30%..............40%...............50%..............60%...............70%..............80%..............90%...............100%
+
+Welcome to Gradle 9.7.1!
+
+Here are the highlights of this release:
+ - Isolated Projects graduates to incubating
+ - Broader Configuration Cache compatibility
+ - Resilient Sync helps you fix broken builds
+ - More source locations in problem reports
+
+For more details see https://docs.gradle.org/9.7.1/release-notes.html
+
+To honour the JVM settings for this build a single-use Daemon process will be forked. For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/gradle_daemon.html#sec:disabling_the_daemon in the Gradle documentation.
+Daemon will be stopped at the end of the build 
+Type-safe project accessors is an incubating feature.
+
+> Configure project :build-logic
+It is recommended to upgrade current "Gradle JDK" version [17] to [21] or higher (but not higher than [26]).
+JDK versions: min [17] / select [17] / current [17] / max [26]
+JVM target: min [17] / select [17] / max [26]
+
+> Task :build-logic:convention:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:convention:pluginDescriptors
+> Task :build-logic:convention:processResources
+> Task :build-logic:convention:compileKotlin
+> Task :build-logic:convention:compileJava NO-SOURCE
+> Task :build-logic:convention:classes
+> Task :build-logic:convention:jar
+
+> Configure project :app
+w: file:///tmp/up/app/build.gradle.kts:1114:18: 'fun setSrcDirs(srcDirs: Iterable<*>): Any' is deprecated. Use `directories` mutable set instead.
+w: file:///tmp/up/app/build.gradle.kts:1115:20: 'fun setSrcDirs(srcDirs: Iterable<*>): Any' is deprecated. Use `directories` mutable set instead.
+Checking the license for package NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/licenses
+License for package NDK (Side by side) 28.2.13676358 accepted.
+Preparing "Install NDK (Side by side) 28.2.13676358 v.28.2.13676358".
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" ready.
+Installing NDK (Side by side) 28.2.13676358 in /usr/local/lib/android/sdk/ndk/28.2.13676358
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" complete.
+"Install NDK (Side by side) 28.2.13676358 v.28.2.13676358" finished.
+====================================================================================
+Version information for IDE platform and Gradle plugins
+------------------------------------------------------------------------------------
+Platform: Temurin | 17.0.21.1+2
+Classpath: "org.jetbrains.kotlin:kotlin-gradle-plugin:2.4.0" [nearest-lower-matched]
+Classpath: "com.android.tools.build:gradle:9.4.1" [auto-specified]
+Classpath: "com.android.tools:r8:9.1.29" [agp-bundled]
+Plugin: "com.google.devtools.ksp:2.3.12" [auto-specified]
+------------------------------------------------------------------------------------
+Gradle version: 9.7.1
+====================================================================================
+
+
+> Task :build-logic:ksp-script-modules-annotations:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:ksp-version-codes-processor:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:ksp-script-modules-processor:checkKotlinGradlePluginConfigurationErrors SKIPPED
+> Task :build-logic:ksp-script-modules-processor:pluginDescriptors
+> Task :modules:apk-verifier:preBuild UP-TO-DATE
+> Task :modules:color-picker:preBuild UP-TO-DATE
+> Task :modules:apk-verifier:preReleaseBuild UP-TO-DATE
+> Task :modules:color-picker:preReleaseBuild UP-TO-DATE
+> Task :modules:color-picker:mergeReleaseJniLibFolders
+> Task :modules:color-picker:mergeReleaseNativeLibs NO-SOURCE
+> Task :build-logic:ksp-script-modules-annotations:compileKotlin
+> Task :modules:expandable-layout:preBuild UP-TO-DATE
+> Task :modules:expandable-layout:preReleaseBuild UP-TO-DATE
+> Task :modules:apk-verifier:mergeReleaseJniLibFolders
+> Task :modules:apk-verifier:mergeReleaseNativeLibs NO-SOURCE
+> Task :modules:expandable-layout:mergeReleaseJniLibFolders
+> Task :modules:expandable-layout:mergeReleaseNativeLibs NO-SOURCE
+> Task :modules:color-picker:copyReleaseJniLibsProjectOnly
+> Task :modules:apk-verifier:copyReleaseJniLibsProjectOnly
+> Task :modules:expandable-recyclerview:preBuild UP-TO-DATE
+> Task :modules:material-date-time-picker:preBuild UP-TO-DATE
+> Task :modules:material-date-time-picker:preReleaseBuild UP-TO-DATE
+> Task :build-logic:ksp-version-codes-processor:compileKotlin
+> Task :modules:expandable-recyclerview:preReleaseBuild UP-TO-DATE
+> Task :build-logic:ksp-script-modules-annotations:compileJava NO-SOURCE
+> Task :build-logic:ksp-script-modules-annotations:pluginDescriptors
+> Task :modules:expandable-layout:copyReleaseJniLibsProjectOnly
+> Task :modules:material-dialogs:preBuild UP-TO-DATE
+> Task :modules:material-dialogs:preReleaseBuild UP-TO-DATE
+> Task :modules:expandable-recyclerview:mergeReleaseJniLibFolders
+> Task :modules:material-date-time-picker:mergeReleaseJniLibFolders
+> Task :build-logic:ksp-script-modules-annotations:processResources NO-SOURCE
+> Task :build-logic:ksp-script-modules-annotations:classes UP-TO-DATE
+> Task :modules:expandable-recyclerview:mergeReleaseNativeLibs NO-SOURCE
+> Task :modules:material-date-time-picker:mergeReleaseNativeLibs NO-SOURCE
+> Task :modules:expandable-recyclerview:copyReleaseJniLibsProjectOnly
+> Task :modules:recyclerview-flexibledivider:preBuild UP-TO-DATE
+> Task :modules:recyclerview-flexibledivider:preReleaseBuild UP-TO-DATE
+> Task :modules:material-date-time-picker:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:ai-common-api:preBuild UP-TO-DATE
+> Task :plugin-api:ai-common-api:preReleaseBuild UP-TO-DATE
+> Task :modules:material-dialogs:mergeReleaseJniLibFolders
+
+> Task :build-logic:ksp-script-modules-annotations:jar
+:ksp-script-modules-annotations:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Task :modules:recyclerview-flexibledivider:mergeReleaseJniLibFolders
+> Task :modules:recyclerview-flexibledivider:mergeReleaseNativeLibs NO-SOURCE
+> Task :modules:material-dialogs:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:ai-common-api:mergeReleaseJniLibFolders
+> Task :plugin-api:ai-common-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :modules:recyclerview-flexibledivider:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:ai-provider-api:preBuild UP-TO-DATE
+> Task :plugin-api:ai-provider-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:ai-common-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:apk-builder-template:preBuild UP-TO-DATE
+> Task :plugin-api:apk-builder-template:preReleaseBuild UP-TO-DATE
+> Task :modules:material-dialogs:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:autojs4-runtime-api:preBuild UP-TO-DATE
+> Task :plugin-api:autojs4-runtime-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:apk-builder-template:mergeReleaseJniLibFolders
+> Task :plugin-api:ai-provider-api:mergeReleaseJniLibFolders
+> Task :plugin-api:apk-builder-template:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:ai-provider-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:apk-builder-template:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:batch-rename-api:preBuild UP-TO-DATE
+> Task :plugin-api:autojs4-runtime-api:mergeReleaseJniLibFolders
+> Task :plugin-api:batch-rename-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:autojs4-runtime-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:autojs4-runtime-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:bun-runtime-api:preBuild UP-TO-DATE
+> Task :plugin-api:bun-runtime-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:ai-provider-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:batch-rename-api:mergeReleaseJniLibFolders
+> Task :plugin-api:common-plugin-api:preBuild UP-TO-DATE
+> Task :plugin-api:common-plugin-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:batch-rename-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:common-plugin-api:mergeReleaseJniLibFolders
+> Task :plugin-api:common-plugin-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:batch-rename-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:compose-ui-api:preBuild UP-TO-DATE
+> Task :plugin-api:compose-ui-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:bun-runtime-api:mergeReleaseJniLibFolders
+> Task :plugin-api:bun-runtime-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:common-plugin-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:dex-compiler-api:preBuild UP-TO-DATE
+> Task :plugin-api:dex-compiler-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:bun-runtime-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:editor-api:preBuild UP-TO-DATE
+> Task :plugin-api:editor-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:compose-ui-api:mergeReleaseJniLibFolders
+> Task :plugin-api:editor-api:mergeReleaseJniLibFolders
+> Task :plugin-api:compose-ui-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:dex-compiler-api:mergeReleaseJniLibFolders
+> Task :plugin-api:editor-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:compose-ui-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:epub-api:preBuild UP-TO-DATE
+> Task :plugin-api:epub-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:dex-compiler-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:dex-compiler-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:explorer-action-api:preBuild UP-TO-DATE
+> Task :plugin-api:explorer-action-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:editor-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:gallery-api:preBuild UP-TO-DATE
+> Task :plugin-api:gallery-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:epub-api:mergeReleaseJniLibFolders
+> Task :plugin-api:epub-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:explorer-action-api:mergeReleaseJniLibFolders
+> Task :plugin-api:gallery-api:mergeReleaseJniLibFolders
+> Task :plugin-api:gallery-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:gallery-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:epub-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:imagequant-api:preBuild UP-TO-DATE
+> Task :plugin-api:imagequant-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:host-capability-api:preBuild UP-TO-DATE
+> Task :plugin-api:host-capability-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:explorer-action-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:imagequant-api:mergeReleaseJniLibFolders
+> Task :plugin-api:host-capability-api:mergeReleaseJniLibFolders
+> Task :plugin-api:imagequant-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:explorer-action-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:host-capability-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:installer-api:preBuild UP-TO-DATE
+> Task :plugin-api:installer-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:imagequant-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:jvm-source-api:preBuild UP-TO-DATE
+> Task :plugin-api:jvm-source-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:host-capability-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:lua-runtime-api:preBuild UP-TO-DATE
+> Task :plugin-api:lua-runtime-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:installer-api:mergeReleaseJniLibFolders
+> Task :plugin-api:jvm-source-api:mergeReleaseJniLibFolders
+> Task :plugin-api:jvm-source-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:installer-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:lua-runtime-api:mergeReleaseJniLibFolders
+> Task :plugin-api:jvm-source-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:mail-api:preBuild UP-TO-DATE
+> Task :plugin-api:mail-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:lua-runtime-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:installer-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:mcp-server-api:preBuild UP-TO-DATE
+> Task :plugin-api:mcp-server-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:mail-api:mergeReleaseJniLibFolders
+> Task :plugin-api:lua-runtime-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:mediainfo-api:preBuild UP-TO-DATE
+> Task :plugin-api:mediainfo-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:mail-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:mail-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:mlkit-barcode-api:preBuild UP-TO-DATE
+> Task :plugin-api:mlkit-barcode-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:mediainfo-api:mergeReleaseJniLibFolders
+> Task :plugin-api:mcp-server-api:mergeReleaseJniLibFolders
+> Task :plugin-api:mediainfo-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:mcp-server-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:mediainfo-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:nodejs-api:preBuild UP-TO-DATE
+> Task :plugin-api:mcp-server-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:offline-docs-api:preBuild UP-TO-DATE
+> Task :plugin-api:offline-docs-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:mlkit-barcode-api:mergeReleaseJniLibFolders
+> Task :plugin-api:nodejs-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:mlkit-barcode-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:offline-docs-api:mergeReleaseJniLibFolders
+> Task :plugin-api:nodejs-api:mergeReleaseJniLibFolders
+> Task :plugin-api:offline-docs-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:nodejs-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:mlkit-barcode-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:opencc-api:preBuild UP-TO-DATE
+> Task :plugin-api:opencc-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:offline-docs-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:opencv-api:preBuild UP-TO-DATE
+> Task :plugin-api:opencv-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:nodejs-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:package-archive-parser:preBuild UP-TO-DATE
+> Task :plugin-api:package-archive-parser:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:opencc-api:mergeReleaseJniLibFolders
+> Task :plugin-api:opencv-api:mergeReleaseJniLibFolders
+> Task :plugin-api:opencv-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:opencc-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:package-archive-parser:mergeReleaseJniLibFolders
+> Task :plugin-api:opencv-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:paddle-ocr-api:preBuild UP-TO-DATE
+> Task :plugin-api:opencc-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:paddle-ocr-engine:preBuild UP-TO-DATE
+> Task :plugin-api:paddle-ocr-engine:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:paddle-ocr-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:package-archive-parser:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:paddle-ocr-engine:mergeReleaseJniLibFolders
+> Task :plugin-api:paddle-ocr-api:mergeReleaseJniLibFolders
+> Task :plugin-api:paddle-ocr-engine:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:package-archive-parser:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:paddle-ocr-onnx-engine:preBuild UP-TO-DATE
+> Task :plugin-api:paddle-ocr-onnx-engine:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:paddle-ocr-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:paddle-ocr-engine:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:pinyin-api:preBuild UP-TO-DATE
+> Task :plugin-api:pinyin-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:paddle-ocr-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:paddle-ocr-onnx-engine:mergeReleaseJniLibFolders
+> Task :plugin-api:pinyin4j-api:preBuild UP-TO-DATE
+> Task :plugin-api:pinyin4j-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:paddle-ocr-onnx-engine:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:paddle-ocr-onnx-engine:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:plugin-tool-api:preBuild UP-TO-DATE
+> Task :plugin-api:pinyin4j-api:mergeReleaseJniLibFolders
+> Task :plugin-api:plugin-tool-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:pinyin-api:mergeReleaseJniLibFolders
+> Task :plugin-api:pinyin4j-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:pinyin-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:pinyin-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:protocol-wire-api:preBuild UP-TO-DATE
+> Task :plugin-api:protocol-wire-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:pinyin4j-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:python-runtime-api:preBuild UP-TO-DATE
+> Task :plugin-api:python-runtime-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:plugin-tool-api:mergeReleaseJniLibFolders
+> Task :plugin-api:plugin-tool-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:python-runtime-api:mergeReleaseJniLibFolders
+> Task :plugin-api:protocol-wire-api:mergeReleaseJniLibFolders
+> Task :plugin-api:protocol-wire-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:python-runtime-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:protocol-wire-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:plugin-tool-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:quickjs-runtime-api:preBuild UP-TO-DATE
+> Task :plugin-api:quickjs-runtime-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:rapid-ocr-engine:preBuild UP-TO-DATE
+> Task :plugin-api:rapid-ocr-engine:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:python-runtime-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:screen-color-picker-api:preBuild UP-TO-DATE
+> Task :plugin-api:screen-color-picker-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:quickjs-runtime-api:mergeReleaseJniLibFolders
+> Task :plugin-api:quickjs-runtime-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:screen-color-picker-api:mergeReleaseJniLibFolders
+> Task :plugin-api:screen-color-picker-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:rapid-ocr-engine:mergeReleaseJniLibFolders
+> Task :plugin-api:quickjs-runtime-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:speech-api:preBuild UP-TO-DATE
+> Task :plugin-api:speech-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:rapid-ocr-engine:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:screen-color-picker-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:terminal-api:preBuild UP-TO-DATE
+> Task :plugin-api:terminal-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:rapid-ocr-engine:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:three-stove-agent-api:preBuild UP-TO-DATE
+> Task :plugin-api:three-stove-agent-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:speech-api:mergeReleaseJniLibFolders
+> Task :plugin-api:speech-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:terminal-api:mergeReleaseJniLibFolders
+> Task :plugin-api:speech-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:typescript-api:preBuild UP-TO-DATE
+> Task :plugin-api:three-stove-agent-api:mergeReleaseJniLibFolders
+> Task :plugin-api:typescript-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:terminal-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:three-stove-agent-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:terminal-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:three-stove-agent-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:ui-preview-api:preBuild UP-TO-DATE
+> Task :plugin-api:ui-preview-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:yolo-api:preBuild UP-TO-DATE
+> Task :plugin-api:yolo-api:preReleaseBuild UP-TO-DATE
+> Task :plugin-api:typescript-api:mergeReleaseJniLibFolders
+> Task :plugin-api:typescript-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:typescript-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:yolo-api:mergeReleaseJniLibFolders
+> Task :plugin-api:ui-preview-api:mergeReleaseJniLibFolders
+> Task :plugin-api:ui-preview-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:yolo-api:mergeReleaseNativeLibs NO-SOURCE
+> Task :plugin-api:yolo-api:copyReleaseJniLibsProjectOnly
+> Task :plugin-api:ui-preview-api:copyReleaseJniLibsProjectOnly
+> Task :modules:color-picker:prepareReleaseArtProfile
+> Task :modules:apk-verifier:prepareReleaseArtProfile
+> Task :modules:material-date-time-picker:prepareReleaseArtProfile
+> Task :modules:expandable-recyclerview:prepareReleaseArtProfile
+> Task :modules:expandable-layout:prepareReleaseArtProfile
+> Task :modules:material-dialogs:prepareReleaseArtProfile
+> Task :modules:recyclerview-flexibledivider:prepareReleaseArtProfile
+> Task :plugin-api:ai-provider-api:prepareReleaseArtProfile
+> Task :plugin-api:ai-common-api:prepareReleaseArtProfile
+> Task :plugin-api:batch-rename-api:prepareReleaseArtProfile
+> Task :plugin-api:apk-builder-template:prepareReleaseArtProfile
+> Task :plugin-api:autojs4-runtime-api:prepareReleaseArtProfile
+> Task :plugin-api:bun-runtime-api:prepareReleaseArtProfile
+> Task :plugin-api:dex-compiler-api:prepareReleaseArtProfile
+> Task :plugin-api:common-plugin-api:prepareReleaseArtProfile
+> Task :plugin-api:editor-api:prepareReleaseArtProfile
+> Task :plugin-api:explorer-action-api:prepareReleaseArtProfile
+> Task :plugin-api:compose-ui-api:prepareReleaseArtProfile
+> Task :plugin-api:epub-api:prepareReleaseArtProfile
+> Task :plugin-api:gallery-api:prepareReleaseArtProfile
+> Task :plugin-api:installer-api:prepareReleaseArtProfile
+> Task :plugin-api:host-capability-api:prepareReleaseArtProfile
+> Task :plugin-api:imagequant-api:prepareReleaseArtProfile
+> Task :plugin-api:jvm-source-api:prepareReleaseArtProfile
+> Task :plugin-api:mcp-server-api:prepareReleaseArtProfile
+> Task :plugin-api:lua-runtime-api:prepareReleaseArtProfile
+> Task :plugin-api:mail-api:prepareReleaseArtProfile
+> Task :plugin-api:mediainfo-api:prepareReleaseArtProfile
+> Task :plugin-api:mlkit-barcode-api:prepareReleaseArtProfile
+> Task :plugin-api:nodejs-api:prepareReleaseArtProfile
+> Task :plugin-api:offline-docs-api:prepareReleaseArtProfile
+> Task :plugin-api:opencv-api:prepareReleaseArtProfile
+> Task :plugin-api:opencc-api:prepareReleaseArtProfile
+> Task :plugin-api:paddle-ocr-engine:prepareReleaseArtProfile
+> Task :plugin-api:package-archive-parser:prepareReleaseArtProfile
+> Task :plugin-api:paddle-ocr-api:prepareReleaseArtProfile
+> Task :plugin-api:pinyin-api:prepareReleaseArtProfile
+> Task :plugin-api:paddle-ocr-onnx-engine:prepareReleaseArtProfile
+> Task :plugin-api:pinyin4j-api:prepareReleaseArtProfile
+> Task :plugin-api:protocol-wire-api:prepareReleaseArtProfile
+> Task :plugin-api:python-runtime-api:prepareReleaseArtProfile
+> Task :plugin-api:plugin-tool-api:prepareReleaseArtProfile
+> Task :plugin-api:quickjs-runtime-api:prepareReleaseArtProfile
+> Task :plugin-api:rapid-ocr-engine:prepareReleaseArtProfile
+> Task :plugin-api:screen-color-picker-api:prepareReleaseArtProfile
+> Task :plugin-api:speech-api:prepareReleaseArtProfile
+> Task :plugin-api:typescript-api:prepareReleaseArtProfile
+> Task :plugin-api:terminal-api:prepareReleaseArtProfile
+> Task :plugin-api:three-stove-agent-api:prepareReleaseArtProfile
+> Task :plugin-api:yolo-api:prepareReleaseArtProfile
+> Task :plugin-api:ui-preview-api:prepareReleaseArtProfile
+> Task :modules:color-picker:generateReleaseResources
+> Task :modules:material-dialogs:generateReleaseResources
+> Task :modules:material-date-time-picker:generateReleaseResources
+> Task :modules:color-picker:packageReleaseResources
+> Task :modules:color-picker:processReleaseNavigationResources
+> Task :modules:material-dialogs:packageReleaseResources
+> Task :modules:material-date-time-picker:packageReleaseResources
+> Task :modules:material-dialogs:processReleaseNavigationResources
+> Task :modules:material-date-time-picker:processReleaseNavigationResources
+> Task :modules:color-picker:parseReleaseLocalResources
+> Task :modules:material-date-time-picker:parseReleaseLocalResources
+> Task :modules:material-dialogs:parseReleaseLocalResources
+> Task :modules:material-date-time-picker:javaPreCompileRelease
+> Task :modules:material-date-time-picker:generateReleaseRFile
+> Task :modules:material-dialogs:javaPreCompileRelease
+> Task :modules:material-dialogs:generateReleaseRFile
+> Task :modules:material-date-time-picker:compileReleaseKotlin NO-SOURCE
+> Task :modules:material-dialogs:compileReleaseKotlin NO-SOURCE
+
+> Task :app:verifyComposeUiSharedClasspath
+Compose host shared classpath verified: 51 components in 4 variants; V1 API present, no Compose implementation
+
+> Task :app:preBuild
+> Task :app:preInrtReleaseBuild
+> Task :modules:color-picker:generateReleaseRFile
+
+> Task :app:configureCMakeRelWithDebInfo[arm64-v8a]
+Checking the license for package CMake 3.22.1 in /usr/local/lib/android/sdk/licenses
+License for package CMake 3.22.1 accepted.
+Preparing "Install CMake 3.22.1 v.3.22.1".
+"Install CMake 3.22.1 v.3.22.1" ready.
+Installing CMake 3.22.1 in /usr/local/lib/android/sdk/cmake/3.22.1
+"Install CMake 3.22.1 v.3.22.1" complete.
+"Install CMake 3.22.1 v.3.22.1" finished.
+
+> Task :app:buildCMakeRelWithDebInfo[arm64-v8a]
+> Task :app:configureCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:buildCMakeRelWithDebInfo[armeabi-v7a]
+> Task :app:configureCMakeRelWithDebInfo[x86]
+> Task :app:buildCMakeRelWithDebInfo[x86]
+> Task :app:configureCMakeRelWithDebInfo[x86_64]
+> Task :app:buildCMakeRelWithDebInfo[x86_64]
+> Task :app:preAppReleaseBuild
+> Task :build-logic:ksp-script-modules-processor:compileKotlin
+> Task :build-logic:ksp-script-modules-processor:compileJava NO-SOURCE
+> Task :build-logic:ksp-script-modules-processor:processResources
+> Task :build-logic:ksp-script-modules-processor:classes
+> Task :app:mergeAppReleaseJniLibFolders
+
+> Task :build-logic:ksp-script-modules-processor:jar
+:ksp-script-modules-processor:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Task :build-logic:ksp-version-codes-processor:compileJava NO-SOURCE
+> Task :build-logic:ksp-version-codes-processor:pluginDescriptors
+> Task :build-logic:ksp-version-codes-processor:processResources
+> Task :build-logic:ksp-version-codes-processor:classes
+
+> Task :build-logic:ksp-version-codes-processor:jar
+:ksp-version-codes-processor:jar: No valid plugin descriptors were found in META-INF/gradle-plugins
+
+> Task :app:slimRhinoJar
+
+> Task :modules:material-date-time-picker:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :modules:material-dialogs:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :modules:material-date-time-picker:bundleLibRuntimeToDirRelease
+> Task :modules:material-dialogs:bundleLibRuntimeToDirRelease
+> Task :modules:color-picker:javaPreCompileRelease
+> Task :plugin-api:paddle-ocr-api:generateReleaseResources
+> Task :plugin-api:paddle-ocr-api:packageReleaseResources
+> Task :plugin-api:paddle-ocr-api:processReleaseNavigationResources
+> Task :plugin-api:common-plugin-api:generateReleaseResources
+> Task :plugin-api:common-plugin-api:packageReleaseResources
+> Task :plugin-api:common-plugin-api:processReleaseNavigationResources
+> Task :plugin-api:common-plugin-api:parseReleaseLocalResources
+> Task :modules:color-picker:compileReleaseKotlin
+> Task :plugin-api:common-plugin-api:generateReleaseRFile
+> Task :plugin-api:common-plugin-api:javaPreCompileRelease
+> Task :plugin-api:paddle-ocr-api:parseReleaseLocalResources
+> Task :plugin-api:paddle-ocr-api:generateReleaseRFile
+> Task :plugin-api:paddle-ocr-api:javaPreCompileRelease
+> Task :plugin-api:paddle-ocr-engine:generateReleaseResources
+> Task :plugin-api:paddle-ocr-engine:packageReleaseResources
+> Task :plugin-api:paddle-ocr-engine:processReleaseNavigationResources
+> Task :plugin-api:paddle-ocr-engine:parseReleaseLocalResources
+> Task :app:mergeAppReleaseNativeLibs
+> Task :plugin-api:paddle-ocr-engine:generateReleaseRFile
+> Task :plugin-api:paddle-ocr-engine:javaPreCompileRelease
+> Task :modules:expandable-recyclerview:generateReleaseResources
+> Task :modules:expandable-recyclerview:packageReleaseResources
+> Task :modules:expandable-recyclerview:processReleaseNavigationResources
+> Task :modules:expandable-recyclerview:parseReleaseLocalResources
+> Task :modules:expandable-recyclerview:generateReleaseRFile
+> Task :modules:expandable-recyclerview:compileReleaseKotlin NO-SOURCE
+> Task :modules:expandable-recyclerview:javaPreCompileRelease
+> Task :plugin-api:common-plugin-api:compileReleaseAidl
+> Task :app:mergeAppReleaseArtProfile
+
+> Task :modules:expandable-recyclerview:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :app:stripAppReleaseDebugSymbols
+
+> Task :modules:color-picker:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :modules:color-picker:bundleLibRuntimeToDirRelease
+> Task :plugin-api:paddle-ocr-api:compileReleaseAidl
+> Task :modules:expandable-recyclerview:bundleLibRuntimeToDirRelease
+> Task :modules:recyclerview-flexibledivider:generateReleaseResources
+> Task :modules:recyclerview-flexibledivider:packageReleaseResources
+> Task :modules:recyclerview-flexibledivider:processReleaseNavigationResources
+> Task :modules:recyclerview-flexibledivider:parseReleaseLocalResources
+> Task :modules:recyclerview-flexibledivider:generateReleaseRFile
+> Task :modules:recyclerview-flexibledivider:compileReleaseKotlin NO-SOURCE
+> Task :modules:recyclerview-flexibledivider:javaPreCompileRelease
+> Task :modules:recyclerview-flexibledivider:compileReleaseJavaWithJavac
+> Task :modules:recyclerview-flexibledivider:bundleLibRuntimeToDirRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:generateReleaseResources
+> Task :plugin-api:paddle-ocr-onnx-engine:packageReleaseResources
+> Task :plugin-api:paddle-ocr-onnx-engine:processReleaseNavigationResources
+> Task :plugin-api:paddle-ocr-onnx-engine:parseReleaseLocalResources
+> Task :plugin-api:paddle-ocr-onnx-engine:generateReleaseRFile
+> Task :plugin-api:paddle-ocr-onnx-engine:javaPreCompileRelease
+> Task :plugin-api:compose-ui-api:generateReleaseResources
+> Task :plugin-api:compose-ui-api:packageReleaseResources
+> Task :plugin-api:compose-ui-api:processReleaseNavigationResources
+> Task :plugin-api:compose-ui-api:parseReleaseLocalResources
+> Task :plugin-api:compose-ui-api:generateReleaseRFile
+> Task :plugin-api:common-plugin-api:compileReleaseKotlin
+> Task :plugin-api:compose-ui-api:javaPreCompileRelease
+> Task :modules:apk-verifier:generateReleaseResources
+> Task :modules:apk-verifier:packageReleaseResources
+> Task :modules:apk-verifier:processReleaseNavigationResources
+> Task :modules:apk-verifier:parseReleaseLocalResources
+> Task :modules:apk-verifier:generateReleaseRFile
+> Task :plugin-api:common-plugin-api:compileReleaseJavaWithJavac
+> Task :plugin-api:host-capability-api:compileReleaseAidl
+> Task :plugin-api:common-plugin-api:bundleLibCompileToJarRelease
+> Task :plugin-api:host-capability-api:generateReleaseResources
+> Task :plugin-api:paddle-ocr-api:compileReleaseKotlin
+> Task :plugin-api:paddle-ocr-api:compileReleaseJavaWithJavac
+> Task :app:expandAppReleaseL8ArtProfileWildcards
+> Task :plugin-api:paddle-ocr-api:bundleLibCompileToJarRelease
+> Task :app:extractAppReleaseNativeSymbolTables
+> Task :app:mergeAppReleaseNativeDebugMetadata
+> Task :modules:apk-verifier:compileReleaseKotlin
+> Task :modules:apk-verifier:javaPreCompileRelease
+> Task :plugin-api:paddle-ocr-engine:compileReleaseKotlin
+> Task :plugin-api:paddle-ocr-engine:compileReleaseJavaWithJavac
+> Task :plugin-api:paddle-ocr-engine:bundleLibRuntimeToDirRelease
+> Task :modules:apk-verifier:compileReleaseJavaWithJavac
+> Task :plugin-api:host-capability-api:packageReleaseResources
+> Task :plugin-api:host-capability-api:processReleaseNavigationResources
+> Task :plugin-api:host-capability-api:parseReleaseLocalResources
+> Task :plugin-api:host-capability-api:generateReleaseRFile
+> Task :modules:apk-verifier:bundleLibRuntimeToDirRelease
+> Task :plugin-api:host-capability-api:compileReleaseKotlin
+> Task :plugin-api:host-capability-api:javaPreCompileRelease
+> Task :plugin-api:host-capability-api:compileReleaseJavaWithJavac
+> Task :plugin-api:host-capability-api:bundleLibCompileToJarRelease
+> Task :plugin-api:three-stove-agent-api:compileReleaseAidl
+> Task :plugin-api:three-stove-agent-api:generateReleaseResources
+> Task :plugin-api:three-stove-agent-api:packageReleaseResources
+> Task :plugin-api:three-stove-agent-api:processReleaseNavigationResources
+> Task :plugin-api:three-stove-agent-api:parseReleaseLocalResources
+> Task :plugin-api:three-stove-agent-api:generateReleaseRFile
+> Task :plugin-api:three-stove-agent-api:compileReleaseKotlin
+> Task :plugin-api:three-stove-agent-api:javaPreCompileRelease
+> Task :plugin-api:three-stove-agent-api:compileReleaseJavaWithJavac
+> Task :plugin-api:three-stove-agent-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:mcp-server-api:compileReleaseAidl
+> Task :plugin-api:mcp-server-api:generateReleaseResources
+> Task :plugin-api:mcp-server-api:packageReleaseResources
+> Task :plugin-api:mcp-server-api:processReleaseNavigationResources
+> Task :plugin-api:mcp-server-api:parseReleaseLocalResources
+> Task :plugin-api:mcp-server-api:generateReleaseRFile
+> Task :plugin-api:mcp-server-api:javaPreCompileRelease
+> Task :plugin-api:host-capability-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:ai-common-api:generateReleaseResources
+> Task :plugin-api:ai-common-api:packageReleaseResources
+> Task :plugin-api:ai-common-api:processReleaseNavigationResources
+> Task :plugin-api:ai-common-api:parseReleaseLocalResources
+> Task :plugin-api:ai-common-api:generateReleaseRFile
+> Task :plugin-api:protocol-wire-api:generateReleaseResources
+> Task :plugin-api:protocol-wire-api:packageReleaseResources
+> Task :plugin-api:protocol-wire-api:processReleaseNavigationResources
+> Task :plugin-api:protocol-wire-api:parseReleaseLocalResources
+> Task :plugin-api:protocol-wire-api:generateReleaseRFile
+> Task :plugin-api:mcp-server-api:compileReleaseKotlin
+> Task :plugin-api:mcp-server-api:compileReleaseJavaWithJavac
+> Task :plugin-api:mcp-server-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:protocol-wire-api:javaPreCompileRelease
+> Task :plugin-api:ai-common-api:javaPreCompileRelease
+> Task :plugin-api:ai-provider-api:compileReleaseAidl
+> Task :plugin-api:ai-provider-api:generateReleaseResources
+> Task :plugin-api:ai-provider-api:packageReleaseResources
+> Task :plugin-api:ai-provider-api:processReleaseNavigationResources
+> Task :plugin-api:ai-provider-api:parseReleaseLocalResources
+> Task :plugin-api:ai-provider-api:generateReleaseRFile
+> Task :plugin-api:ai-provider-api:javaPreCompileRelease
+> Task :plugin-api:editor-api:generateReleaseResources
+> Task :plugin-api:editor-api:packageReleaseResources
+> Task :plugin-api:editor-api:processReleaseNavigationResources
+> Task :plugin-api:editor-api:parseReleaseLocalResources
+> Task :plugin-api:editor-api:generateReleaseRFile
+> Task :plugin-api:paddle-ocr-onnx-engine:compileReleaseKotlin
+> Task :plugin-api:paddle-ocr-onnx-engine:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:paddle-ocr-onnx-engine:bundleLibRuntimeToDirRelease
+> Task :plugin-api:protocol-wire-api:compileReleaseKotlin
+> Task :plugin-api:protocol-wire-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:protocol-wire-api:bundleLibCompileToJarRelease
+> Task :plugin-api:editor-api:javaPreCompileRelease
+> Task :plugin-api:explorer-action-api:compileReleaseAidl
+> Task :plugin-api:explorer-action-api:generateReleaseResources
+> Task :plugin-api:explorer-action-api:packageReleaseResources
+> Task :plugin-api:compose-ui-api:compileReleaseKotlin
+> Task :plugin-api:explorer-action-api:processReleaseNavigationResources
+> Task :plugin-api:compose-ui-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:explorer-action-api:parseReleaseLocalResources
+> Task :plugin-api:explorer-action-api:generateReleaseRFile
+> Task :plugin-api:editor-api:compileReleaseKotlin
+> Task :plugin-api:editor-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:compose-ui-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:editor-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:explorer-action-api:javaPreCompileRelease
+> Task :plugin-api:explorer-action-api:compileReleaseKotlin
+> Task :plugin-api:lua-runtime-api:compileReleaseAidl
+> Task :plugin-api:lua-runtime-api:generateReleaseResources
+> Task :plugin-api:lua-runtime-api:packageReleaseResources
+> Task :plugin-api:lua-runtime-api:processReleaseNavigationResources
+> Task :plugin-api:lua-runtime-api:parseReleaseLocalResources
+> Task :plugin-api:lua-runtime-api:generateReleaseRFile
+> Task :plugin-api:ai-common-api:compileReleaseKotlin
+> Task :plugin-api:ai-common-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:ai-common-api:bundleLibCompileToJarRelease
+> Task :plugin-api:explorer-action-api:compileReleaseJavaWithJavac
+> Task :plugin-api:ai-common-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:explorer-action-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:lua-runtime-api:javaPreCompileRelease
+> Task :plugin-api:bun-runtime-api:generateReleaseResources
+> Task :plugin-api:bun-runtime-api:packageReleaseResources
+> Task :plugin-api:bun-runtime-api:processReleaseNavigationResources
+> Task :plugin-api:bun-runtime-api:parseReleaseLocalResources
+> Task :plugin-api:bun-runtime-api:generateReleaseRFile
+> Task :plugin-api:bun-runtime-api:javaPreCompileRelease
+> Task :plugin-api:quickjs-runtime-api:compileReleaseAidl
+> Task :plugin-api:bun-runtime-api:compileReleaseAidl
+> Task :plugin-api:quickjs-runtime-api:generateReleaseResources
+> Task :plugin-api:bun-runtime-api:compileReleaseKotlin NO-SOURCE
+> Task :plugin-api:quickjs-runtime-api:packageReleaseResources
+> Task :plugin-api:quickjs-runtime-api:processReleaseNavigationResources
+> Task :plugin-api:quickjs-runtime-api:parseReleaseLocalResources
+> Task :plugin-api:quickjs-runtime-api:generateReleaseRFile
+> Task :plugin-api:quickjs-runtime-api:compileReleaseKotlin NO-SOURCE
+> Task :plugin-api:quickjs-runtime-api:javaPreCompileRelease
+> Task :plugin-api:bun-runtime-api:compileReleaseJavaWithJavac
+> Task :plugin-api:bun-runtime-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:quickjs-runtime-api:compileReleaseJavaWithJavac
+> Task :plugin-api:quickjs-runtime-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:autojs4-runtime-api:generateReleaseResources
+> Task :plugin-api:autojs4-runtime-api:packageReleaseResources
+> Task :plugin-api:autojs4-runtime-api:processReleaseNavigationResources
+> Task :plugin-api:autojs4-runtime-api:parseReleaseLocalResources
+> Task :plugin-api:autojs4-runtime-api:generateReleaseRFile
+> Task :plugin-api:autojs4-runtime-api:javaPreCompileRelease
+> Task :plugin-api:autojs4-runtime-api:compileReleaseAidl
+> Task :plugin-api:autojs4-runtime-api:compileReleaseKotlin NO-SOURCE
+> Task :plugin-api:typescript-api:compileReleaseAidl
+> Task :plugin-api:typescript-api:generateReleaseResources
+> Task :plugin-api:typescript-api:packageReleaseResources
+> Task :plugin-api:typescript-api:processReleaseNavigationResources
+> Task :plugin-api:typescript-api:parseReleaseLocalResources
+> Task :plugin-api:autojs4-runtime-api:compileReleaseJavaWithJavac
+> Task :plugin-api:typescript-api:generateReleaseRFile
+> Task :plugin-api:autojs4-runtime-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:typescript-api:javaPreCompileRelease
+> Task :plugin-api:apk-builder-template:compileReleaseAidl
+> Task :plugin-api:apk-builder-template:generateReleaseResources
+> Task :plugin-api:apk-builder-template:packageReleaseResources
+> Task :plugin-api:apk-builder-template:processReleaseNavigationResources
+> Task :plugin-api:typescript-api:compileReleaseKotlin
+> Task :plugin-api:apk-builder-template:parseReleaseLocalResources
+> Task :plugin-api:apk-builder-template:generateReleaseRFile
+> Task :plugin-api:typescript-api:compileReleaseJavaWithJavac
+> Task :plugin-api:typescript-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:apk-builder-template:javaPreCompileRelease
+> Task :plugin-api:opencc-api:compileReleaseAidl
+> Task :plugin-api:opencc-api:generateReleaseResources
+> Task :plugin-api:opencc-api:packageReleaseResources
+> Task :plugin-api:opencc-api:processReleaseNavigationResources
+> Task :plugin-api:opencc-api:parseReleaseLocalResources
+> Task :plugin-api:opencc-api:generateReleaseRFile
+> Task :plugin-api:opencc-api:compileReleaseKotlin
+> Task :plugin-api:opencc-api:javaPreCompileRelease
+> Task :plugin-api:opencc-api:compileReleaseJavaWithJavac
+> Task :plugin-api:opencc-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:pinyin-api:compileReleaseAidl
+> Task :plugin-api:pinyin-api:generateReleaseResources
+> Task :plugin-api:pinyin-api:packageReleaseResources
+> Task :plugin-api:pinyin-api:processReleaseNavigationResources
+> Task :plugin-api:pinyin-api:parseReleaseLocalResources
+> Task :plugin-api:pinyin-api:generateReleaseRFile
+> Task :plugin-api:apk-builder-template:compileReleaseKotlin
+> Task :plugin-api:lua-runtime-api:compileReleaseKotlin
+> Task :plugin-api:pinyin-api:compileReleaseKotlin
+> Task :plugin-api:pinyin-api:javaPreCompileRelease
+> Task :plugin-api:apk-builder-template:compileReleaseJavaWithJavac
+> Task :plugin-api:apk-builder-template:bundleLibRuntimeToDirRelease
+> Task :plugin-api:pinyin-api:compileReleaseJavaWithJavac
+> Task :plugin-api:pinyin-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:lua-runtime-api:compileReleaseJavaWithJavac
+> Task :plugin-api:lua-runtime-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:pinyin4j-api:compileReleaseAidl
+> Task :plugin-api:pinyin4j-api:generateReleaseResources
+> Task :plugin-api:pinyin4j-api:packageReleaseResources
+> Task :plugin-api:pinyin4j-api:processReleaseNavigationResources
+> Task :plugin-api:pinyin4j-api:parseReleaseLocalResources
+> Task :plugin-api:pinyin4j-api:generateReleaseRFile
+> Task :plugin-api:mediainfo-api:compileReleaseAidl
+> Task :plugin-api:pinyin4j-api:javaPreCompileRelease
+> Task :plugin-api:mediainfo-api:generateReleaseResources
+> Task :plugin-api:mediainfo-api:packageReleaseResources
+> Task :plugin-api:mediainfo-api:processReleaseNavigationResources
+> Task :plugin-api:mediainfo-api:parseReleaseLocalResources
+> Task :plugin-api:mediainfo-api:generateReleaseRFile
+> Task :plugin-api:mediainfo-api:javaPreCompileRelease
+> Task :plugin-api:imagequant-api:generateReleaseResources
+> Task :plugin-api:imagequant-api:packageReleaseResources
+> Task :plugin-api:imagequant-api:processReleaseNavigationResources
+> Task :plugin-api:imagequant-api:parseReleaseLocalResources
+> Task :plugin-api:imagequant-api:generateReleaseRFile
+> Task :plugin-api:pinyin4j-api:compileReleaseKotlin
+> Task :plugin-api:pinyin4j-api:compileReleaseJavaWithJavac
+> Task :plugin-api:pinyin4j-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:imagequant-api:javaPreCompileRelease
+> Task :plugin-api:imagequant-api:compileReleaseKotlin
+> Task :plugin-api:offline-docs-api:generateReleaseResources
+> Task :plugin-api:imagequant-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:imagequant-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:offline-docs-api:packageReleaseResources
+> Task :plugin-api:offline-docs-api:processReleaseNavigationResources
+> Task :plugin-api:offline-docs-api:parseReleaseLocalResources
+> Task :plugin-api:offline-docs-api:generateReleaseRFile
+> Task :plugin-api:offline-docs-api:javaPreCompileRelease
+> Task :plugin-api:opencv-api:generateReleaseResources
+> Task :plugin-api:opencv-api:packageReleaseResources
+> Task :plugin-api:opencv-api:processReleaseNavigationResources
+> Task :plugin-api:opencv-api:parseReleaseLocalResources
+> Task :plugin-api:opencv-api:generateReleaseRFile
+> Task :plugin-api:mediainfo-api:compileReleaseKotlin
+> Task :plugin-api:ai-provider-api:compileReleaseKotlin
+> Task :plugin-api:ai-provider-api:compileReleaseJavaWithJavac
+> Task :plugin-api:mediainfo-api:compileReleaseJavaWithJavac
+> Task :plugin-api:mediainfo-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:ai-provider-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:offline-docs-api:compileReleaseKotlin
+> Task :plugin-api:offline-docs-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:offline-docs-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:opencv-api:javaPreCompileRelease
+> Task :plugin-api:opencv-api:compileReleaseKotlin
+> Task :plugin-api:mlkit-barcode-api:generateReleaseResources
+> Task :plugin-api:opencv-api:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:opencv-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:mlkit-barcode-api:packageReleaseResources
+> Task :plugin-api:mlkit-barcode-api:processReleaseNavigationResources
+> Task :plugin-api:mlkit-barcode-api:parseReleaseLocalResources
+> Task :plugin-api:mlkit-barcode-api:generateReleaseRFile
+> Task :plugin-api:mlkit-barcode-api:javaPreCompileRelease
+> Task :plugin-api:paddle-ocr-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:screen-color-picker-api:compileReleaseAidl
+> Task :plugin-api:screen-color-picker-api:generateReleaseResources
+> Task :plugin-api:screen-color-picker-api:packageReleaseResources
+> Task :plugin-api:screen-color-picker-api:processReleaseNavigationResources
+> Task :plugin-api:screen-color-picker-api:parseReleaseLocalResources
+> Task :plugin-api:screen-color-picker-api:generateReleaseRFile
+> Task :plugin-api:screen-color-picker-api:compileReleaseKotlin NO-SOURCE
+> Task :plugin-api:screen-color-picker-api:javaPreCompileRelease
+> Task :plugin-api:mlkit-barcode-api:compileReleaseAidl
+> Task :plugin-api:screen-color-picker-api:compileReleaseJavaWithJavac
+> Task :plugin-api:screen-color-picker-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:mail-api:generateReleaseResources
+> Task :plugin-api:mail-api:packageReleaseResources
+> Task :plugin-api:mail-api:processReleaseNavigationResources
+> Task :plugin-api:mail-api:parseReleaseLocalResources
+> Task :plugin-api:mail-api:generateReleaseRFile
+> Task :plugin-api:mail-api:javaPreCompileRelease
+> Task :plugin-api:installer-api:generateReleaseResources
+> Task :plugin-api:installer-api:packageReleaseResources
+> Task :plugin-api:installer-api:processReleaseNavigationResources
+> Task :plugin-api:installer-api:parseReleaseLocalResources
+> Task :plugin-api:installer-api:generateReleaseRFile
+> Task :plugin-api:installer-api:javaPreCompileRelease
+> Task :plugin-api:mail-api:compileReleaseAidl
+> Task :plugin-api:mlkit-barcode-api:compileReleaseKotlin
+> Task :plugin-api:installer-api:compileReleaseAidl
+> Task :plugin-api:mlkit-barcode-api:compileReleaseJavaWithJavac
+> Task :plugin-api:mlkit-barcode-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:epub-api:compileReleaseAidl
+> Task :plugin-api:epub-api:generateReleaseResources
+> Task :plugin-api:epub-api:packageReleaseResources
+> Task :plugin-api:epub-api:processReleaseNavigationResources
+> Task :plugin-api:epub-api:parseReleaseLocalResources
+> Task :plugin-api:epub-api:generateReleaseRFile
+> Task :plugin-api:terminal-api:compileReleaseAidl
+> Task :plugin-api:epub-api:javaPreCompileRelease
+> Task :plugin-api:terminal-api:generateReleaseResources
+> Task :plugin-api:terminal-api:packageReleaseResources
+> Task :plugin-api:terminal-api:processReleaseNavigationResources
+> Task :plugin-api:terminal-api:parseReleaseLocalResources
+> Task :plugin-api:terminal-api:generateReleaseRFile
+> Task :plugin-api:mail-api:compileReleaseKotlin
+> Task :plugin-api:installer-api:compileReleaseKotlin
+> Task :plugin-api:mail-api:compileReleaseJavaWithJavac
+> Task :plugin-api:mail-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:installer-api:compileReleaseJavaWithJavac
+> Task :plugin-api:installer-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:epub-api:compileReleaseKotlin
+> Task :plugin-api:terminal-api:compileReleaseKotlin
+> Task :plugin-api:terminal-api:javaPreCompileRelease
+> Task :plugin-api:epub-api:compileReleaseJavaWithJavac
+> Task :plugin-api:epub-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:batch-rename-api:generateReleaseResources
+> Task :plugin-api:batch-rename-api:packageReleaseResources
+> Task :plugin-api:batch-rename-api:processReleaseNavigationResources
+> Task :plugin-api:batch-rename-api:parseReleaseLocalResources
+> Task :plugin-api:batch-rename-api:compileReleaseAidl
+> Task :plugin-api:terminal-api:compileReleaseJavaWithJavac
+> Task :plugin-api:batch-rename-api:generateReleaseRFile
+> Task :plugin-api:batch-rename-api:javaPreCompileRelease
+> Task :plugin-api:terminal-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:gallery-api:generateReleaseResources
+> Task :plugin-api:gallery-api:packageReleaseResources
+> Task :plugin-api:gallery-api:processReleaseNavigationResources
+> Task :plugin-api:gallery-api:parseReleaseLocalResources
+> Task :plugin-api:gallery-api:javaPreCompileRelease
+> Task :plugin-api:gallery-api:generateReleaseRFile
+> Task :plugin-api:plugin-tool-api:generateReleaseResources
+> Task :plugin-api:plugin-tool-api:packageReleaseResources
+> Task :plugin-api:plugin-tool-api:processReleaseNavigationResources
+> Task :plugin-api:plugin-tool-api:parseReleaseLocalResources
+> Task :plugin-api:gallery-api:compileReleaseAidl
+> Task :plugin-api:plugin-tool-api:generateReleaseRFile
+> Task :plugin-api:plugin-tool-api:javaPreCompileRelease
+> Task :plugin-api:plugin-tool-api:compileReleaseAidl
+> Task :plugin-api:speech-api:compileReleaseAidl
+> Task :plugin-api:speech-api:generateReleaseResources
+> Task :plugin-api:speech-api:packageReleaseResources
+> Task :plugin-api:speech-api:processReleaseNavigationResources
+> Task :plugin-api:speech-api:parseReleaseLocalResources
+> Task :plugin-api:speech-api:generateReleaseRFile
+> Task :plugin-api:batch-rename-api:compileReleaseKotlin
+> Task :plugin-api:gallery-api:compileReleaseKotlin
+> Task :plugin-api:batch-rename-api:compileReleaseJavaWithJavac
+> Task :plugin-api:batch-rename-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:gallery-api:compileReleaseJavaWithJavac
+> Task :plugin-api:gallery-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:speech-api:javaPreCompileRelease
+> Task :plugin-api:common-plugin-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:dex-compiler-api:generateReleaseResources
+> Task :plugin-api:dex-compiler-api:packageReleaseResources
+> Task :plugin-api:dex-compiler-api:processReleaseNavigationResources
+> Task :plugin-api:dex-compiler-api:parseReleaseLocalResources
+> Task :plugin-api:dex-compiler-api:generateReleaseRFile
+> Task :plugin-api:dex-compiler-api:javaPreCompileRelease
+> Task :plugin-api:dex-compiler-api:compileReleaseAidl
+> Task :plugin-api:speech-api:compileReleaseKotlin
+> Task :plugin-api:jvm-source-api:compileReleaseAidl
+> Task :plugin-api:jvm-source-api:generateReleaseResources
+> Task :plugin-api:speech-api:compileReleaseJavaWithJavac
+> Task :plugin-api:jvm-source-api:packageReleaseResources
+> Task :plugin-api:speech-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:jvm-source-api:processReleaseNavigationResources
+> Task :plugin-api:jvm-source-api:parseReleaseLocalResources
+> Task :plugin-api:jvm-source-api:generateReleaseRFile
+> Task :plugin-api:jvm-source-api:javaPreCompileRelease
+> Task :plugin-api:python-runtime-api:compileReleaseAidl
+> Task :plugin-api:python-runtime-api:generateReleaseResources
+> Task :plugin-api:python-runtime-api:packageReleaseResources
+> Task :plugin-api:python-runtime-api:processReleaseNavigationResources
+> Task :plugin-api:python-runtime-api:parseReleaseLocalResources
+> Task :plugin-api:python-runtime-api:generateReleaseRFile
+> Task :plugin-api:plugin-tool-api:compileReleaseKotlin
+> Task :plugin-api:plugin-tool-api:compileReleaseJavaWithJavac
+> Task :plugin-api:plugin-tool-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:python-runtime-api:javaPreCompileRelease
+> Task :plugin-api:yolo-api:compileReleaseAidl
+> Task :plugin-api:yolo-api:generateReleaseResources
+> Task :plugin-api:yolo-api:packageReleaseResources
+> Task :plugin-api:yolo-api:processReleaseNavigationResources
+> Task :plugin-api:yolo-api:parseReleaseLocalResources
+> Task :plugin-api:yolo-api:generateReleaseRFile
+> Task :plugin-api:dex-compiler-api:compileReleaseKotlin
+> Task :plugin-api:dex-compiler-api:compileReleaseJavaWithJavac
+> Task :plugin-api:dex-compiler-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:yolo-api:javaPreCompileRelease
+> Task :plugin-api:protocol-wire-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:nodejs-api:compileReleaseAidl
+> Task :plugin-api:nodejs-api:generateReleaseResources
+> Task :plugin-api:nodejs-api:packageReleaseResources
+> Task :plugin-api:nodejs-api:processReleaseNavigationResources
+> Task :plugin-api:nodejs-api:parseReleaseLocalResources
+> Task :plugin-api:nodejs-api:generateReleaseRFile
+> Task :plugin-api:python-runtime-api:compileReleaseKotlin
+> Task :plugin-api:python-runtime-api:compileReleaseJavaWithJavac
+> Task :plugin-api:python-runtime-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:nodejs-api:compileReleaseKotlin
+> Task :plugin-api:nodejs-api:javaPreCompileRelease
+> Task :plugin-api:yolo-api:compileReleaseKotlin
+> Task :plugin-api:nodejs-api:compileReleaseJavaWithJavac
+> Task :plugin-api:nodejs-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:rapid-ocr-engine:generateReleaseResources
+> Task :plugin-api:rapid-ocr-engine:packageReleaseResources
+> Task :plugin-api:package-archive-parser:generateReleaseResources
+> Task :plugin-api:rapid-ocr-engine:processReleaseNavigationResources
+> Task :plugin-api:yolo-api:compileReleaseJavaWithJavac
+> Task :plugin-api:rapid-ocr-engine:parseReleaseLocalResources
+> Task :plugin-api:rapid-ocr-engine:generateReleaseRFile
+> Task :plugin-api:yolo-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:package-archive-parser:packageReleaseResources
+> Task :plugin-api:package-archive-parser:processReleaseNavigationResources
+> Task :plugin-api:package-archive-parser:parseReleaseLocalResources
+> Task :plugin-api:package-archive-parser:generateReleaseRFile
+> Task :plugin-api:rapid-ocr-engine:javaPreCompileRelease
+> Task :plugin-api:jvm-source-api:compileReleaseKotlin
+> Task :plugin-api:jvm-source-api:compileReleaseJavaWithJavac
+> Task :plugin-api:jvm-source-api:bundleLibRuntimeToDirRelease
+> Task :plugin-api:package-archive-parser:javaPreCompileRelease
+> Task :plugin-api:ui-preview-api:compileReleaseAidl
+> Task :plugin-api:ui-preview-api:generateReleaseResources
+> Task :plugin-api:ui-preview-api:packageReleaseResources
+> Task :plugin-api:ui-preview-api:processReleaseNavigationResources
+> Task :plugin-api:ui-preview-api:parseReleaseLocalResources
+> Task :plugin-api:ui-preview-api:generateReleaseRFile
+> Task :plugin-api:rapid-ocr-engine:compileReleaseKotlin
+> Task :plugin-api:rapid-ocr-engine:compileReleaseJavaWithJavac
+> Task :plugin-api:rapid-ocr-engine:bundleLibRuntimeToDirRelease
+> Task :plugin-api:ui-preview-api:javaPreCompileRelease
+> Task :modules:expandable-layout:generateReleaseResources
+> Task :modules:expandable-layout:packageReleaseResources
+> Task :modules:expandable-layout:processReleaseNavigationResources
+> Task :modules:expandable-layout:parseReleaseLocalResources
+> Task :modules:expandable-layout:generateReleaseRFile
+> Task :modules:expandable-layout:compileReleaseKotlin NO-SOURCE
+> Task :plugin-api:ui-preview-api:compileReleaseKotlin
+> Task :modules:expandable-layout:javaPreCompileRelease
+> Task :plugin-api:ui-preview-api:compileReleaseJavaWithJavac
+> Task :plugin-api:ui-preview-api:bundleLibRuntimeToDirRelease
+
+> Task :modules:expandable-layout:compileReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+
+> Task :modules:expandable-layout:bundleLibRuntimeToDirRelease
+> Task :modules:color-picker:bundleLibCompileToJarRelease
+> Task :modules:expandable-layout:bundleLibCompileToJarRelease
+> Task :modules:apk-verifier:bundleLibCompileToJarRelease
+> Task :modules:expandable-recyclerview:bundleLibCompileToJarRelease
+> Task :modules:material-date-time-picker:bundleLibCompileToJarRelease
+> Task :modules:recyclerview-flexibledivider:bundleLibCompileToJarRelease
+> Task :modules:material-dialogs:bundleLibCompileToJarRelease
+> Task :plugin-api:ai-provider-api:bundleLibCompileToJarRelease
+> Task :plugin-api:apk-builder-template:bundleLibCompileToJarRelease
+> Task :plugin-api:autojs4-runtime-api:bundleLibCompileToJarRelease
+> Task :plugin-api:batch-rename-api:bundleLibCompileToJarRelease
+> Task :plugin-api:bun-runtime-api:bundleLibCompileToJarRelease
+> Task :plugin-api:compose-ui-api:bundleLibCompileToJarRelease
+> Task :plugin-api:dex-compiler-api:bundleLibCompileToJarRelease
+> Task :plugin-api:epub-api:bundleLibCompileToJarRelease
+> Task :plugin-api:editor-api:bundleLibCompileToJarRelease
+> Task :plugin-api:explorer-action-api:bundleLibCompileToJarRelease
+> Task :plugin-api:imagequant-api:bundleLibCompileToJarRelease
+> Task :plugin-api:gallery-api:bundleLibCompileToJarRelease
+> Task :plugin-api:installer-api:bundleLibCompileToJarRelease
+> Task :plugin-api:lua-runtime-api:bundleLibCompileToJarRelease
+> Task :plugin-api:mail-api:bundleLibCompileToJarRelease
+> Task :plugin-api:jvm-source-api:bundleLibCompileToJarRelease
+> Task :plugin-api:mcp-server-api:bundleLibCompileToJarRelease
+> Task :plugin-api:mlkit-barcode-api:bundleLibCompileToJarRelease
+> Task :plugin-api:mediainfo-api:bundleLibCompileToJarRelease
+> Task :plugin-api:nodejs-api:bundleLibCompileToJarRelease
+> Task :plugin-api:offline-docs-api:bundleLibCompileToJarRelease
+> Task :plugin-api:opencc-api:bundleLibCompileToJarRelease
+> Task :plugin-api:paddle-ocr-engine:bundleLibCompileToJarRelease
+> Task :plugin-api:opencv-api:bundleLibCompileToJarRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:bundleLibCompileToJarRelease
+> Task :plugin-api:pinyin4j-api:bundleLibCompileToJarRelease
+> Task :plugin-api:plugin-tool-api:bundleLibCompileToJarRelease
+> Task :plugin-api:pinyin-api:bundleLibCompileToJarRelease
+> Task :plugin-api:python-runtime-api:bundleLibCompileToJarRelease
+> Task :plugin-api:rapid-ocr-engine:bundleLibCompileToJarRelease
+> Task :plugin-api:quickjs-runtime-api:bundleLibCompileToJarRelease
+> Task :plugin-api:screen-color-picker-api:bundleLibCompileToJarRelease
+> Task :plugin-api:speech-api:bundleLibCompileToJarRelease
+> Task :plugin-api:three-stove-agent-api:bundleLibCompileToJarRelease
+> Task :plugin-api:typescript-api:bundleLibCompileToJarRelease
+> Task :plugin-api:terminal-api:bundleLibCompileToJarRelease
+> Task :plugin-api:ui-preview-api:bundleLibCompileToJarRelease
+> Task :plugin-api:yolo-api:bundleLibCompileToJarRelease
+> Task :modules:apk-verifier:writeReleaseAarMetadata
+> Task :modules:color-picker:writeReleaseAarMetadata
+> Task :modules:expandable-layout:writeReleaseAarMetadata
+> Task :modules:expandable-recyclerview:writeReleaseAarMetadata
+> Task :modules:material-date-time-picker:writeReleaseAarMetadata
+> Task :modules:material-dialogs:writeReleaseAarMetadata
+> Task :modules:recyclerview-flexibledivider:writeReleaseAarMetadata
+> Task :plugin-api:ai-common-api:writeReleaseAarMetadata
+> Task :plugin-api:ai-provider-api:writeReleaseAarMetadata
+> Task :app:checkAppReleaseDuplicateClasses
+> Task :plugin-api:apk-builder-template:writeReleaseAarMetadata
+> Task :plugin-api:autojs4-runtime-api:writeReleaseAarMetadata
+> Task :plugin-api:batch-rename-api:writeReleaseAarMetadata
+> Task :plugin-api:bun-runtime-api:writeReleaseAarMetadata
+> Task :plugin-api:common-plugin-api:writeReleaseAarMetadata
+> Task :plugin-api:compose-ui-api:writeReleaseAarMetadata
+> Task :plugin-api:dex-compiler-api:writeReleaseAarMetadata
+> Task :plugin-api:editor-api:writeReleaseAarMetadata
+> Task :plugin-api:epub-api:writeReleaseAarMetadata
+> Task :plugin-api:explorer-action-api:writeReleaseAarMetadata
+> Task :plugin-api:gallery-api:writeReleaseAarMetadata
+> Task :plugin-api:host-capability-api:writeReleaseAarMetadata
+> Task :plugin-api:imagequant-api:writeReleaseAarMetadata
+> Task :plugin-api:installer-api:writeReleaseAarMetadata
+> Task :plugin-api:jvm-source-api:writeReleaseAarMetadata
+> Task :plugin-api:lua-runtime-api:writeReleaseAarMetadata
+> Task :plugin-api:mail-api:writeReleaseAarMetadata
+> Task :plugin-api:mcp-server-api:writeReleaseAarMetadata
+> Task :plugin-api:mediainfo-api:writeReleaseAarMetadata
+> Task :plugin-api:mlkit-barcode-api:writeReleaseAarMetadata
+> Task :plugin-api:nodejs-api:writeReleaseAarMetadata
+> Task :plugin-api:offline-docs-api:writeReleaseAarMetadata
+> Task :plugin-api:opencc-api:writeReleaseAarMetadata
+> Task :plugin-api:opencv-api:writeReleaseAarMetadata
+> Task :plugin-api:package-archive-parser:writeReleaseAarMetadata
+> Task :plugin-api:paddle-ocr-api:writeReleaseAarMetadata
+> Task :plugin-api:paddle-ocr-onnx-engine:writeReleaseAarMetadata
+> Task :plugin-api:paddle-ocr-engine:writeReleaseAarMetadata
+> Task :plugin-api:pinyin-api:writeReleaseAarMetadata
+> Task :plugin-api:pinyin4j-api:writeReleaseAarMetadata
+> Task :plugin-api:plugin-tool-api:writeReleaseAarMetadata
+> Task :plugin-api:python-runtime-api:writeReleaseAarMetadata
+> Task :plugin-api:protocol-wire-api:writeReleaseAarMetadata
+> Task :plugin-api:rapid-ocr-engine:writeReleaseAarMetadata
+> Task :plugin-api:quickjs-runtime-api:writeReleaseAarMetadata
+> Task :plugin-api:speech-api:writeReleaseAarMetadata
+> Task :plugin-api:screen-color-picker-api:writeReleaseAarMetadata
+> Task :plugin-api:terminal-api:writeReleaseAarMetadata
+> Task :plugin-api:three-stove-agent-api:writeReleaseAarMetadata
+> Task :plugin-api:ui-preview-api:writeReleaseAarMetadata
+> Task :plugin-api:typescript-api:writeReleaseAarMetadata
+> Task :plugin-api:yolo-api:writeReleaseAarMetadata
+> Task :modules:color-picker:extractDeepLinksRelease
+> Task :modules:apk-verifier:extractDeepLinksRelease
+> Task :modules:color-picker:processReleaseManifest
+> Task :modules:apk-verifier:processReleaseManifest
+> Task :modules:expandable-layout:extractDeepLinksRelease
+> Task :modules:expandable-layout:processReleaseManifest
+> Task :modules:expandable-recyclerview:extractDeepLinksRelease
+> Task :modules:expandable-recyclerview:processReleaseManifest
+> Task :modules:material-date-time-picker:extractDeepLinksRelease
+> Task :modules:material-date-time-picker:processReleaseManifest
+> Task :modules:material-dialogs:extractDeepLinksRelease
+> Task :modules:material-dialogs:processReleaseManifest
+> Task :app:compileAppReleaseAidl
+> Task :modules:recyclerview-flexibledivider:extractDeepLinksRelease
+> Task :modules:recyclerview-flexibledivider:processReleaseManifest
+> Task :plugin-api:ai-provider-api:extractDeepLinksRelease
+> Task :plugin-api:ai-common-api:extractDeepLinksRelease
+> Task :plugin-api:ai-provider-api:processReleaseManifest
+> Task :plugin-api:apk-builder-template:extractDeepLinksRelease
+> Task :plugin-api:ai-common-api:processReleaseManifest
+> Task :plugin-api:apk-builder-template:processReleaseManifest
+> Task :plugin-api:autojs4-runtime-api:extractDeepLinksRelease
+> Task :plugin-api:batch-rename-api:extractDeepLinksRelease
+> Task :app:dataBindingMergeDependencyArtifactsAppRelease
+> Task :plugin-api:autojs4-runtime-api:processReleaseManifest
+> Task :plugin-api:batch-rename-api:processReleaseManifest
+> Task :plugin-api:bun-runtime-api:extractDeepLinksRelease
+> Task :plugin-api:common-plugin-api:extractDeepLinksRelease
+> Task :app:generateAppReleaseResValues
+> Task :plugin-api:common-plugin-api:processReleaseManifest
+> Task :plugin-api:compose-ui-api:extractDeepLinksRelease
+> Task :plugin-api:compose-ui-api:processReleaseManifest
+> Task :plugin-api:bun-runtime-api:processReleaseManifest
+> Task :plugin-api:dex-compiler-api:extractDeepLinksRelease
+> Task :plugin-api:editor-api:extractDeepLinksRelease
+> Task :plugin-api:dex-compiler-api:processReleaseManifest
+> Task :plugin-api:editor-api:processReleaseManifest
+> Task :plugin-api:explorer-action-api:extractDeepLinksRelease
+> Task :app:generateAppReleaseResources
+> Task :plugin-api:epub-api:extractDeepLinksRelease
+> Task :plugin-api:epub-api:processReleaseManifest
+> Task :plugin-api:explorer-action-api:processReleaseManifest
+> Task :plugin-api:gallery-api:extractDeepLinksRelease
+> Task :plugin-api:host-capability-api:extractDeepLinksRelease
+> Task :plugin-api:host-capability-api:processReleaseManifest
+> Task :plugin-api:imagequant-api:extractDeepLinksRelease
+> Task :plugin-api:gallery-api:processReleaseManifest
+> Task :plugin-api:imagequant-api:processReleaseManifest
+> Task :plugin-api:installer-api:extractDeepLinksRelease
+> Task :plugin-api:jvm-source-api:extractDeepLinksRelease
+> Task :plugin-api:installer-api:processReleaseManifest
+> Task :plugin-api:jvm-source-api:processReleaseManifest
+> Task :plugin-api:lua-runtime-api:extractDeepLinksRelease
+> Task :plugin-api:mail-api:extractDeepLinksRelease
+> Task :plugin-api:lua-runtime-api:processReleaseManifest
+> Task :plugin-api:mcp-server-api:extractDeepLinksRelease
+> Task :plugin-api:mail-api:processReleaseManifest
+> Task :plugin-api:mediainfo-api:extractDeepLinksRelease
+> Task :plugin-api:mcp-server-api:processReleaseManifest
+> Task :plugin-api:mlkit-barcode-api:extractDeepLinksRelease
+> Task :plugin-api:mlkit-barcode-api:processReleaseManifest
+> Task :plugin-api:mediainfo-api:processReleaseManifest
+> Task :plugin-api:nodejs-api:extractDeepLinksRelease
+> Task :plugin-api:offline-docs-api:extractDeepLinksRelease
+> Task :plugin-api:nodejs-api:processReleaseManifest
+> Task :plugin-api:opencc-api:extractDeepLinksRelease
+> Task :plugin-api:offline-docs-api:processReleaseManifest
+> Task :plugin-api:opencv-api:extractDeepLinksRelease
+> Task :plugin-api:opencc-api:processReleaseManifest
+> Task :plugin-api:package-archive-parser:extractDeepLinksRelease
+> Task :plugin-api:opencv-api:processReleaseManifest
+> Task :plugin-api:paddle-ocr-api:extractDeepLinksRelease
+> Task :plugin-api:package-archive-parser:processReleaseManifest
+> Task :plugin-api:paddle-ocr-engine:extractDeepLinksRelease
+> Task :plugin-api:paddle-ocr-api:processReleaseManifest
+> Task :plugin-api:paddle-ocr-onnx-engine:extractDeepLinksRelease
+> Task :plugin-api:paddle-ocr-engine:processReleaseManifest
+> Task :plugin-api:pinyin-api:extractDeepLinksRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:processReleaseManifest
+> Task :plugin-api:pinyin4j-api:extractDeepLinksRelease
+> Task :plugin-api:pinyin-api:processReleaseManifest
+> Task :plugin-api:plugin-tool-api:extractDeepLinksRelease
+> Task :plugin-api:pinyin4j-api:processReleaseManifest
+> Task :plugin-api:protocol-wire-api:extractDeepLinksRelease
+> Task :plugin-api:plugin-tool-api:processReleaseManifest
+> Task :plugin-api:python-runtime-api:extractDeepLinksRelease
+> Task :plugin-api:protocol-wire-api:processReleaseManifest
+> Task :plugin-api:quickjs-runtime-api:extractDeepLinksRelease
+> Task :plugin-api:python-runtime-api:processReleaseManifest
+> Task :plugin-api:rapid-ocr-engine:extractDeepLinksRelease
+> Task :plugin-api:quickjs-runtime-api:processReleaseManifest
+> Task :plugin-api:rapid-ocr-engine:processReleaseManifest
+> Task :plugin-api:screen-color-picker-api:extractDeepLinksRelease
+> Task :plugin-api:speech-api:extractDeepLinksRelease
+> Task :plugin-api:screen-color-picker-api:processReleaseManifest
+> Task :plugin-api:terminal-api:extractDeepLinksRelease
+> Task :plugin-api:speech-api:processReleaseManifest
+> Task :plugin-api:three-stove-agent-api:extractDeepLinksRelease
+> Task :plugin-api:terminal-api:processReleaseManifest
+> Task :plugin-api:typescript-api:extractDeepLinksRelease
+> Task :plugin-api:three-stove-agent-api:processReleaseManifest
+> Task :plugin-api:ui-preview-api:extractDeepLinksRelease
+> Task :plugin-api:typescript-api:processReleaseManifest
+> Task :plugin-api:yolo-api:extractDeepLinksRelease
+> Task :plugin-api:ui-preview-api:processReleaseManifest
+> Task :plugin-api:yolo-api:processReleaseManifest
+> Task :modules:color-picker:mapReleaseSourceSetPaths
+> Task :modules:apk-verifier:mapReleaseSourceSetPaths
+> Task :modules:apk-verifier:compileReleaseLibraryResources
+> Task :modules:expandable-layout:mapReleaseSourceSetPaths
+> Task :modules:expandable-layout:compileReleaseLibraryResources
+> Task :modules:expandable-recyclerview:mapReleaseSourceSetPaths
+> Task :modules:expandable-recyclerview:compileReleaseLibraryResources
+> Task :modules:material-date-time-picker:mapReleaseSourceSetPaths
+> Task :modules:color-picker:compileReleaseLibraryResources
+> Task :modules:material-dialogs:mapReleaseSourceSetPaths
+> Task :modules:material-date-time-picker:compileReleaseLibraryResources
+> Task :modules:recyclerview-flexibledivider:mapReleaseSourceSetPaths
+> Task :modules:recyclerview-flexibledivider:compileReleaseLibraryResources
+> Task :plugin-api:ai-common-api:mapReleaseSourceSetPaths
+> Task :plugin-api:ai-common-api:compileReleaseLibraryResources
+> Task :modules:material-dialogs:compileReleaseLibraryResources
+> Task :plugin-api:apk-builder-template:mapReleaseSourceSetPaths
+> Task :plugin-api:ai-provider-api:mapReleaseSourceSetPaths
+> Task :plugin-api:ai-provider-api:compileReleaseLibraryResources
+> Task :plugin-api:apk-builder-template:compileReleaseLibraryResources
+> Task :plugin-api:batch-rename-api:mapReleaseSourceSetPaths
+> Task :plugin-api:autojs4-runtime-api:mapReleaseSourceSetPaths
+> Task :plugin-api:autojs4-runtime-api:compileReleaseLibraryResources
+> Task :plugin-api:batch-rename-api:compileReleaseLibraryResources
+> Task :plugin-api:common-plugin-api:mapReleaseSourceSetPaths
+> Task :plugin-api:bun-runtime-api:mapReleaseSourceSetPaths
+> Task :plugin-api:bun-runtime-api:compileReleaseLibraryResources
+> Task :plugin-api:common-plugin-api:compileReleaseLibraryResources
+> Task :plugin-api:dex-compiler-api:mapReleaseSourceSetPaths
+> Task :plugin-api:compose-ui-api:mapReleaseSourceSetPaths
+> Task :plugin-api:compose-ui-api:compileReleaseLibraryResources
+> Task :plugin-api:dex-compiler-api:compileReleaseLibraryResources
+> Task :plugin-api:editor-api:mapReleaseSourceSetPaths
+> Task :plugin-api:editor-api:compileReleaseLibraryResources
+> Task :plugin-api:epub-api:mapReleaseSourceSetPaths
+> Task :plugin-api:epub-api:compileReleaseLibraryResources
+> Task :plugin-api:explorer-action-api:mapReleaseSourceSetPaths
+> Task :plugin-api:gallery-api:mapReleaseSourceSetPaths
+> Task :plugin-api:explorer-action-api:compileReleaseLibraryResources
+> Task :plugin-api:gallery-api:compileReleaseLibraryResources
+> Task :plugin-api:imagequant-api:mapReleaseSourceSetPaths
+> Task :plugin-api:host-capability-api:mapReleaseSourceSetPaths
+> Task :plugin-api:imagequant-api:compileReleaseLibraryResources
+> Task :plugin-api:host-capability-api:compileReleaseLibraryResources
+> Task :plugin-api:installer-api:mapReleaseSourceSetPaths
+> Task :plugin-api:jvm-source-api:mapReleaseSourceSetPaths
+> Task :plugin-api:jvm-source-api:compileReleaseLibraryResources
+> Task :plugin-api:installer-api:compileReleaseLibraryResources
+> Task :plugin-api:mail-api:mapReleaseSourceSetPaths
+> Task :plugin-api:lua-runtime-api:mapReleaseSourceSetPaths
+> Task :plugin-api:lua-runtime-api:compileReleaseLibraryResources
+> Task :plugin-api:mail-api:compileReleaseLibraryResources
+> Task :plugin-api:mcp-server-api:mapReleaseSourceSetPaths
+> Task :plugin-api:mediainfo-api:mapReleaseSourceSetPaths
+> Task :plugin-api:mcp-server-api:compileReleaseLibraryResources
+> Task :plugin-api:mediainfo-api:compileReleaseLibraryResources
+> Task :plugin-api:mlkit-barcode-api:mapReleaseSourceSetPaths
+> Task :plugin-api:nodejs-api:mapReleaseSourceSetPaths
+> Task :plugin-api:mlkit-barcode-api:compileReleaseLibraryResources
+> Task :plugin-api:offline-docs-api:mapReleaseSourceSetPaths
+> Task :plugin-api:nodejs-api:compileReleaseLibraryResources
+> Task :plugin-api:opencc-api:mapReleaseSourceSetPaths
+> Task :plugin-api:offline-docs-api:compileReleaseLibraryResources
+> Task :plugin-api:opencc-api:compileReleaseLibraryResources
+> Task :plugin-api:opencv-api:mapReleaseSourceSetPaths
+> Task :plugin-api:package-archive-parser:mapReleaseSourceSetPaths
+> Task :plugin-api:opencv-api:compileReleaseLibraryResources
+> Task :plugin-api:package-archive-parser:compileReleaseLibraryResources
+> Task :plugin-api:paddle-ocr-api:mapReleaseSourceSetPaths
+> Task :plugin-api:paddle-ocr-engine:mapReleaseSourceSetPaths
+> Task :plugin-api:paddle-ocr-api:compileReleaseLibraryResources
+> Task :plugin-api:paddle-ocr-onnx-engine:mapReleaseSourceSetPaths
+> Task :plugin-api:paddle-ocr-onnx-engine:compileReleaseLibraryResources
+> Task :plugin-api:pinyin-api:mapReleaseSourceSetPaths
+> Task :plugin-api:paddle-ocr-engine:compileReleaseLibraryResources
+> Task :plugin-api:pinyin4j-api:mapReleaseSourceSetPaths
+> Task :plugin-api:pinyin-api:compileReleaseLibraryResources
+> Task :plugin-api:pinyin4j-api:compileReleaseLibraryResources
+> Task :plugin-api:plugin-tool-api:mapReleaseSourceSetPaths
+> Task :plugin-api:protocol-wire-api:mapReleaseSourceSetPaths
+> Task :plugin-api:plugin-tool-api:compileReleaseLibraryResources
+> Task :plugin-api:protocol-wire-api:compileReleaseLibraryResources
+> Task :plugin-api:python-runtime-api:mapReleaseSourceSetPaths
+> Task :plugin-api:quickjs-runtime-api:mapReleaseSourceSetPaths
+> Task :plugin-api:python-runtime-api:compileReleaseLibraryResources
+> Task :plugin-api:rapid-ocr-engine:mapReleaseSourceSetPaths
+> Task :plugin-api:quickjs-runtime-api:compileReleaseLibraryResources
+> Task :plugin-api:screen-color-picker-api:mapReleaseSourceSetPaths
+> Task :plugin-api:rapid-ocr-engine:compileReleaseLibraryResources
+> Task :plugin-api:speech-api:mapReleaseSourceSetPaths
+> Task :plugin-api:screen-color-picker-api:compileReleaseLibraryResources
+> Task :plugin-api:terminal-api:mapReleaseSourceSetPaths
+> Task :plugin-api:speech-api:compileReleaseLibraryResources
+> Task :plugin-api:terminal-api:compileReleaseLibraryResources
+> Task :plugin-api:three-stove-agent-api:mapReleaseSourceSetPaths
+> Task :plugin-api:typescript-api:mapReleaseSourceSetPaths
+> Task :plugin-api:three-stove-agent-api:compileReleaseLibraryResources
+> Task :plugin-api:typescript-api:compileReleaseLibraryResources
+> Task :plugin-api:yolo-api:mapReleaseSourceSetPaths
+> Task :plugin-api:ui-preview-api:mapReleaseSourceSetPaths
+> Task :plugin-api:ui-preview-api:compileReleaseLibraryResources
+> Task :plugin-api:yolo-api:compileReleaseLibraryResources
+> Task :modules:material-date-time-picker:bundleLibRuntimeToJarRelease
+> Task :modules:material-dialogs:bundleLibRuntimeToJarRelease
+> Task :modules:color-picker:bundleLibRuntimeToJarRelease
+> Task :plugin-api:paddle-ocr-engine:bundleLibRuntimeToJarRelease
+
+> Task :plugin-api:package-archive-parser:compileReleaseKotlin
+w: file:///tmp/up/plugin-api/package-archive-parser/src/main/java/org/autojs/plugin/packagearchive/ManifestRootAttributes.kt:16:56 'static field sharedUserId: Int' is deprecated. Deprecated in Java.
+
+> Task :modules:expandable-recyclerview:bundleLibRuntimeToJarRelease
+> Task :modules:recyclerview-flexibledivider:bundleLibRuntimeToJarRelease
+> Task :plugin-api:package-archive-parser:compileReleaseJavaWithJavac NO-SOURCE
+> Task :plugin-api:package-archive-parser:bundleLibRuntimeToDirRelease
+> Task :plugin-api:package-archive-parser:bundleLibCompileToJarRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:bundleLibRuntimeToJarRelease
+> Task :plugin-api:compose-ui-api:bundleLibRuntimeToJarRelease
+> Task :modules:apk-verifier:bundleLibRuntimeToJarRelease
+> Task :plugin-api:three-stove-agent-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:mcp-server-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:host-capability-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:ai-provider-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:ai-common-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:editor-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:explorer-action-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:bun-runtime-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:lua-runtime-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:quickjs-runtime-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:autojs4-runtime-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:typescript-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:apk-builder-template:bundleLibRuntimeToJarRelease
+> Task :plugin-api:pinyin-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:opencc-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:pinyin4j-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:mediainfo-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:imagequant-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:offline-docs-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:opencv-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:mlkit-barcode-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:screen-color-picker-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:paddle-ocr-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:mail-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:installer-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:epub-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:terminal-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:batch-rename-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:gallery-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:plugin-tool-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:speech-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:common-plugin-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:dex-compiler-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:jvm-source-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:python-runtime-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:yolo-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:protocol-wire-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:rapid-ocr-engine:bundleLibRuntimeToJarRelease
+> Task :plugin-api:nodejs-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:ui-preview-api:bundleLibRuntimeToJarRelease
+> Task :plugin-api:package-archive-parser:bundleLibRuntimeToJarRelease
+> Task :modules:expandable-layout:bundleLibRuntimeToJarRelease
+> Task :app:packageAppReleaseResources
+> Task :modules:apk-verifier:generateReleaseAssets UP-TO-DATE
+> Task :modules:color-picker:generateReleaseAssets UP-TO-DATE
+> Task :modules:apk-verifier:mergeReleaseAssets
+> Task :modules:expandable-layout:generateReleaseAssets UP-TO-DATE
+> Task :modules:color-picker:mergeReleaseAssets
+> Task :modules:expandable-recyclerview:generateReleaseAssets UP-TO-DATE
+> Task :modules:expandable-layout:mergeReleaseAssets
+> Task :modules:material-date-time-picker:generateReleaseAssets UP-TO-DATE
+> Task :modules:expandable-recyclerview:mergeReleaseAssets
+> Task :modules:material-dialogs:generateReleaseAssets UP-TO-DATE
+> Task :modules:material-date-time-picker:mergeReleaseAssets
+> Task :modules:recyclerview-flexibledivider:generateReleaseAssets UP-TO-DATE
+> Task :modules:material-dialogs:mergeReleaseAssets
+> Task :plugin-api:ai-common-api:generateReleaseAssets UP-TO-DATE
+> Task :modules:recyclerview-flexibledivider:mergeReleaseAssets
+> Task :plugin-api:ai-provider-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:ai-common-api:mergeReleaseAssets
+> Task :plugin-api:apk-builder-template:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:ai-provider-api:mergeReleaseAssets
+> Task :plugin-api:autojs4-runtime-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:apk-builder-template:mergeReleaseAssets
+> Task :plugin-api:batch-rename-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:autojs4-runtime-api:mergeReleaseAssets
+> Task :plugin-api:bun-runtime-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:batch-rename-api:mergeReleaseAssets
+> Task :plugin-api:common-plugin-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:bun-runtime-api:mergeReleaseAssets
+> Task :plugin-api:compose-ui-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:common-plugin-api:mergeReleaseAssets
+> Task :plugin-api:dex-compiler-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:compose-ui-api:mergeReleaseAssets
+> Task :plugin-api:editor-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:editor-api:mergeReleaseAssets
+> Task :plugin-api:epub-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:dex-compiler-api:mergeReleaseAssets
+> Task :plugin-api:explorer-action-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:epub-api:mergeReleaseAssets
+> Task :plugin-api:gallery-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:explorer-action-api:mergeReleaseAssets
+> Task :plugin-api:host-capability-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:gallery-api:mergeReleaseAssets
+> Task :plugin-api:imagequant-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:host-capability-api:mergeReleaseAssets
+> Task :plugin-api:installer-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:imagequant-api:mergeReleaseAssets
+> Task :plugin-api:jvm-source-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:jvm-source-api:mergeReleaseAssets
+> Task :plugin-api:lua-runtime-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:installer-api:mergeReleaseAssets
+> Task :plugin-api:mail-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:lua-runtime-api:mergeReleaseAssets
+> Task :plugin-api:mail-api:mergeReleaseAssets
+> Task :plugin-api:mcp-server-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:mediainfo-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:mediainfo-api:mergeReleaseAssets
+> Task :plugin-api:mcp-server-api:mergeReleaseAssets
+> Task :plugin-api:mlkit-barcode-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:nodejs-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:nodejs-api:mergeReleaseAssets
+> Task :plugin-api:offline-docs-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:mlkit-barcode-api:mergeReleaseAssets
+> Task :plugin-api:opencc-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:opencc-api:mergeReleaseAssets
+> Task :plugin-api:opencv-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:offline-docs-api:mergeReleaseAssets
+> Task :plugin-api:package-archive-parser:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:package-archive-parser:mergeReleaseAssets
+> Task :plugin-api:paddle-ocr-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:opencv-api:mergeReleaseAssets
+> Task :plugin-api:paddle-ocr-engine:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:paddle-ocr-api:mergeReleaseAssets
+> Task :plugin-api:paddle-ocr-onnx-engine:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:paddle-ocr-engine:mergeReleaseAssets
+> Task :plugin-api:pinyin-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:paddle-ocr-onnx-engine:mergeReleaseAssets
+> Task :plugin-api:pinyin4j-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:pinyin-api:mergeReleaseAssets
+> Task :plugin-api:plugin-tool-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:pinyin4j-api:mergeReleaseAssets
+> Task :plugin-api:protocol-wire-api:generateReleaseAssets UP-TO-DATE
+> Task :app:processAppReleaseNavigationResources
+> Task :plugin-api:protocol-wire-api:mergeReleaseAssets
+> Task :plugin-api:python-runtime-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:plugin-tool-api:mergeReleaseAssets
+> Task :plugin-api:python-runtime-api:mergeReleaseAssets
+> Task :plugin-api:quickjs-runtime-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:quickjs-runtime-api:mergeReleaseAssets
+> Task :plugin-api:rapid-ocr-engine:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:rapid-ocr-engine:mergeReleaseAssets
+> Task :plugin-api:screen-color-picker-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:screen-color-picker-api:mergeReleaseAssets
+> Task :plugin-api:speech-api:generateReleaseAssets UP-TO-DATE
+> Task :app:generateAppReleaseBuildConfig
+> Task :plugin-api:speech-api:mergeReleaseAssets
+> Task :plugin-api:terminal-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:terminal-api:mergeReleaseAssets
+> Task :plugin-api:three-stove-agent-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:three-stove-agent-api:mergeReleaseAssets
+> Task :plugin-api:typescript-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:typescript-api:mergeReleaseAssets
+> Task :plugin-api:ui-preview-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:ui-preview-api:mergeReleaseAssets
+> Task :plugin-api:yolo-api:generateReleaseAssets UP-TO-DATE
+> Task :plugin-api:yolo-api:mergeReleaseAssets
+> Task :modules:apk-verifier:processReleaseJavaRes
+> Task :modules:apk-verifier:createFullJarRelease
+> Task :modules:apk-verifier:extractProguardFiles
+> Task :app:parseAppReleaseLocalResources
+> Task :modules:color-picker:processReleaseJavaRes
+> Task :modules:color-picker:createFullJarRelease
+> Task :modules:color-picker:extractProguardFiles
+> Task :modules:apk-verifier:generateReleaseLintModel
+> Task :app:mergeAppReleaseResources
+> Task :modules:apk-verifier:prepareLintJarForPublish
+> Task :modules:expandable-layout:processReleaseJavaRes NO-SOURCE
+> Task :modules:expandable-recyclerview:processReleaseJavaRes NO-SOURCE
+> Task :modules:expandable-layout:createFullJarRelease
+> Task :modules:expandable-recyclerview:createFullJarRelease
+> Task :modules:expandable-recyclerview:extractProguardFiles
+> Task :modules:expandable-layout:extractProguardFiles
+> Task :modules:expandable-layout:generateReleaseLintModel
+> Task :modules:expandable-layout:prepareLintJarForPublish
+> Task :modules:material-date-time-picker:processReleaseJavaRes NO-SOURCE
+> Task :modules:material-date-time-picker:createFullJarRelease
+> Task :modules:material-date-time-picker:extractProguardFiles
+> Task :modules:expandable-recyclerview:generateReleaseLintModel
+> Task :modules:expandable-recyclerview:prepareLintJarForPublish
+> Task :modules:material-dialogs:processReleaseJavaRes NO-SOURCE
+> Task :modules:material-dialogs:createFullJarRelease
+> Task :modules:material-dialogs:extractProguardFiles
+> Task :modules:material-date-time-picker:generateReleaseLintModel
+> Task :modules:material-date-time-picker:prepareLintJarForPublish
+> Task :modules:recyclerview-flexibledivider:processReleaseJavaRes NO-SOURCE
+> Task :modules:material-dialogs:generateReleaseLintModel
+> Task :modules:recyclerview-flexibledivider:createFullJarRelease
+> Task :modules:recyclerview-flexibledivider:extractProguardFiles
+> Task :modules:recyclerview-flexibledivider:generateReleaseLintModel
+> Task :modules:material-dialogs:prepareLintJarForPublish
+> Task :modules:recyclerview-flexibledivider:prepareLintJarForPublish
+> Task :plugin-api:protocol-wire-api:processReleaseJavaRes
+> Task :plugin-api:ai-common-api:processReleaseJavaRes
+> Task :plugin-api:protocol-wire-api:createFullJarRelease
+> Task :plugin-api:ai-common-api:createFullJarRelease
+> Task :plugin-api:ai-common-api:extractProguardFiles
+> Task :plugin-api:protocol-wire-api:extractProguardFiles
+> Task :plugin-api:ai-common-api:prepareLintJarForPublish
+> Task :plugin-api:protocol-wire-api:generateReleaseLintModel
+> Task :plugin-api:protocol-wire-api:prepareLintJarForPublish
+> Task :plugin-api:ai-provider-api:processReleaseJavaRes
+> Task :plugin-api:ai-provider-api:createFullJarRelease
+> Task :plugin-api:ai-common-api:generateReleaseLintModel
+> Task :plugin-api:ai-provider-api:extractProguardFiles
+> Task :plugin-api:apk-builder-template:processReleaseJavaRes
+> Task :plugin-api:apk-builder-template:createFullJarRelease
+> Task :plugin-api:ai-provider-api:generateReleaseLintModel
+> Task :plugin-api:apk-builder-template:extractProguardFiles
+> Task :plugin-api:ai-provider-api:prepareLintJarForPublish
+> Task :plugin-api:common-plugin-api:processReleaseJavaRes
+> Task :plugin-api:apk-builder-template:prepareLintJarForPublish
+> Task :plugin-api:autojs4-runtime-api:processReleaseJavaRes NO-SOURCE
+> Task :plugin-api:common-plugin-api:createFullJarRelease
+> Task :plugin-api:autojs4-runtime-api:createFullJarRelease
+> Task :plugin-api:common-plugin-api:extractProguardFiles
+> Task :plugin-api:autojs4-runtime-api:extractProguardFiles
+> Task :plugin-api:autojs4-runtime-api:prepareLintJarForPublish
+> Task :modules:color-picker:generateReleaseLintModel
+> Task :plugin-api:common-plugin-api:generateReleaseLintModel
+> Task :plugin-api:common-plugin-api:prepareLintJarForPublish
+> Task :plugin-api:batch-rename-api:processReleaseJavaRes
+> Task :modules:color-picker:prepareLintJarForPublish
+> Task :plugin-api:batch-rename-api:createFullJarRelease
+> Task :plugin-api:batch-rename-api:extractProguardFiles
+> Task :plugin-api:autojs4-runtime-api:generateReleaseLintModel
+> Task :plugin-api:apk-builder-template:generateReleaseLintModel
+> Task :plugin-api:bun-runtime-api:processReleaseJavaRes NO-SOURCE
+> Task :plugin-api:batch-rename-api:generateReleaseLintModel
+> Task :plugin-api:batch-rename-api:prepareLintJarForPublish
+> Task :plugin-api:bun-runtime-api:createFullJarRelease
+> Task :plugin-api:compose-ui-api:processReleaseJavaRes
+> Task :plugin-api:dex-compiler-api:processReleaseJavaRes
+> Task :plugin-api:compose-ui-api:createFullJarRelease
+> Task :plugin-api:bun-runtime-api:extractProguardFiles
+> Task :plugin-api:dex-compiler-api:createFullJarRelease
+> Task :plugin-api:compose-ui-api:extractProguardFiles
+> Task :plugin-api:dex-compiler-api:extractProguardFiles
+> Task :plugin-api:bun-runtime-api:generateReleaseLintModel
+> Task :plugin-api:compose-ui-api:generateReleaseLintModel
+> Task :plugin-api:bun-runtime-api:prepareLintJarForPublish
+> Task :plugin-api:dex-compiler-api:generateReleaseLintModel
+> Task :plugin-api:dex-compiler-api:prepareLintJarForPublish
+> Task :plugin-api:compose-ui-api:prepareLintJarForPublish
+> Task :plugin-api:epub-api:processReleaseJavaRes
+> Task :plugin-api:explorer-action-api:processReleaseJavaRes
+> Task :plugin-api:explorer-action-api:createFullJarRelease
+> Task :plugin-api:epub-api:createFullJarRelease
+> Task :plugin-api:editor-api:processReleaseJavaRes
+> Task :plugin-api:explorer-action-api:extractProguardFiles
+> Task :plugin-api:epub-api:extractProguardFiles
+> Task :plugin-api:editor-api:createFullJarRelease
+> Task :plugin-api:explorer-action-api:generateReleaseLintModel
+> Task :plugin-api:epub-api:generateReleaseLintModel
+> Task :plugin-api:editor-api:extractProguardFiles
+> Task :plugin-api:explorer-action-api:prepareLintJarForPublish
+> Task :plugin-api:epub-api:prepareLintJarForPublish
+> Task :plugin-api:host-capability-api:processReleaseJavaRes
+> Task :plugin-api:editor-api:generateReleaseLintModel
+> Task :plugin-api:gallery-api:processReleaseJavaRes
+> Task :plugin-api:editor-api:prepareLintJarForPublish
+> Task :plugin-api:host-capability-api:createFullJarRelease
+> Task :plugin-api:gallery-api:createFullJarRelease
+> Task :plugin-api:host-capability-api:extractProguardFiles
+> Task :plugin-api:gallery-api:extractProguardFiles
+> Task :plugin-api:imagequant-api:processReleaseJavaRes
+> Task :plugin-api:imagequant-api:createFullJarRelease
+> Task :plugin-api:host-capability-api:generateReleaseLintModel
+> Task :plugin-api:gallery-api:generateReleaseLintModel
+> Task :plugin-api:imagequant-api:extractProguardFiles
+> Task :plugin-api:host-capability-api:prepareLintJarForPublish
+> Task :plugin-api:gallery-api:prepareLintJarForPublish
+> Task :plugin-api:installer-api:processReleaseJavaRes
+> Task :plugin-api:imagequant-api:generateReleaseLintModel
+> Task :plugin-api:jvm-source-api:processReleaseJavaRes
+> Task :plugin-api:installer-api:createFullJarRelease
+> Task :plugin-api:installer-api:extractProguardFiles
+> Task :plugin-api:imagequant-api:prepareLintJarForPublish
+> Task :plugin-api:jvm-source-api:createFullJarRelease
+> Task :plugin-api:jvm-source-api:extractProguardFiles
+> Task :plugin-api:lua-runtime-api:processReleaseJavaRes
+> Task :plugin-api:installer-api:generateReleaseLintModel
+> Task :plugin-api:lua-runtime-api:createFullJarRelease
+> Task :plugin-api:installer-api:prepareLintJarForPublish
+> Task :plugin-api:lua-runtime-api:extractProguardFiles
+> Task :plugin-api:jvm-source-api:generateReleaseLintModel
+> Task :plugin-api:mail-api:processReleaseJavaRes
+> Task :plugin-api:jvm-source-api:prepareLintJarForPublish
+> Task :plugin-api:mail-api:createFullJarRelease
+> Task :plugin-api:mail-api:extractProguardFiles
+> Task :plugin-api:lua-runtime-api:generateReleaseLintModel
+> Task :plugin-api:mcp-server-api:processReleaseJavaRes
+> Task :plugin-api:lua-runtime-api:prepareLintJarForPublish
+> Task :plugin-api:mcp-server-api:createFullJarRelease
+> Task :plugin-api:mediainfo-api:processReleaseJavaRes
+> Task :plugin-api:mcp-server-api:extractProguardFiles
+> Task :plugin-api:mail-api:generateReleaseLintModel
+> Task :plugin-api:mediainfo-api:createFullJarRelease
+> Task :plugin-api:mail-api:prepareLintJarForPublish
+> Task :plugin-api:mediainfo-api:extractProguardFiles
+> Task :plugin-api:mlkit-barcode-api:processReleaseJavaRes
+> Task :plugin-api:mcp-server-api:generateReleaseLintModel
+> Task :plugin-api:mlkit-barcode-api:createFullJarRelease
+> Task :plugin-api:mcp-server-api:prepareLintJarForPublish
+> Task :plugin-api:mlkit-barcode-api:extractProguardFiles
+> Task :plugin-api:mediainfo-api:generateReleaseLintModel
+> Task :plugin-api:nodejs-api:processReleaseJavaRes
+> Task :plugin-api:mediainfo-api:prepareLintJarForPublish
+> Task :plugin-api:nodejs-api:createFullJarRelease
+> Task :plugin-api:offline-docs-api:processReleaseJavaRes
+> Task :plugin-api:nodejs-api:extractProguardFiles
+> Task :plugin-api:offline-docs-api:createFullJarRelease
+> Task :plugin-api:offline-docs-api:extractProguardFiles
+> Task :plugin-api:mlkit-barcode-api:generateReleaseLintModel
+> Task :plugin-api:mlkit-barcode-api:prepareLintJarForPublish
+> Task :plugin-api:nodejs-api:generateReleaseLintModel
+> Task :plugin-api:offline-docs-api:generateReleaseLintModel
+> Task :plugin-api:nodejs-api:prepareLintJarForPublish
+> Task :plugin-api:offline-docs-api:prepareLintJarForPublish
+> Task :plugin-api:opencc-api:processReleaseJavaRes
+> Task :plugin-api:opencv-api:processReleaseJavaRes
+> Task :plugin-api:opencv-api:createFullJarRelease
+> Task :plugin-api:opencc-api:createFullJarRelease
+> Task :plugin-api:package-archive-parser:processReleaseJavaRes
+> Task :plugin-api:opencv-api:extractProguardFiles
+> Task :plugin-api:opencc-api:extractProguardFiles
+> Task :plugin-api:package-archive-parser:createFullJarRelease
+> Task :plugin-api:package-archive-parser:extractProguardFiles
+> Task :plugin-api:opencv-api:generateReleaseLintModel
+> Task :plugin-api:opencc-api:generateReleaseLintModel
+> Task :plugin-api:opencc-api:prepareLintJarForPublish
+> Task :plugin-api:opencv-api:prepareLintJarForPublish
+> Task :plugin-api:package-archive-parser:generateReleaseLintModel
+> Task :plugin-api:paddle-ocr-api:processReleaseJavaRes
+> Task :plugin-api:paddle-ocr-engine:processReleaseJavaRes
+> Task :plugin-api:paddle-ocr-api:createFullJarRelease
+> Task :plugin-api:package-archive-parser:prepareLintJarForPublish
+> Task :plugin-api:paddle-ocr-engine:createFullJarRelease
+> Task :plugin-api:paddle-ocr-api:extractProguardFiles
+> Task :plugin-api:paddle-ocr-onnx-engine:processReleaseJavaRes
+> Task :plugin-api:paddle-ocr-engine:extractProguardFiles
+> Task :plugin-api:paddle-ocr-onnx-engine:createFullJarRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:extractProguardFiles
+> Task :plugin-api:paddle-ocr-engine:prepareLintJarForPublish
+> Task :plugin-api:paddle-ocr-onnx-engine:prepareLintJarForPublish
+> Task :plugin-api:paddle-ocr-api:generateReleaseLintModel
+> Task :plugin-api:pinyin-api:processReleaseJavaRes
+> Task :plugin-api:paddle-ocr-api:prepareLintJarForPublish
+> Task :plugin-api:pinyin4j-api:processReleaseJavaRes
+> Task :plugin-api:pinyin-api:createFullJarRelease
+> Task :plugin-api:pinyin-api:extractProguardFiles
+> Task :plugin-api:pinyin-api:generateReleaseLintModel
+> Task :plugin-api:pinyin-api:prepareLintJarForPublish
+> Task :plugin-api:pinyin4j-api:createFullJarRelease
+> Task :plugin-api:pinyin4j-api:extractProguardFiles
+> Task :plugin-api:pinyin4j-api:generateReleaseLintModel
+> Task :plugin-api:pinyin4j-api:prepareLintJarForPublish
+> Task :plugin-api:plugin-tool-api:processReleaseJavaRes
+> Task :plugin-api:plugin-tool-api:createFullJarRelease
+> Task :plugin-api:plugin-tool-api:extractProguardFiles
+> Task :plugin-api:plugin-tool-api:generateReleaseLintModel
+> Task :plugin-api:plugin-tool-api:prepareLintJarForPublish
+> Task :plugin-api:python-runtime-api:processReleaseJavaRes
+> Task :plugin-api:python-runtime-api:createFullJarRelease
+> Task :plugin-api:python-runtime-api:extractProguardFiles
+> Task :plugin-api:python-runtime-api:generateReleaseLintModel
+> Task :plugin-api:python-runtime-api:prepareLintJarForPublish
+> Task :plugin-api:quickjs-runtime-api:processReleaseJavaRes NO-SOURCE
+> Task :plugin-api:quickjs-runtime-api:createFullJarRelease
+> Task :plugin-api:quickjs-runtime-api:extractProguardFiles
+> Task :plugin-api:quickjs-runtime-api:generateReleaseLintModel
+> Task :plugin-api:quickjs-runtime-api:prepareLintJarForPublish
+> Task :plugin-api:rapid-ocr-engine:processReleaseJavaRes
+> Task :plugin-api:rapid-ocr-engine:createFullJarRelease
+> Task :plugin-api:rapid-ocr-engine:extractProguardFiles
+> Task :plugin-api:rapid-ocr-engine:generateReleaseLintModel
+> Task :plugin-api:rapid-ocr-engine:prepareLintJarForPublish
+> Task :plugin-api:screen-color-picker-api:processReleaseJavaRes NO-SOURCE
+> Task :plugin-api:screen-color-picker-api:createFullJarRelease
+> Task :plugin-api:screen-color-picker-api:extractProguardFiles
+> Task :plugin-api:screen-color-picker-api:generateReleaseLintModel
+> Task :plugin-api:screen-color-picker-api:prepareLintJarForPublish
+> Task :plugin-api:speech-api:processReleaseJavaRes
+> Task :plugin-api:speech-api:createFullJarRelease
+> Task :plugin-api:speech-api:extractProguardFiles
+> Task :plugin-api:speech-api:generateReleaseLintModel
+> Task :plugin-api:speech-api:prepareLintJarForPublish
+> Task :plugin-api:terminal-api:processReleaseJavaRes
+> Task :plugin-api:terminal-api:createFullJarRelease
+> Task :plugin-api:terminal-api:extractProguardFiles
+> Task :plugin-api:terminal-api:generateReleaseLintModel
+> Task :plugin-api:terminal-api:prepareLintJarForPublish
+> Task :plugin-api:three-stove-agent-api:processReleaseJavaRes
+> Task :plugin-api:three-stove-agent-api:createFullJarRelease
+> Task :plugin-api:three-stove-agent-api:extractProguardFiles
+> Task :plugin-api:three-stove-agent-api:generateReleaseLintModel
+> Task :plugin-api:three-stove-agent-api:prepareLintJarForPublish
+> Task :plugin-api:typescript-api:processReleaseJavaRes
+> Task :plugin-api:typescript-api:createFullJarRelease
+> Task :plugin-api:typescript-api:extractProguardFiles
+> Task :plugin-api:typescript-api:generateReleaseLintModel
+> Task :plugin-api:typescript-api:prepareLintJarForPublish
+> Task :plugin-api:ui-preview-api:processReleaseJavaRes
+> Task :plugin-api:ui-preview-api:createFullJarRelease
+> Task :plugin-api:ui-preview-api:extractProguardFiles
+> Task :plugin-api:ui-preview-api:generateReleaseLintModel
+> Task :plugin-api:ui-preview-api:prepareLintJarForPublish
+> Task :plugin-api:yolo-api:processReleaseJavaRes
+> Task :plugin-api:yolo-api:createFullJarRelease
+> Task :plugin-api:yolo-api:extractProguardFiles
+> Task :plugin-api:yolo-api:generateReleaseLintModel
+> Task :plugin-api:yolo-api:prepareLintJarForPublish
+> Task :modules:material-date-time-picker:checkReleaseAarMetadata
+> Task :modules:material-date-time-picker:extractDeepLinksForAarRelease
+> Task :plugin-api:paddle-ocr-engine:generateReleaseLintModel
+> Task :modules:material-dialogs:checkReleaseAarMetadata
+> Task :modules:material-dialogs:extractDeepLinksForAarRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:generateReleaseLintModel
+> Task :modules:color-picker:checkReleaseAarMetadata
+> Task :modules:color-picker:extractDeepLinksForAarRelease
+> Task :app:javaPreCompileAppRelease
+> Task :app:dataBindingGenBaseClassesAppRelease
+> Task :app:generateAppReleaseRFile
+> Task :modules:material-date-time-picker:extractReleaseAnnotations
+> Task :modules:material-date-time-picker:mergeReleaseGeneratedProguardFiles
+> Task :modules:material-date-time-picker:mergeReleaseConsumerProguardFiles
+> Task :modules:material-date-time-picker:mergeReleaseJavaResource
+> Task :modules:material-date-time-picker:syncReleaseLibJars
+> Task :modules:material-date-time-picker:bundleReleaseLocalLintAar
+> Task :modules:material-dialogs:mergeReleaseGeneratedProguardFiles
+> Task :modules:material-dialogs:mergeReleaseConsumerProguardFiles
+> Task :modules:material-dialogs:mergeReleaseJavaResource
+> Task :modules:color-picker:mergeReleaseGeneratedProguardFiles
+> Task :modules:color-picker:mergeReleaseConsumerProguardFiles
+> Task :modules:color-picker:mergeReleaseJavaResource
+> Task :plugin-api:paddle-ocr-engine:checkReleaseAarMetadata
+> Task :plugin-api:paddle-ocr-engine:extractDeepLinksForAarRelease
+> Task :plugin-api:paddle-ocr-engine:extractReleaseAnnotations
+> Task :plugin-api:paddle-ocr-engine:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:paddle-ocr-engine:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:paddle-ocr-engine:mergeReleaseJavaResource
+> Task :plugin-api:paddle-ocr-engine:syncReleaseLibJars
+> Task :plugin-api:paddle-ocr-engine:bundleReleaseLocalLintAar
+> Task :modules:expandable-recyclerview:checkReleaseAarMetadata
+> Task :modules:expandable-recyclerview:extractDeepLinksForAarRelease
+> Task :modules:expandable-recyclerview:extractReleaseAnnotations
+> Task :modules:expandable-recyclerview:mergeReleaseGeneratedProguardFiles
+> Task :modules:expandable-recyclerview:mergeReleaseConsumerProguardFiles
+> Task :modules:expandable-recyclerview:mergeReleaseJavaResource
+> Task :modules:expandable-recyclerview:syncReleaseLibJars
+> Task :modules:expandable-recyclerview:bundleReleaseLocalLintAar
+> Task :modules:recyclerview-flexibledivider:checkReleaseAarMetadata
+> Task :modules:recyclerview-flexibledivider:extractDeepLinksForAarRelease
+> Task :modules:recyclerview-flexibledivider:extractReleaseAnnotations
+> Task :modules:recyclerview-flexibledivider:mergeReleaseGeneratedProguardFiles
+> Task :modules:recyclerview-flexibledivider:mergeReleaseConsumerProguardFiles
+> Task :modules:recyclerview-flexibledivider:mergeReleaseJavaResource
+> Task :modules:recyclerview-flexibledivider:syncReleaseLibJars
+> Task :modules:recyclerview-flexibledivider:bundleReleaseLocalLintAar
+> Task :plugin-api:paddle-ocr-onnx-engine:checkReleaseAarMetadata
+> Task :plugin-api:paddle-ocr-onnx-engine:extractDeepLinksForAarRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:extractReleaseAnnotations
+> Task :plugin-api:paddle-ocr-onnx-engine:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:paddle-ocr-onnx-engine:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:paddle-ocr-onnx-engine:mergeReleaseJavaResource
+> Task :plugin-api:paddle-ocr-onnx-engine:syncReleaseLibJars
+> Task :plugin-api:paddle-ocr-onnx-engine:bundleReleaseLocalLintAar
+> Task :plugin-api:compose-ui-api:checkReleaseAarMetadata
+> Task :plugin-api:compose-ui-api:extractDeepLinksForAarRelease
+> Task :plugin-api:compose-ui-api:extractReleaseAnnotations
+> Task :plugin-api:compose-ui-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:compose-ui-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:compose-ui-api:mergeReleaseJavaResource
+> Task :plugin-api:compose-ui-api:syncReleaseLibJars
+> Task :plugin-api:compose-ui-api:bundleReleaseLocalLintAar
+> Task :modules:apk-verifier:checkReleaseAarMetadata
+> Task :modules:apk-verifier:extractDeepLinksForAarRelease
+> Task :modules:apk-verifier:extractReleaseAnnotations
+> Task :modules:apk-verifier:mergeReleaseGeneratedProguardFiles
+> Task :modules:apk-verifier:mergeReleaseConsumerProguardFiles
+> Task :modules:apk-verifier:mergeReleaseJavaResource
+> Task :modules:apk-verifier:syncReleaseLibJars
+> Task :modules:apk-verifier:bundleReleaseLocalLintAar
+> Task :plugin-api:three-stove-agent-api:checkReleaseAarMetadata
+> Task :plugin-api:three-stove-agent-api:extractDeepLinksForAarRelease
+> Task :plugin-api:three-stove-agent-api:extractReleaseAnnotations
+> Task :plugin-api:three-stove-agent-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:three-stove-agent-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:three-stove-agent-api:mergeReleaseJavaResource
+> Task :plugin-api:three-stove-agent-api:syncReleaseLibJars
+> Task :plugin-api:three-stove-agent-api:bundleReleaseLocalLintAar
+> Task :plugin-api:mcp-server-api:checkReleaseAarMetadata
+> Task :plugin-api:mcp-server-api:extractDeepLinksForAarRelease
+> Task :plugin-api:mcp-server-api:extractReleaseAnnotations
+> Task :plugin-api:mcp-server-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:mcp-server-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:mcp-server-api:mergeReleaseJavaResource
+> Task :plugin-api:mcp-server-api:syncReleaseLibJars
+> Task :plugin-api:mcp-server-api:bundleReleaseLocalLintAar
+> Task :plugin-api:host-capability-api:checkReleaseAarMetadata
+> Task :plugin-api:host-capability-api:extractDeepLinksForAarRelease
+> Task :plugin-api:host-capability-api:extractReleaseAnnotations
+> Task :plugin-api:host-capability-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:host-capability-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:host-capability-api:mergeReleaseJavaResource
+> Task :plugin-api:host-capability-api:syncReleaseLibJars
+> Task :plugin-api:host-capability-api:bundleReleaseLocalLintAar
+> Task :plugin-api:ai-provider-api:checkReleaseAarMetadata
+> Task :plugin-api:ai-provider-api:extractDeepLinksForAarRelease
+> Task :plugin-api:ai-provider-api:extractReleaseAnnotations
+> Task :plugin-api:ai-provider-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:ai-provider-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:ai-provider-api:mergeReleaseJavaResource
+> Task :plugin-api:ai-provider-api:syncReleaseLibJars
+> Task :plugin-api:ai-provider-api:bundleReleaseLocalLintAar
+> Task :plugin-api:ai-common-api:checkReleaseAarMetadata
+> Task :plugin-api:ai-common-api:extractDeepLinksForAarRelease
+> Task :plugin-api:ai-common-api:extractReleaseAnnotations
+> Task :plugin-api:ai-common-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:ai-common-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:ai-common-api:mergeReleaseJavaResource
+> Task :plugin-api:ai-common-api:syncReleaseLibJars
+> Task :plugin-api:ai-common-api:bundleReleaseLocalLintAar
+> Task :plugin-api:editor-api:checkReleaseAarMetadata
+> Task :plugin-api:editor-api:extractDeepLinksForAarRelease
+> Task :plugin-api:editor-api:extractReleaseAnnotations
+> Task :plugin-api:editor-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:editor-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:editor-api:mergeReleaseJavaResource
+> Task :plugin-api:editor-api:syncReleaseLibJars
+> Task :plugin-api:editor-api:bundleReleaseLocalLintAar
+> Task :plugin-api:explorer-action-api:checkReleaseAarMetadata
+> Task :plugin-api:explorer-action-api:extractDeepLinksForAarRelease
+> Task :plugin-api:explorer-action-api:extractReleaseAnnotations
+> Task :plugin-api:explorer-action-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:explorer-action-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:explorer-action-api:mergeReleaseJavaResource
+> Task :plugin-api:explorer-action-api:syncReleaseLibJars
+> Task :plugin-api:explorer-action-api:bundleReleaseLocalLintAar
+> Task :plugin-api:lua-runtime-api:checkReleaseAarMetadata
+> Task :plugin-api:lua-runtime-api:extractDeepLinksForAarRelease
+> Task :plugin-api:lua-runtime-api:extractReleaseAnnotations
+> Task :plugin-api:lua-runtime-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:lua-runtime-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:lua-runtime-api:mergeReleaseJavaResource
+> Task :plugin-api:lua-runtime-api:syncReleaseLibJars
+> Task :plugin-api:lua-runtime-api:bundleReleaseLocalLintAar
+> Task :plugin-api:bun-runtime-api:checkReleaseAarMetadata
+> Task :plugin-api:bun-runtime-api:extractDeepLinksForAarRelease
+> Task :plugin-api:bun-runtime-api:extractReleaseAnnotations
+> Task :plugin-api:bun-runtime-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:bun-runtime-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:bun-runtime-api:mergeReleaseJavaResource
+> Task :plugin-api:bun-runtime-api:syncReleaseLibJars
+> Task :plugin-api:bun-runtime-api:bundleReleaseLocalLintAar
+> Task :plugin-api:quickjs-runtime-api:checkReleaseAarMetadata
+> Task :plugin-api:quickjs-runtime-api:extractDeepLinksForAarRelease
+> Task :plugin-api:quickjs-runtime-api:extractReleaseAnnotations
+> Task :plugin-api:quickjs-runtime-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:quickjs-runtime-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:quickjs-runtime-api:mergeReleaseJavaResource
+> Task :plugin-api:quickjs-runtime-api:syncReleaseLibJars
+> Task :plugin-api:quickjs-runtime-api:bundleReleaseLocalLintAar
+> Task :plugin-api:autojs4-runtime-api:checkReleaseAarMetadata
+> Task :plugin-api:autojs4-runtime-api:extractDeepLinksForAarRelease
+> Task :plugin-api:autojs4-runtime-api:extractReleaseAnnotations
+> Task :plugin-api:autojs4-runtime-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:autojs4-runtime-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:autojs4-runtime-api:mergeReleaseJavaResource
+> Task :plugin-api:autojs4-runtime-api:syncReleaseLibJars
+> Task :plugin-api:autojs4-runtime-api:bundleReleaseLocalLintAar
+> Task :plugin-api:typescript-api:checkReleaseAarMetadata
+> Task :plugin-api:typescript-api:extractDeepLinksForAarRelease
+> Task :plugin-api:typescript-api:extractReleaseAnnotations
+> Task :plugin-api:typescript-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:typescript-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:typescript-api:mergeReleaseJavaResource
+> Task :plugin-api:typescript-api:syncReleaseLibJars
+> Task :plugin-api:typescript-api:bundleReleaseLocalLintAar
+> Task :plugin-api:apk-builder-template:checkReleaseAarMetadata
+> Task :plugin-api:apk-builder-template:extractDeepLinksForAarRelease
+> Task :plugin-api:apk-builder-template:extractReleaseAnnotations
+> Task :plugin-api:apk-builder-template:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:apk-builder-template:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:apk-builder-template:mergeReleaseJavaResource
+> Task :plugin-api:apk-builder-template:syncReleaseLibJars
+> Task :plugin-api:apk-builder-template:bundleReleaseLocalLintAar
+> Task :plugin-api:opencc-api:checkReleaseAarMetadata
+> Task :plugin-api:opencc-api:extractDeepLinksForAarRelease
+> Task :plugin-api:opencc-api:extractReleaseAnnotations
+> Task :plugin-api:opencc-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:opencc-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:opencc-api:mergeReleaseJavaResource
+> Task :plugin-api:opencc-api:syncReleaseLibJars
+> Task :plugin-api:opencc-api:bundleReleaseLocalLintAar
+> Task :plugin-api:pinyin-api:checkReleaseAarMetadata
+> Task :plugin-api:pinyin-api:extractDeepLinksForAarRelease
+> Task :plugin-api:pinyin-api:extractReleaseAnnotations
+> Task :plugin-api:pinyin-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:pinyin-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:pinyin-api:mergeReleaseJavaResource
+> Task :plugin-api:pinyin-api:syncReleaseLibJars
+> Task :plugin-api:pinyin-api:bundleReleaseLocalLintAar
+> Task :plugin-api:pinyin4j-api:checkReleaseAarMetadata
+> Task :plugin-api:pinyin4j-api:extractDeepLinksForAarRelease
+> Task :plugin-api:pinyin4j-api:extractReleaseAnnotations
+> Task :plugin-api:pinyin4j-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:pinyin4j-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:pinyin4j-api:mergeReleaseJavaResource
+> Task :plugin-api:pinyin4j-api:syncReleaseLibJars
+> Task :plugin-api:pinyin4j-api:bundleReleaseLocalLintAar
+> Task :plugin-api:mediainfo-api:checkReleaseAarMetadata
+> Task :plugin-api:mediainfo-api:extractDeepLinksForAarRelease
+> Task :plugin-api:mediainfo-api:extractReleaseAnnotations
+> Task :plugin-api:mediainfo-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:mediainfo-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:mediainfo-api:mergeReleaseJavaResource
+> Task :plugin-api:mediainfo-api:syncReleaseLibJars
+> Task :plugin-api:mediainfo-api:bundleReleaseLocalLintAar
+> Task :modules:material-dialogs:extractReleaseAnnotations
+> Task :plugin-api:imagequant-api:checkReleaseAarMetadata
+> Task :plugin-api:imagequant-api:extractDeepLinksForAarRelease
+> Task :plugin-api:imagequant-api:extractReleaseAnnotations
+> Task :plugin-api:imagequant-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:imagequant-api:mergeReleaseConsumerProguardFiles
+> Task :modules:material-dialogs:syncReleaseLibJars
+> Task :modules:material-dialogs:bundleReleaseLocalLintAar
+> Task :plugin-api:imagequant-api:mergeReleaseJavaResource
+> Task :plugin-api:imagequant-api:syncReleaseLibJars
+> Task :plugin-api:imagequant-api:bundleReleaseLocalLintAar
+> Task :plugin-api:offline-docs-api:extractDeepLinksForAarRelease
+> Task :plugin-api:offline-docs-api:extractReleaseAnnotations
+> Task :plugin-api:offline-docs-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:offline-docs-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:offline-docs-api:checkReleaseAarMetadata
+> Task :plugin-api:offline-docs-api:mergeReleaseJavaResource
+> Task :plugin-api:offline-docs-api:syncReleaseLibJars
+> Task :plugin-api:offline-docs-api:bundleReleaseLocalLintAar
+> Task :plugin-api:opencv-api:extractDeepLinksForAarRelease
+> Task :plugin-api:opencv-api:extractReleaseAnnotations
+> Task :plugin-api:opencv-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:opencv-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:opencv-api:checkReleaseAarMetadata
+> Task :plugin-api:opencv-api:mergeReleaseJavaResource
+> Task :plugin-api:opencv-api:syncReleaseLibJars
+> Task :plugin-api:opencv-api:bundleReleaseLocalLintAar
+> Task :plugin-api:mlkit-barcode-api:extractDeepLinksForAarRelease
+> Task :plugin-api:mlkit-barcode-api:extractReleaseAnnotations
+> Task :plugin-api:mlkit-barcode-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:mlkit-barcode-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:mlkit-barcode-api:mergeReleaseJavaResource
+> Task :plugin-api:mlkit-barcode-api:checkReleaseAarMetadata
+> Task :plugin-api:mlkit-barcode-api:syncReleaseLibJars
+> Task :plugin-api:mlkit-barcode-api:bundleReleaseLocalLintAar
+> Task :plugin-api:paddle-ocr-api:extractDeepLinksForAarRelease
+> Task :plugin-api:paddle-ocr-api:extractReleaseAnnotations
+> Task :plugin-api:paddle-ocr-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:paddle-ocr-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:paddle-ocr-api:checkReleaseAarMetadata
+> Task :plugin-api:paddle-ocr-api:mergeReleaseJavaResource
+> Task :plugin-api:paddle-ocr-api:syncReleaseLibJars
+> Task :plugin-api:paddle-ocr-api:bundleReleaseLocalLintAar
+> Task :plugin-api:screen-color-picker-api:extractDeepLinksForAarRelease
+> Task :plugin-api:screen-color-picker-api:extractReleaseAnnotations
+> Task :plugin-api:screen-color-picker-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:screen-color-picker-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:screen-color-picker-api:checkReleaseAarMetadata
+> Task :plugin-api:mail-api:checkReleaseAarMetadata
+> Task :plugin-api:mail-api:extractDeepLinksForAarRelease
+> Task :plugin-api:mail-api:extractReleaseAnnotations
+> Task :plugin-api:mail-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:mail-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:screen-color-picker-api:mergeReleaseJavaResource
+> Task :plugin-api:mail-api:mergeReleaseJavaResource
+> Task :plugin-api:screen-color-picker-api:syncReleaseLibJars
+> Task :plugin-api:screen-color-picker-api:bundleReleaseLocalLintAar
+> Task :plugin-api:mail-api:syncReleaseLibJars
+> Task :plugin-api:mail-api:bundleReleaseLocalLintAar
+> Task :plugin-api:installer-api:extractDeepLinksForAarRelease
+> Task :plugin-api:installer-api:extractReleaseAnnotations
+> Task :plugin-api:installer-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:installer-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:installer-api:checkReleaseAarMetadata
+> Task :plugin-api:installer-api:mergeReleaseJavaResource
+> Task :plugin-api:installer-api:syncReleaseLibJars
+> Task :plugin-api:installer-api:bundleReleaseLocalLintAar
+> Task :plugin-api:epub-api:extractDeepLinksForAarRelease
+> Task :plugin-api:epub-api:extractReleaseAnnotations
+> Task :plugin-api:epub-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:epub-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:epub-api:checkReleaseAarMetadata
+> Task :plugin-api:epub-api:mergeReleaseJavaResource
+> Task :plugin-api:epub-api:syncReleaseLibJars
+> Task :plugin-api:epub-api:bundleReleaseLocalLintAar
+> Task :plugin-api:terminal-api:extractDeepLinksForAarRelease
+> Task :plugin-api:terminal-api:extractReleaseAnnotations
+> Task :plugin-api:terminal-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:terminal-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:terminal-api:checkReleaseAarMetadata
+> Task :plugin-api:terminal-api:mergeReleaseJavaResource
+> Task :plugin-api:terminal-api:syncReleaseLibJars
+> Task :plugin-api:terminal-api:bundleReleaseLocalLintAar
+> Task :plugin-api:batch-rename-api:extractDeepLinksForAarRelease
+> Task :plugin-api:batch-rename-api:checkReleaseAarMetadata
+> Task :plugin-api:gallery-api:checkReleaseAarMetadata
+> Task :plugin-api:gallery-api:extractDeepLinksForAarRelease
+> Task :plugin-api:batch-rename-api:extractReleaseAnnotations
+> Task :plugin-api:gallery-api:extractReleaseAnnotations
+> Task :plugin-api:gallery-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:batch-rename-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:batch-rename-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:gallery-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:gallery-api:mergeReleaseJavaResource
+> Task :plugin-api:batch-rename-api:mergeReleaseJavaResource
+> Task :plugin-api:gallery-api:syncReleaseLibJars
+> Task :plugin-api:batch-rename-api:syncReleaseLibJars
+> Task :plugin-api:gallery-api:bundleReleaseLocalLintAar
+> Task :plugin-api:batch-rename-api:bundleReleaseLocalLintAar
+> Task :plugin-api:plugin-tool-api:checkReleaseAarMetadata
+> Task :plugin-api:plugin-tool-api:extractDeepLinksForAarRelease
+> Task :plugin-api:speech-api:checkReleaseAarMetadata
+> Task :plugin-api:speech-api:extractDeepLinksForAarRelease
+> Task :plugin-api:plugin-tool-api:extractReleaseAnnotations
+> Task :plugin-api:plugin-tool-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:speech-api:extractReleaseAnnotations
+> Task :plugin-api:speech-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:plugin-tool-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:speech-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:plugin-tool-api:mergeReleaseJavaResource
+> Task :plugin-api:speech-api:mergeReleaseJavaResource
+> Task :plugin-api:plugin-tool-api:syncReleaseLibJars
+> Task :plugin-api:speech-api:syncReleaseLibJars
+> Task :plugin-api:plugin-tool-api:bundleReleaseLocalLintAar
+> Task :plugin-api:speech-api:bundleReleaseLocalLintAar
+> Task :plugin-api:common-plugin-api:checkReleaseAarMetadata
+> Task :plugin-api:common-plugin-api:extractDeepLinksForAarRelease
+> Task :plugin-api:dex-compiler-api:checkReleaseAarMetadata
+> Task :plugin-api:dex-compiler-api:extractDeepLinksForAarRelease
+> Task :plugin-api:common-plugin-api:extractReleaseAnnotations
+> Task :plugin-api:dex-compiler-api:extractReleaseAnnotations
+> Task :plugin-api:dex-compiler-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:common-plugin-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:common-plugin-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:dex-compiler-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:dex-compiler-api:mergeReleaseJavaResource
+> Task :plugin-api:common-plugin-api:mergeReleaseJavaResource
+> Task :plugin-api:common-plugin-api:syncReleaseLibJars
+> Task :plugin-api:common-plugin-api:bundleReleaseLocalLintAar
+> Task :plugin-api:dex-compiler-api:syncReleaseLibJars
+> Task :plugin-api:jvm-source-api:checkReleaseAarMetadata
+> Task :plugin-api:dex-compiler-api:bundleReleaseLocalLintAar
+> Task :plugin-api:jvm-source-api:extractDeepLinksForAarRelease
+> Task :plugin-api:jvm-source-api:extractReleaseAnnotations
+> Task :plugin-api:jvm-source-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:python-runtime-api:checkReleaseAarMetadata
+> Task :plugin-api:jvm-source-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:python-runtime-api:extractDeepLinksForAarRelease
+> Task :plugin-api:jvm-source-api:mergeReleaseJavaResource
+> Task :plugin-api:python-runtime-api:extractReleaseAnnotations
+> Task :plugin-api:python-runtime-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:python-runtime-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:python-runtime-api:mergeReleaseJavaResource
+> Task :plugin-api:jvm-source-api:syncReleaseLibJars
+> Task :plugin-api:python-runtime-api:syncReleaseLibJars
+> Task :plugin-api:jvm-source-api:bundleReleaseLocalLintAar
+> Task :plugin-api:python-runtime-api:bundleReleaseLocalLintAar
+> Task :plugin-api:yolo-api:checkReleaseAarMetadata
+> Task :plugin-api:yolo-api:extractDeepLinksForAarRelease
+> Task :plugin-api:protocol-wire-api:checkReleaseAarMetadata
+> Task :plugin-api:yolo-api:extractReleaseAnnotations
+> Task :plugin-api:yolo-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:protocol-wire-api:extractDeepLinksForAarRelease
+> Task :plugin-api:yolo-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:protocol-wire-api:extractReleaseAnnotations
+> Task :plugin-api:yolo-api:mergeReleaseJavaResource
+> Task :plugin-api:protocol-wire-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:protocol-wire-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:yolo-api:syncReleaseLibJars
+> Task :plugin-api:protocol-wire-api:mergeReleaseJavaResource
+> Task :plugin-api:yolo-api:bundleReleaseLocalLintAar
+> Task :plugin-api:protocol-wire-api:syncReleaseLibJars
+> Task :plugin-api:nodejs-api:checkReleaseAarMetadata
+> Task :plugin-api:nodejs-api:extractDeepLinksForAarRelease
+> Task :plugin-api:protocol-wire-api:bundleReleaseLocalLintAar
+> Task :plugin-api:nodejs-api:extractReleaseAnnotations
+> Task :plugin-api:nodejs-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:rapid-ocr-engine:checkReleaseAarMetadata
+> Task :plugin-api:nodejs-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:rapid-ocr-engine:extractDeepLinksForAarRelease
+> Task :plugin-api:nodejs-api:mergeReleaseJavaResource
+> Task :plugin-api:rapid-ocr-engine:extractReleaseAnnotations
+> Task :plugin-api:nodejs-api:syncReleaseLibJars
+> Task :plugin-api:nodejs-api:bundleReleaseLocalLintAar
+> Task :plugin-api:rapid-ocr-engine:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:rapid-ocr-engine:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:package-archive-parser:checkReleaseAarMetadata
+> Task :plugin-api:package-archive-parser:extractDeepLinksForAarRelease
+> Task :plugin-api:rapid-ocr-engine:mergeReleaseJavaResource
+> Task :plugin-api:rapid-ocr-engine:syncReleaseLibJars
+> Task :plugin-api:package-archive-parser:extractReleaseAnnotations
+> Task :plugin-api:package-archive-parser:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:rapid-ocr-engine:bundleReleaseLocalLintAar
+> Task :plugin-api:package-archive-parser:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:ui-preview-api:checkReleaseAarMetadata
+> Task :plugin-api:ui-preview-api:extractDeepLinksForAarRelease
+> Task :plugin-api:package-archive-parser:mergeReleaseJavaResource
+> Task :plugin-api:ui-preview-api:extractReleaseAnnotations
+> Task :plugin-api:ui-preview-api:mergeReleaseGeneratedProguardFiles
+> Task :plugin-api:ui-preview-api:mergeReleaseConsumerProguardFiles
+> Task :plugin-api:ui-preview-api:mergeReleaseJavaResource
+> Task :plugin-api:ui-preview-api:syncReleaseLibJars
+> Task :plugin-api:ui-preview-api:bundleReleaseLocalLintAar
+> Task :modules:expandable-layout:checkReleaseAarMetadata
+> Task :modules:expandable-layout:extractDeepLinksForAarRelease
+> Task :plugin-api:package-archive-parser:syncReleaseLibJars
+> Task :plugin-api:package-archive-parser:bundleReleaseLocalLintAar
+> Task :modules:expandable-layout:mergeReleaseGeneratedProguardFiles
+> Task :modules:expandable-layout:mergeReleaseConsumerProguardFiles
+> Task :modules:expandable-layout:mergeReleaseJavaResource
+> Task :modules:color-picker:extractReleaseAnnotations
+> Task :modules:color-picker:syncReleaseLibJars
+> Task :modules:color-picker:bundleReleaseLocalLintAar
+> Task :modules:apk-verifier:writeReleaseLintModelMetadata
+> Task :modules:expandable-layout:extractReleaseAnnotations
+> Task :modules:expandable-layout:syncReleaseLibJars
+> Task :modules:expandable-layout:bundleReleaseLocalLintAar
+> Task :modules:color-picker:writeReleaseLintModelMetadata
+> Task :modules:expandable-layout:lintVitalAnalyzeRelease
+> Task :app:checkAppReleaseAarMetadata
+> Task :app:mapAppReleaseSourceSetPaths
+> Task :app:compileAppReleaseNavigationResources
+> Task :app:createAppReleaseCompatibleScreenManifests
+> Task :app:extractDeepLinksAppRelease
+
+> Task :app:processAppReleaseMainManifest
+/tmp/up/app/src/main/AndroidManifest.xml:245:5-68 Warning:
+	Element uses-permission#android.permission.WAKE_LOCK at AndroidManifest.xml:245:5-68 duplicated with element declared at AndroidManifest.xml:36:5-68
+/tmp/up/app/src/main/AndroidManifest.xml:249:5-251:47 Warning:
+	Element uses-permission#android.permission.SCHEDULE_EXACT_ALARM at AndroidManifest.xml:249:5-251:47 duplicated with element declared at AndroidManifest.xml:41:5-79
+/tmp/up/app/src/main/AndroidManifest.xml:266:5-95 Warning:
+	Element uses-permission#android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS at AndroidManifest.xml:266:5-95 duplicated with element declared at AndroidManifest.xml:40:5-95
+/tmp/up/app/src/main/AndroidManifest.xml:268:5-81 Warning:
+	Element uses-permission#android.permission.RECEIVE_BOOT_COMPLETED at AndroidManifest.xml:268:5-81 duplicated with element declared at AndroidManifest.xml:35:5-81
+/tmp/up/app/src/main/AndroidManifest.xml:271:5-77 Warning:
+	Element uses-permission#android.permission.POST_NOTIFICATIONS at AndroidManifest.xml:271:5-77 duplicated with element declared at AndroidManifest.xml:37:5-77
+/tmp/up/app/src/main/AndroidManifest.xml:273:5-77 Warning:
+	Element uses-permission#android.permission.FOREGROUND_SERVICE at AndroidManifest.xml:273:5-77 duplicated with element declared at AndroidManifest.xml:38:5-77
+
+> Task :app:writeAppReleaseSupportedAbisMetaData
+> Task :app:processAppReleaseManifest
+> Task :app:processAppReleaseManifestForPackage
+> Task :modules:color-picker:lintVitalAnalyzeRelease
+> Task :app:mergeAppReleaseStartupProfile
+> Task :modules:apk-verifier:lintVitalAnalyzeRelease
+> Task :app:generateAppReleaseAssets UP-TO-DATE
+> Task :app:extractAppReleaseVersionControlInfo
+> Task :app:extractProguardFiles
+> Task :modules:expandable-layout:writeReleaseLintModelMetadata
+> Task :modules:expandable-recyclerview:lintVitalAnalyzeRelease
+> Task :modules:expandable-recyclerview:writeReleaseLintModelMetadata
+> Task :app:processAppReleaseResources
+> Task :modules:material-date-time-picker:writeReleaseLintModelMetadata
+> Task :modules:material-date-time-picker:lintVitalAnalyzeRelease
+> Task :modules:material-dialogs:writeReleaseLintModelMetadata
+> Task :modules:recyclerview-flexibledivider:lintVitalAnalyzeRelease
+> Task :modules:recyclerview-flexibledivider:writeReleaseLintModelMetadata
+> Task :plugin-api:protocol-wire-api:writeReleaseLintModelMetadata
+> Task :modules:material-dialogs:lintVitalAnalyzeRelease
+> Task :plugin-api:ai-common-api:writeReleaseLintModelMetadata
+> Task :app:desugarAppReleaseFileDependencies
+> Task :plugin-api:ai-common-api:lintVitalAnalyzeRelease
+> Task :plugin-api:ai-provider-api:writeReleaseLintModelMetadata
+> Task :plugin-api:common-plugin-api:writeReleaseLintModelMetadata
+> Task :app:kspAppReleaseKotlin
+> Task :plugin-api:apk-builder-template:lintVitalAnalyzeRelease
+> Task :plugin-api:apk-builder-template:writeReleaseLintModelMetadata
+> Task :plugin-api:autojs4-runtime-api:lintVitalAnalyzeRelease
+> Task :plugin-api:autojs4-runtime-api:writeReleaseLintModelMetadata
+> Task :plugin-api:batch-rename-api:lintVitalAnalyzeRelease
+> Task :plugin-api:batch-rename-api:writeReleaseLintModelMetadata
+> Task :plugin-api:bun-runtime-api:lintVitalAnalyzeRelease
+> Task :plugin-api:bun-runtime-api:writeReleaseLintModelMetadata
+> Task :plugin-api:common-plugin-api:lintVitalAnalyzeRelease
+> Task :plugin-api:ai-provider-api:lintVitalAnalyzeRelease
+> Task :plugin-api:compose-ui-api:writeReleaseLintModelMetadata
+> Task :plugin-api:dex-compiler-api:lintVitalAnalyzeRelease
+> Task :plugin-api:dex-compiler-api:writeReleaseLintModelMetadata
+> Task :app:mergeExtDexAppRelease
+> Task :plugin-api:editor-api:lintVitalAnalyzeRelease
+> Task :plugin-api:editor-api:writeReleaseLintModelMetadata
+> Task :plugin-api:compose-ui-api:lintVitalAnalyzeRelease
+> Task :plugin-api:epub-api:writeReleaseLintModelMetadata
+> Task :plugin-api:epub-api:lintVitalAnalyzeRelease
+> Task :plugin-api:explorer-action-api:writeReleaseLintModelMetadata
+> Task :plugin-api:explorer-action-api:lintVitalAnalyzeRelease
+> Task :plugin-api:gallery-api:writeReleaseLintModelMetadata
+> Task :plugin-api:gallery-api:lintVitalAnalyzeRelease
+> Task :plugin-api:host-capability-api:writeReleaseLintModelMetadata
+> Task :plugin-api:imagequant-api:lintVitalAnalyzeRelease
+> Task :plugin-api:imagequant-api:writeReleaseLintModelMetadata
+> Task :plugin-api:host-capability-api:lintVitalAnalyzeRelease
+> Task :plugin-api:installer-api:writeReleaseLintModelMetadata
+> Task :plugin-api:installer-api:lintVitalAnalyzeRelease
+> Task :plugin-api:jvm-source-api:writeReleaseLintModelMetadata
+> Task :plugin-api:lua-runtime-api:lintVitalAnalyzeRelease
+> Task :plugin-api:lua-runtime-api:writeReleaseLintModelMetadata
+> Task :plugin-api:mail-api:lintVitalAnalyzeRelease
+> Task :plugin-api:mail-api:writeReleaseLintModelMetadata
+> Task :plugin-api:mcp-server-api:lintVitalAnalyzeRelease
+> Task :plugin-api:mcp-server-api:writeReleaseLintModelMetadata
+> Task :plugin-api:mediainfo-api:lintVitalAnalyzeRelease
+> Task :plugin-api:mediainfo-api:writeReleaseLintModelMetadata
+> Task :plugin-api:mlkit-barcode-api:lintVitalAnalyzeRelease
+> Task :plugin-api:mlkit-barcode-api:writeReleaseLintModelMetadata
+> Task :plugin-api:nodejs-api:lintVitalAnalyzeRelease
+> Task :plugin-api:nodejs-api:writeReleaseLintModelMetadata
+> Task :plugin-api:offline-docs-api:lintVitalAnalyzeRelease
+> Task :plugin-api:offline-docs-api:writeReleaseLintModelMetadata
+> Task :plugin-api:opencc-api:lintVitalAnalyzeRelease
+> Task :plugin-api:opencc-api:writeReleaseLintModelMetadata
+> Task :plugin-api:jvm-source-api:lintVitalAnalyzeRelease
+> Task :plugin-api:opencv-api:writeReleaseLintModelMetadata
+> Task :plugin-api:opencv-api:lintVitalAnalyzeRelease
+> Task :plugin-api:package-archive-parser:writeReleaseLintModelMetadata
+> Task :plugin-api:paddle-ocr-api:lintVitalAnalyzeRelease
+> Task :plugin-api:paddle-ocr-api:writeReleaseLintModelMetadata
+> Task :plugin-api:paddle-ocr-engine:lintVitalAnalyzeRelease
+> Task :plugin-api:paddle-ocr-engine:writeReleaseLintModelMetadata
+> Task :plugin-api:paddle-ocr-onnx-engine:lintVitalAnalyzeRelease
+> Task :plugin-api:paddle-ocr-onnx-engine:writeReleaseLintModelMetadata
+> Task :plugin-api:pinyin-api:lintVitalAnalyzeRelease
+> Task :plugin-api:pinyin-api:writeReleaseLintModelMetadata
+> Task :plugin-api:pinyin4j-api:lintVitalAnalyzeRelease
+> Task :plugin-api:pinyin4j-api:writeReleaseLintModelMetadata
+> Task :plugin-api:plugin-tool-api:lintVitalAnalyzeRelease
+> Task :plugin-api:plugin-tool-api:writeReleaseLintModelMetadata
+> Task :plugin-api:package-archive-parser:lintVitalAnalyzeRelease
+> Task :plugin-api:protocol-wire-api:lintVitalAnalyzeRelease
+> Task :plugin-api:python-runtime-api:writeReleaseLintModelMetadata
+> Task :plugin-api:quickjs-runtime-api:lintVitalAnalyzeRelease
+> Task :plugin-api:quickjs-runtime-api:writeReleaseLintModelMetadata
+> Task :plugin-api:rapid-ocr-engine:lintVitalAnalyzeRelease
+> Task :plugin-api:rapid-ocr-engine:writeReleaseLintModelMetadata
+> Task :plugin-api:screen-color-picker-api:lintVitalAnalyzeRelease
+> Task :plugin-api:screen-color-picker-api:writeReleaseLintModelMetadata
+> Task :plugin-api:speech-api:lintVitalAnalyzeRelease
+> Task :plugin-api:speech-api:writeReleaseLintModelMetadata
+> Task :plugin-api:terminal-api:lintVitalAnalyzeRelease
+> Task :plugin-api:terminal-api:writeReleaseLintModelMetadata
+> Task :plugin-api:three-stove-agent-api:lintVitalAnalyzeRelease
+> Task :plugin-api:three-stove-agent-api:writeReleaseLintModelMetadata
+> Task :plugin-api:python-runtime-api:lintVitalAnalyzeRelease
+> Task :plugin-api:typescript-api:writeReleaseLintModelMetadata
+> Task :plugin-api:typescript-api:lintVitalAnalyzeRelease
+> Task :plugin-api:ui-preview-api:writeReleaseLintModelMetadata
+> Task :plugin-api:ui-preview-api:lintVitalAnalyzeRelease
+> Task :plugin-api:yolo-api:writeReleaseLintModelMetadata
+> Task :modules:apk-verifier:generateReleaseLintVitalModel
+> Task :modules:color-picker:generateReleaseLintVitalModel
+> Task :modules:expandable-layout:generateReleaseLintVitalModel
+> Task :modules:expandable-recyclerview:generateReleaseLintVitalModel
+> Task :modules:material-date-time-picker:generateReleaseLintVitalModel
+> Task :modules:material-dialogs:generateReleaseLintVitalModel
+> Task :modules:recyclerview-flexibledivider:generateReleaseLintVitalModel
+> Task :plugin-api:ai-common-api:generateReleaseLintVitalModel
+> Task :plugin-api:ai-provider-api:generateReleaseLintVitalModel
+> Task :plugin-api:apk-builder-template:generateReleaseLintVitalModel
+> Task :plugin-api:autojs4-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:batch-rename-api:generateReleaseLintVitalModel
+> Task :plugin-api:bun-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:common-plugin-api:generateReleaseLintVitalModel
+> Task :plugin-api:compose-ui-api:generateReleaseLintVitalModel
+> Task :plugin-api:dex-compiler-api:generateReleaseLintVitalModel
+> Task :plugin-api:editor-api:generateReleaseLintVitalModel
+> Task :plugin-api:epub-api:generateReleaseLintVitalModel
+> Task :plugin-api:explorer-action-api:generateReleaseLintVitalModel
+> Task :plugin-api:gallery-api:generateReleaseLintVitalModel
+> Task :plugin-api:host-capability-api:generateReleaseLintVitalModel
+> Task :plugin-api:imagequant-api:generateReleaseLintVitalModel
+> Task :plugin-api:installer-api:generateReleaseLintVitalModel
+> Task :plugin-api:jvm-source-api:generateReleaseLintVitalModel
+> Task :plugin-api:lua-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:mail-api:generateReleaseLintVitalModel
+> Task :plugin-api:mcp-server-api:generateReleaseLintVitalModel
+> Task :plugin-api:mediainfo-api:generateReleaseLintVitalModel
+> Task :plugin-api:mlkit-barcode-api:generateReleaseLintVitalModel
+> Task :plugin-api:nodejs-api:generateReleaseLintVitalModel
+> Task :plugin-api:offline-docs-api:generateReleaseLintVitalModel
+> Task :plugin-api:opencc-api:generateReleaseLintVitalModel
+> Task :plugin-api:opencv-api:generateReleaseLintVitalModel
+> Task :plugin-api:package-archive-parser:generateReleaseLintVitalModel
+> Task :plugin-api:paddle-ocr-api:generateReleaseLintVitalModel
+> Task :plugin-api:paddle-ocr-engine:generateReleaseLintVitalModel
+> Task :plugin-api:paddle-ocr-onnx-engine:generateReleaseLintVitalModel
+> Task :plugin-api:pinyin-api:generateReleaseLintVitalModel
+> Task :plugin-api:pinyin4j-api:generateReleaseLintVitalModel
+> Task :plugin-api:plugin-tool-api:generateReleaseLintVitalModel
+> Task :plugin-api:protocol-wire-api:generateReleaseLintVitalModel
+> Task :plugin-api:python-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:quickjs-runtime-api:generateReleaseLintVitalModel
+> Task :plugin-api:rapid-ocr-engine:generateReleaseLintVitalModel
+> Task :plugin-api:screen-color-picker-api:generateReleaseLintVitalModel
+> Task :plugin-api:speech-api:generateReleaseLintVitalModel
+> Task :plugin-api:terminal-api:generateReleaseLintVitalModel
+> Task :plugin-api:three-stove-agent-api:generateReleaseLintVitalModel
+> Task :plugin-api:typescript-api:generateReleaseLintVitalModel
+> Task :plugin-api:ui-preview-api:generateReleaseLintVitalModel
+> Task :plugin-api:yolo-api:generateReleaseLintVitalModel
+> Task :plugin-api:yolo-api:lintVitalAnalyzeRelease
+> Task :app:collectAppReleaseDependencies
+> Task :app:sdkAppReleaseDependencyData
+> Task :app:writeAppReleaseAppMetadata
+> Task :app:writeAppReleaseSigningConfigVersions
+> Task :app:optimizeAppReleaseResources
+> Task :app:packageAppReleaseRoomSchemaAssets
+> Task :app:mergeAppReleaseAssets
+> Task :app:compressAppReleaseAssets
+> Task :app:compileAppReleaseKotlin
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/accessibility/codegen/render/ClassicRenderer.kt:72:21 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/accessibility/codegen/render/FlowRenderer.kt:36:67 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:148:56 This class is not recommended for use in Kotlin. Use 'kotlin.Long' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:148:111 This class is not recommended for use in Kotlin. Use 'kotlin.Int' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:149:58 This class is not recommended for use in Kotlin. Use 'kotlin.Short' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/automator/pick/NodeMethodRegistry.kt:149:107 This class is not recommended for use in Kotlin. Use 'kotlin.Byte' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/autojs4/AutoJs4Comparison.kt:163:17 This call may have inconsistent results because 'AtomicReference' uses identity equality and 'Long?' does not have a consistent identity. Consider using 'AtomicLong' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/autojs4/AutoJs4Comparison.kt:163:47 This call may have inconsistent results because the type of this argument, 'Long', does not have a consistent identity.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/center/PluginStorageAccess.kt:52:18 'fun unsafeCheckOpNoThrow(p0: String, p1: Int, p2: String): Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/compose/ComposeActivityInsets.kt:35:48 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/compose/ComposeThemeBridge.kt:23:18 This declaration overrides a deprecated member but is not marked as deprecated itself. Add the '@Deprecated' annotation or suppress the diagnostic.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/hostbroker/HostCapabilityBrokerCore.kt:149:20 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/nativealign/ElfDynamicInfo.kt:159:31 Redundant call of conversion method.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/terminal/TerminalPluginInspector.kt:33:31 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/core/plugin/tool/PluginToolRegistry.kt:124:62 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PluginInfo'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/AgentOwnedScriptExecution.kt:37:24 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/BunHostCapabilityBroker.kt:237:56 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/BunHostCapabilityBroker.kt:275:141 Redundant call of conversion method.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/NodeAdvancedImages.kt:262:147 'enum entry WEBP: Bitmap.CompressFormat' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/NodeScreenRecording.kt:190:56 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeComposeBridge.kt:294:97 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeFlowQuery.kt:57:49 Redundant call of conversion method.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:83:25 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:84:59 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:222:20 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeJavaSession.kt:245:20 Only safe (?.) or non-null asserted (!!.) calls are allowed on a nullable receiver of type 'Int?'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeShellBridge.kt:164:23 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeTtsBridge.kt:136:38 This class is not recommended for use in Kotlin. Use 'kotlin.Any' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:126:64 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:163:64 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:198:64 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeUiInterop.kt:580:27 The corresponding parameter in the supertype 'ComponentActivity' is named 'savedInstanceState'. This may cause problems when calling this function with named arguments.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeViewAttributes.kt:265:160 Expression is unused.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeViewAttributes.kt:302:79 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeViewAttributes.kt:316:150 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebActionActivity.kt:157:82 'static field FLAG_FULLSCREEN: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebCallbacks.kt:522:33 Unnecessary safe call on a non-null receiver of type 'RuntimeWebActionActivity.Action'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebFileChooser.kt:32:42 'when' expression over a subject of type 'Any?' is not exhaustive. Add a 'null' or 'else' branch.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebLocalDownloads.kt:146:65 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpURLConnection'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebLocalDownloads.kt:147:93 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpURLConnection'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/engine/RuntimeWebLocalDownloads.kt:149:39 Unnecessary non-null assertion (!!) on a non-null receiver of type 'HttpURLConnection'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/external/open/ProjectArchive.kt:96:59 Elvis operator (?:) always returns the left operand of non-nullable type 'String'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:94:66 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:96:99 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:134:89 Unnecessary non-null assertion (!!) on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:135:24 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:137:67 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/model/explorer/PrivilegedFileBackupEngine.kt:138:32 Unnecessary safe call on a non-null receiver of type 'JSONObject'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/bootstrap/ContinuationPrototype.kt:64:75 'constructor(p0: Any!): JavaScriptException' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/bootstrap/ResultAdapterFunction.kt:156:56 'constructor(p0: Any!): JavaScriptException' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/colors/ColorsModule.kt:94:132 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/compose/Compose.kt:290:103 'fun get(p0: String!): Any?' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/compose/ComposeNodeNativeObject.kt:25:115 Expression is unused.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/global/GlobalJavaClasses.kt:88:51 This class is not recommended for use in Kotlin. Use 'kotlin.Throwable' instead.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/terminal/TerminalPromises.kt:141:104 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:117:76 Elvis operator (?:) is redundant if the right operand is always null.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:130:15 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:162:49 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilInspectModule.kt:170:31 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/util/UtilModule.kt:332:60 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/modules/web/WebSocketModule.kt:75:37 Java type mismatch: inferred type is 'Map<String, Any?>', but 'Map<String, Any>' was expected.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/runtime/api/tts/TtsEngineDirectory.kt:21:61 Unnecessary safe call on a non-null receiver of type 'CharSequence'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/app/ColorSelectBaseActivity.kt:568:58 Unnecessary non-null assertion (!!) on a non-null receiver of type 'PaletteHistoryDao'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/intelligent/IntelligentColorPlanner.kt:123:63 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/intelligent/IntelligentColorPlanner.kt:124:81 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/theme/intelligent/IntelligentColorPlanner.kt:138:66 Unnecessary non-null assertion (!!) on a non-null receiver of type 'Long'.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/edit/editor/ace/font/FontStore.kt:505:26 No cast needed.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenResultDialog.kt:46:17 This property hides Java field 'field selectedIndex: Int' thus making it inaccessible.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenText.kt:72:13 'when' is exhaustive so 'else' is redundant here.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenerateDialog.kt:94:17 This property hides Java field 'field adapter: RecyclerView.Adapter<*>!' thus making it inaccessible.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/codegen/CodeGenerateDialog.kt:108:61 'static field SOFT_INPUT_ADJUST_RESIZE: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/ui/floating/layoutinspector/search/InspectorSearchBar.kt:563:89 'static field SHOW_IMPLICIT: Int' is deprecated. Deprecated in Java.
+w: file:///tmp/up/app/src/main/java/org/autojs/autojs/util/ViewUtils.kt:112:92 'field scaledDensity: Float' is deprecated. Deprecated in Java.
+
+> Task :app:compileAppReleaseJavaWithJavac
+Note: Some input files use or override a deprecated API.
+Note: Recompile with -Xlint:deprecation for details.
+Note: Some input files use unchecked or unsafe operations.
+Note: Recompile with -Xlint:unchecked for details.
+
+> Task :app:dexBuilderAppRelease
+> Task :app:mergeAppReleaseGlobalSynthetics
+> Task :app:generateAppReleaseLintVitalReportModel
+> Task :app:lintVitalAnalyzeAppRelease SKIPPED
+> Task :app:processAppReleaseJavaRes
+> Task :app:lintVitalReportAppRelease
+> Task :app:lintVitalAppRelease
+> Task :app:mergeAppReleaseJavaResource
+> Task :app:mergeDexAppRelease
+> Task :app:l8DexDesugarLibAppRelease
+> Task :app:compileAppReleaseArtProfile
+> Task :app:packageAppRelease
+> Task :app:createAppReleaseApkListingFileRedirect
+
+> Task :app:assembleAppRelease
+
+==============================================================
+Version information for AutoJs6 app library
+--------------------------------------------------------------
+Version name: 6.8.0
+Version code: 6640
+SDK versions: min [24] / target [37] / compile [37]
+JDK versions: min [17] / select [17] / current [17] / max [26]
+Java version: 17
+==============================================================
+
+
+> Task :app:verifyAppReleaseNativePageAlignment
+Native page alignment verified (16384 bytes): /tmp/up/app/build/reports/native-alignment/AppRelease.json
+
+[Incubating] Problems report is available at: file:///tmp/up/build/reports/problems/problems-report.html
+
+Deprecated Gradle features were used in this build, making it incompatible with Gradle 10.
+
+You can use '--warning-mode all' to show the individual deprecation warnings and determine if they come from your own scripts or plugins.
+
+For more on this, please refer to https://docs.gradle.org/9.7.1/userguide/command_line_interface.html#sec:command_line_warnings in the Gradle documentation.
+
+BUILD SUCCESSFUL in 10m 29s
+1927 actionable tasks: 1927 executed
+Consider enabling configuration cache to speed up this build: https://docs.gradle.org/9.7.1/userguide/configuration_cache_enabling.html
