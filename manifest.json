@@ -1,21 +1,30 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-01T04:32:44.509277+00:00",
+  "generated_at": "2026-12-01T04:49:20.479335+00:00",
   "commit_sha": "",
   "poll_interval_minutes": 2,
-  "note": "用户要：从相册随便取 3 张截图发回。上游 AutoJs6 已声明 READ_MEDIA_IMAGES / MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE，无需重编译，直接下发脚本。结果进 shots/<task>-N.json（base64 JPEG）+ results/ 汇总。",
+  "note": "真机上线后按顺序跑：先 diag（把设备状态/权限/config/API 可达性写回，定位断点），再 pick_shots（从相册随机取 3 张真图写回 shots/）。两条都是下行脚本，不需重编译。",
   "scripts": [
     {
-      "task_id": "relay-pick-shots-001",
+      "task_id": "relay-diag-001",
+      "path": "scripts/diag.js",
+      "sha256": "495e01b1f6df9d5ae2933a04d92e4ca216b38369bd917cf60eb1c952ae2afa36",
+      "priority": 1,
+      "timeout_ms": 120000,
+      "max_retries": 2,
+      "desc": "设备自检：token/权限/overlay/API 全写回，我先定位断点"
+    },
+    {
+      "task_id": "relay-pick-shots-002",
       "path": "scripts/pick_shots.js",
-      "sha256": "ee58215399f66a4fbe739fce52a8b67a14265acad6ee39e0e5908e8292380879",
+      "sha256": "860c0e589f93a60ae66e40456cef5717b6bc3dd1f0b1c692489f2695448c6bd5",
       "count": 3,
       "max_edge": 1000,
       "quality": 70,
-      "priority": 1,
+      "priority": 2,
       "timeout_ms": 180000,
       "max_retries": 2,
-      "desc": "相册随机取 3 张截图，压缩后写回私有仓"
+      "desc": "相册随机取 3 张截图，压缩后写回 shots/"
     }
   ]
 }
