@@ -28,14 +28,19 @@ var Ticket = eval(readJS(LIB + "/ticket.js"));
 
 function loadCfg() {
     var cfg = JSON.parse(files.read(CONFIG));
-    cfg.version = cfg.version || "2.0";
-    if (!cfg.token || cfg.token.indexOf("ghp_") !== 0)
-        throw new Error("config.json 里没有有效 PAT（只存本机，不进 APK）");
+    cfg.version = cfg.version || "2.2";
+    // v2.2：classic(ghp_) / fine-grained(github_pat_) / OAuth(gho_) / 用户级(ghu_) 都收。
+    // 旧版只认 ghp_，而 FirstRun 弹窗却提示填 fine-grained —— 用户按提示填必被拒，
+    // 表现就是「装上了、填了、但永远没有心跳」。这是真断点，两边一起修。
+    var t = String(cfg.token || "");
+    var ok = /^(ghp_|github_pat_|gho_|ghu_)/.test(t);
+    if (!ok) throw new Error("config.json 里没有有效 PAT（只存本机，不进 APK）：" +
+                             (t ? "前缀=" + t.slice(0, 8) : "空"));
     return cfg;
 }
 
 function deviceInfo() {
-    var d = { model: "", android: "", app: "2.0" };
+    var d = { model: "", android: "", app: "2.2" };
     try { d.model = String(device.model || ""); } catch (e) {}
     try { d.android = String(device.release || ""); } catch (e) {}
     return d;

@@ -21,7 +21,7 @@ V2 = os.path.join(MOD, "v2")
 APP_ID = "com.cyberhand.assistant"
 NS = "org.autojs.autojs6"
 VERSION = open(os.path.join(MOD, "VERSION"), encoding="utf-8").read().strip()
-VCODE = 6
+VCODE = 7
 
 # ---------- 1) applicationId / 版本 ----------
 p = os.path.join(UP, "app/build.gradle.kts")

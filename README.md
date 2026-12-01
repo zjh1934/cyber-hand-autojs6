@@ -1,11 +1,15 @@
-# Cyber Hand · v2.1
+# Cyber Hand · v2.2
 
 **两个仓，一个软件，装完自己动；我想读它的日志，就自己发一条指令，不用你甩给我。**
-v1.x 整条线作废；v2.0 是重新设计，v2.1 把「我主动读设备数据」编译进 APP。
+v1.x 整条线作废；v2.0 重新设计，v2.1 把「我主动读设备数据」编译进 APP，v2.2 修掉让真机根本连不上仓库的三个断点。
 
-> v2.1 变化：APP Java 日志镜像到公共目录 → 指令可读；开机不再覆盖已填 PAT；
-> 增量游标 `readSince()`；抓取频率由我下发的 manifest 远程定（默认 2 分钟）；
-> 新增 `pull_logs` 指令，只回新增日志。详见 [v2/CAPABILITIES.md](v2/CAPABILITIES.md)。
+> **v2.2 修的真断点**：① 旧版开机释放 assets 会整体覆盖 config.json、冲掉你填的 PAT；
+> ② 弹窗写「fine-grained PAT」但 agent 只认 `ghp_` 开头，按提示填必被拒；
+> ③ 保存完没有任何「设备上线」信号，我分不清没装/没开/没网/令牌错。
+> 现在**保存令牌那一刻 APP 就用 Java 层写一条 `results/device-online-*.json` 回私有仓**，
+> 不依赖 agent 起没起来；我看到它 = 真机上线且令牌有效。
+> 另外模拟器写入全部隔离到 `sim/`，不再覆盖真机的 `state/heartbeat.json`。
+> 详见 [v2/CAPABILITIES.md](v2/CAPABILITIES.md)。
 
 | 仓 | 作用 | 可见性 |
 |---|---|---|
@@ -60,12 +64,12 @@ state/heartbeat.json · shots/
 
 ## 下载
 
-[v2.1 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.1)
+[v2.2 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.2)
 
 | 用途 | 地址 |
 |---|---|
-| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.1.apk` |
-| JSON Feed 订阅（新文件名，无 CDN 缓存） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v3.json` |
+| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.2.apk` |
+| JSON Feed 订阅（订阅源，已刷新到 2.2） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v3.json` |
 | 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v3.json` |
 | Atom 订阅 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` |
 | 指令订阅（私有，手机填 config 用） | `https://api.github.com/repos/zjh1934/cyber-hand-scripts/commits/main` |

@@ -62,7 +62,7 @@ def main():
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.1", 'versionName = "2.1"' in g),
+        ("versionName 2.2", 'versionName = "2.2"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in
@@ -79,7 +79,9 @@ def main():
         ("PokeClaw 看门狗", "setPeriodic" in java.get("KeepAlive.java", "")
                             and "setPersisted" in java.get("KeepAlive.java", "")),
         ("APP 内日志页可导出", "ACTION_SEND" in java.get("LogViewActivity.java", "")),
-        ("首次弹窗自动落盘 PAT", 'put("token", t)' in java.get("FirstRun.java", "")),
+        ("首次弹窗自动落盘 PAT（模板合并）",
+         'put("token", token)' in java.get("FirstRun.java", "")
+         and "buildConfig(a, t)" in java.get("FirstRun.java", "")),
         ("Manifest service", "com.cyberhand.boot.BootService" in x),
         ("Manifest JobService", "BIND_JOB_SERVICE" in x),
         ("Manifest BOOT_COMPLETED", "android.intent.action.BOOT_COMPLETED" in x),
@@ -106,10 +108,21 @@ def main():
                                        and "globalThis.Log" in agent_src),
         ("v2.1 轮询频率由我下发指令控制", "function arm(" in agent_src
                                         and "poll_interval_minutes" in agent_src),
-        ("v2.1 默认 2 分钟", '"poll_interval_minutes": 2' in cfgjs),
+        ("默认 2 分钟", '"poll_interval_minutes": 2' in cfgjs),
         ("v2.1 pull_logs 已编进包", os.path.isfile(assets + "/pull_logs.js")),
         ("v2.1 pull_logs 按 HEAD 读上行游标", "latestCommit" in
          open(assets + "/pull_logs.js", encoding="utf-8").read()),
+        ("v2.2 FirstRun 从完整模板合并 config", "buildConfig" in
+         java.get("FirstRun.java", "") and "cyber-hand/config.json" in
+         java.get("FirstRun.java", "")),
+        ("v2.2 FirstRun 写上线自检回执", "device_online" in
+         java.get("FirstRun.java", "") and "putContents" in
+         java.get("FirstRun.java", "")),
+        ("v2.2 FirstRun token 形状放宽", "github_pat_" in
+         java.get("FirstRun.java", "")),
+        ("v2.2 agent token 形状放宽", "github_pat_" in agent_src
+                                     and "ghp_" in agent_src),
+        ("v2.2 agent 失败给出可诊断错误", "前缀=" in agent_src),
         ("凭证未编进源码", not re.search(r"(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}",
                                        g + mk + x + alljava + agent_src + logjs + cfgjs)),
         ("keystore", os.path.isfile(UP + "/cyberhand.jks")),

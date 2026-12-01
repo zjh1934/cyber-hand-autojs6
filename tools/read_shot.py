@@ -40,7 +40,7 @@ def api(path, t):
     hdr = {"Authorization": "Bearer " + t,
            "Accept": "application/vnd.github+json",
            "X-GitHub-Api-Version": "2022-11-28",
-           "User-Agent": "cyber-hand-reader/2.1"}
+           "User-Agent": "cyber-hand-reader/2.2"}
     return json.load(urllib.request.urlopen(
         urllib.request.Request("https://api.github.com" + path, headers=hdr), timeout=25))
 

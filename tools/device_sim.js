@@ -133,9 +133,24 @@ installHttp();
 installFiles();
 const cfg = {
     owner: "zjh1934", repo: "cyber-hand-scripts", branch: "main",
-    private_repo: true, token: T, version: "2.1", http_timeout_ms: 25000
+    private_repo: true, token: T, version: "2.2", http_timeout_ms: 25000
 };
-const Relay = loadRelay();
+/**
+ * v2.2 关键修复：模拟器**绝不写真机分区**。
+ * 之前 device_sim 每次跑都覆盖 state/heartbeat.json / receipts/<task>.json，
+ * 把「真机有没有上线」这条唯一信号堵死了 —— 我自己造假数据把自己骗了。
+ * 现在所有上行写入统一落到 sim/ 前缀；真机分区只留真机写。
+ */
+const SIM_PREFIX = "sim/";
+const RealRelay = loadRelay();
+const Relay = new Proxy(RealRelay, {
+    get(target, k) {
+        if (k === "putFile" || k === "putJson") {
+            return (c, p, ...rest) => target[k](c, SIM_PREFIX + p, ...rest);
+        }
+        return target[k];
+    }
+});
 const sha256Hex = Relay.sha256Hex;
 
 function stamp() { return new Date().toISOString(); }
@@ -143,22 +158,22 @@ function say(s) { console.log("  " + s); }
 
 function putJson(p, obj, msg) {
     if (DRY) { say("[dry] 跳过写 " + p); return; }
-    return Relay.putJson(cfg, p, obj, msg);
+    return RealRelay.putJson(cfg, SIM_PREFIX + p, obj, msg);
 }
 function putText(p, txt, msg) {
     if (DRY) { say("[dry] 跳过写 " + p); return; }
-    return Relay.putFile(cfg, p, txt, msg);
+    return RealRelay.putFile(cfg, SIM_PREFIX + p, txt, msg);
 }
 
 function deviceInfo() {
-    return { model: "sandbox-node-sim", android: "n/a", app: "2.1",
-             runtime: "node " + process.version };
+    return { model: "sandbox-node-sim", android: "n/a", app: "2.2",
+             sim: true, runtime: "node " + process.version };
 }
 
 function receipt(task, type, extra) {
     const doc = Object.assign({
         task_id: task.task_id, type: type, at: stamp(),
-        module_version: "2.1", device: deviceInfo(),
+        module_version: "2.2", device: deviceInfo(),
         path: task.path, sha256: task.sha256, commit: task.commit,
         priority: task.priority, poll_seq: task.poll_seq || 1
     }, extra || {});
@@ -169,10 +184,11 @@ function receipt(task, type, extra) {
 
 function main() {
     console.log("=== Cyber Hand 链路实证（" + (DRY ? "dry-run" : "真写回") + "）===");
-    console.log("  设备端替身：复用 v2/js/lib/{relay,log}.js，http 由 curl 注入\n");
+    console.log("  设备端替身：复用 v2/js/lib/{relay,log}.js，http 由 curl 注入");
+    console.log("  写入隔离：sim/ 分区（真机分区 receipts/ results/ state/ 一律不碰）\n");
 
     // 模拟设备上「已经存在」的日志：agent-js 的 md + APP Java 层镜像的 app-*.log
-    globalThis.Log.addLog("设备启动，agent v2.1 就绪");
+    globalThis.Log.addLog("设备启动，agent v2.2 就绪");
     globalThis.Log.addLog("上一轮抓取完成，无异常");
     globalThis.Log.addLog("[E] 模拟一条错误，验证我能从增量日志里看到它");
     fs.appendFileSync(
@@ -269,7 +285,7 @@ function main() {
         next_poll_in_minutes: minutes, running: false, last_commit: sha
     }, "state: runtime");
     putJson("state/heartbeat.json", {
-        at: stamp(), device: deviceInfo(), module_version: "2.1",
+        at: stamp(), device: deviceInfo(), module_version: "2.2",
         mode: "node-sim", last_error: "", next_poll_in_minutes: minutes
     }, "heartbeat");
     say("   状态/心跳 -> state/*.json");

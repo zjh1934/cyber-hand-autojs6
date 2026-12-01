@@ -80,6 +80,11 @@ jobs:
           grep -n 'latestCommit\|readSince\|state/log_cursor.json' \
             $U/app/src/main/assets-app/cyber-hand/pull_logs.js | head -5
           echo "  OK APP 日志已镜像 / 增量读取 / 频率由我下发指令控制"
+          echo "--- v2.2：设备上线自检（不依赖 agent）---"
+          grep -n 'buildConfig\|device_online\|putContents\|github_pat_' \
+            $U/app/src/main/java/com/cyberhand/boot/FirstRun.java | head -8
+          grep -n 'github_pat_' $U/app/src/main/assets-app/cyber-hand/agent.js | head -3
+          echo "  OK 保存 PAT 即写上线回执 / token 形状两边一致"
           echo "--- 凭证未编进源码 ---"
           ! grep -rE '(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}' \
             $U/app/src/main/java/com/cyberhand/boot/ $U/app/src/main/assets-app/cyber-hand/
