@@ -100,6 +100,8 @@ FIX = {
     5: "→ 按 diag 的 api_status / token / permissions 字段定位",
     6: "→ 按 pick_shots 结果里的 permissions / dir_hits / failures 修",
     7: "→ 用 tools/read_shot.py --all 解码看图",
+    3.5: "→ 装的还不是 v2.4（没这个诊断能力）；覆盖装 v2.4 打开一次。"
+         "is_null=true → 系统设置里给 Cyber Hand 开「所有文件访问权限」",
 }
 
 
@@ -111,6 +113,7 @@ def main():
     print("# 真机链路阶段诊断\n")
     reached = 0
     evidence = {}
+    next_label = ""
     for no, label, prefixes, okdesc, faildesc in STAGES:
         if label == "真图回传":
             hit = shots
@@ -126,6 +129,8 @@ def main():
         print(f"{mark} **{no}. {label}** — {detail}")
         print(f"    {'通过：'+okdesc if ok else '断了：'+faildesc}")
         if not ok:
+            if not next_label:
+                next_label = label
             print("   " + FIX[no])
             print()
 
@@ -141,7 +146,7 @@ def main():
     elif reached >= 7:
         print("**全链路通了**，三张真图在 `shots/`，跑 `python3 tools/read_shot.py --all` 看图。")
     else:
-        print(f"**卡在第 {reached+1} 步：{STAGES[reached][1]}。** 按上面那条改，不用问用户。")
+        print(f"**卡在「{next_label}」。** 按上面那条改，不用问用户。")
 
     # 附上最近几条关键回执，方便直接看 stack
     print("\n## 最近回执\n")
