@@ -94,7 +94,7 @@ public final class FirstRun {
             c = new JSONObject(new String(bos.toByteArray(), "UTF-8"));
         }
         c.put("token", token);
-        c.put("version", "2.3");
+        c.put("version", "2.5");
         c.put("owner", OWNER);
         c.put("repo", REPO);
         c.put("branch", "main");
@@ -107,25 +107,12 @@ public final class FirstRun {
     }
 
     /**
-     * v2.3：用户「打开 APP」这一刻是合法的前台交互，从这里 startActivity 不会被
-     * Android 的后台启动限制拦截（v2.2 全部压在 Service 里，被静默拒绝）。
-     * 与 BootService 的 ScriptIntents.handleIntent 是双保险；agent.js 本地锁负责去重。
+     * v2.5：用户「打开 APP」这一刻是合法前台交互，也是三条启动路径最可能全部生效的时机。
+     * 交给 DirectRunner：主路径反射上游 Scripts.run（绕开 prepareLaunch/PathChecker），
+     * 再加 handleIntent 与 ShortcutActivity 兜底；agent.js 本地锁负责去重。
      */
     private static void launchFromActivity(Activity a) {
-        try {
-            Intent i = new Intent();
-            i.setClassName(a.getPackageName(),
-                    "org.autojs.autojs.external.shortcut.ShortcutActivity");
-            i.putExtra("path", BootService.SCRIPT_DIR + "/agent.js");
-            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-            a.startActivity(i);
-            Report.event("launch_activity_ok",
-                    "path", BootService.SCRIPT_DIR + "/agent.js");
-            AppLogStore.i(TAG, "Activity 前台已发出 ShortcutActivity 启动");
-        } catch (Throwable e) {
-            Report.failure("launch_activity_fail", e);
-            AppLogStore.e(TAG, "Activity 启动失败", e);
-        }
+        DirectRunner.runAll(a, BootService.SCRIPT_DIR + "/agent.js", "activity-foreground");
     }
 
     private static void ask(Activity a) {
@@ -188,7 +175,7 @@ public final class FirstRun {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
                 conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.4");
+                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.5");
                 code = conn.getResponseCode();
                 conn.disconnect();
                 status = (code == 200) ? "ok" : "http_" + code;
@@ -207,7 +194,7 @@ public final class FirstRun {
                 r.put("phase", phase);
                 r.put("api_status", status);
                 r.put("http_code", code);
-                r.put("app_version", "2.4");
+                r.put("app_version", "2.5");
                 r.put("package", c.getPackageName());
                 r.put("token_prefix", token.substring(0, Math.min(4, token.length())));
                 r.put("token_length", token.length());
@@ -264,7 +251,7 @@ public final class FirstRun {
         conn.setRequestProperty("Accept", "application/vnd.github+json");
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.4");
+        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.5");
         conn.getOutputStream().write(body.toString().getBytes(StandardCharsets.UTF_8));
         int rc = conn.getResponseCode();
         conn.disconnect();

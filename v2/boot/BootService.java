@@ -163,53 +163,26 @@ public class BootService extends Service {
      * 每一步上报回私有仓；失败才退回通知兜底。
      */
     private void launchAgent(String dir) {
+        // v2.5：不再只赌 ScriptIntents.handleIntent 一条。
+        // 上游 prepareLaunch 返回 null 时 `?.let` 静默跳过、executeLaunch 吞异常只 toast，
+        // 所以「调用没抛异常」完全不能证明脚本跑了。交给 DirectRunner 三条全试，
+        // 判据统一改成 agent.js 第一行的 results/agent_boot-* 裸信标。
         int[] delays = {3000, 12000, 30000};
         for (int i = 0; i < delays.length; i++) {
             sleep(delays[i]);
             try {
-                Intent intent = new Intent();
-                intent.putExtra("path", dir + "/agent.js");
-                // 反射调用：不对 Kotlin object 产生编译期强依赖。
-                Class<?> si = Class.forName("org.autojs.autojs.external.ScriptIntents");
-
-                // v2.4 关键诊断：上游 prepareLaunch 在 PathChecker 不过时**返回 null**，
-                // handleIntent 里 `?.let` 直接跳过、不抛异常 → 这就是 v2.3「Java 层全 ok
-                // 但脚本一行没跑」的静默断点。先单独调一次，把结果写回仓。
-                Object prepared = null;
-                try {
-                    java.lang.reflect.Method prep = si.getMethod("prepareLaunch",
-                            android.content.Context.class, android.content.Intent.class);
-                    prepared = prep.invoke(null, this, intent);
-                } catch (Throwable pe) {
-                    Report.failure("prepare_launch_throw", pe);
-                }
-                Report.event("prepare_launch",
-                        "is_null", prepared == null,
-                        "context", "BootService(Service, 非 Activity)",
-                        "path", dir + "/agent.js",
-                        "hint", prepared == null
-                                ? "上游 prepareLaunch 返回 null：路径/权限/工厂拒了，脚本不会执行"
-                                : "prepareLaunch 非 null，接下来调 handleIntent");
-
-                java.lang.reflect.Method m = si.getMethod("handleIntent",
-                        android.content.Context.class, android.content.Intent.class);
-                m.invoke(null, this, intent);
-                AppLogStore.i(TAG, "宿主直接执行 agent.js 已发出，第 " + (i + 1) + " 次");
-                Report.event("launch_direct_ok",
-                        "attempt", i + 1, "path", dir + "/agent.js",
-                        "method", "ScriptIntents.handleIntent",
-                        "can_draw_overlays", Settings.canDrawOverlays(this));
+                DirectRunner.runAll(this, dir + "/agent.js", "boot-service-" + (i + 1));
                 updateNotification("守护已发出", "赛博助手正在轮询中转仓");
                 sleep(6000);
                 stopSelf();
                 return;
             } catch (Throwable e) {
-                AppLogStore.e(TAG, "直接执行失败，第 " + (i + 1) + " 次", e);
+                AppLogStore.e(TAG, "DirectRunner 失败，第 " + (i + 1) + " 次", e);
                 Report.failure("launch_direct_fail", e);
             }
         }
         Report.event("launch_all_failed",
-                "hint", "三种延迟都试过；检查 results/agent-start-* 是否出现");
+                "hint", "三种延迟都试过；检查 results/agent_boot-* 是否出现");
         updateNotification("启动未确认", "点开通知查看日志页");
         showFallback(dir);
         stopSelf();

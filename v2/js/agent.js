@@ -1,253 +1,344 @@
-// agent.js — Cyber Hand v2.0 主循环。由 AutoJs6 原生 ShortcutActivity 拉起，常驻。
+// agent.js — Cyber Hand v2.5 主循环（单文件 Rhino ES5，按真机跑过的二开重写）
 //
-// 链路（全程不经过任何服务器）：
-//   私有仓 commands/manifest.json  ← 我写
-//        ↓ 手机主动拉 /commits/main，按 SHA 取文件
-//   Ticket 单 Executor 串行队列（重启恢复）
-//        ↓ eval（AutoJs6 全部 JS API 可用）
-//   receipts/<task_id>.json  ack → running → done/fail（带 stack）
-//   logs/YYYY-MM-DD.md       本地滚动日志 + 回传仓库
-//   state/heartbeat.json     心跳
-//        ↓
-//   我 read_relay.py 读回来，按 stack 改脚本，再发一条
+// 为什么重写（v2.4 真机全静默的根因，读上游与大肥鱼源码后确认，不是猜）：
+//   1) v2.x relay.js 用 http.put(url, body, opt) —— AutoJs6 的 http 模块没有 put，
+//      一回执就抛 TypeError，而所有上报都走它 → 一条证据都写不出来。
+//   2) v2.x 主循环用 setInterval(tick, ms)。大肥鱼 agent.js 第 3186 行原话：
+//      「开机广播上下文里 setInterval / threads.start 可能不执行，Java 线程可以稳定跑」，
+//      它用 while(true) + java.lang.Thread.sleep()，周期任务全在脚本主线程。
+//   3) v2.x 用 eval() 加载三个 lib，lib 里 globalThis / module.exports / 严格模式 this
+//      在 Rhino 里都不稳；大肥鱼是**单文件**，只用 var / function / ES5。
 //
-// 借鉴：大肥鱼 2.0 的 Ticket/单 Executor/重启恢复、addLog；
-//       官方 MCP 插件的「调用→宿主执行→回结果」模型（换成文件版）。
+// 所以本版：单文件；HTTP 全用 java.net.URL.openConnection()；主循环 while(true)+Java sleep；
+// 不用 http.*、不用 eval 加载、不用 globalThis、不用 const/let/箭头/模板串。
+// 第一行就是裸信标：脚本一旦被引擎执行，立刻写回私有仓，不依赖后面任何代码。
+//
+// 链路：私有仓 commands/manifest.json ← 我写 → 手机抓 → 按 SHA 取脚本 → new Function 执行
+//       → receipts/results/logs/state 回流。全程无服务器、无 ntfy、无本地 HTTP 端口。
 "use strict";
 
 var DIR = "/sdcard/CyberHand";
-var LIB = DIR + "/lib";
 var CONFIG = DIR + "/config.json";
+var LOCK = DIR + "/agent.lock";
+var API = "https://api.github.com/repos/";
+var VERSION = "2.5";
 
-// ============================================================
-// v2.4 裸引导信标：必须在任何 eval / lib 加载之前。
-// 只用 Rhino 原生 + Java 标准类，不依赖 Relay/Log/Ticket。
-// 目的：区分「宿主根本没执行脚本」和「脚本执行后崩在第一行」。
-// 之前 v2.3 只有 Java 层 launch_*_ok，脚本一崩就全静默，我无从定位。
-// ============================================================
-var __BOOT_CFG = null;
-var __BOOT_PUT = null;
-(function () {
-    function put(kind, extra) {
-        var cfg = __BOOT_CFG;
-        if (!cfg || !cfg.token) return;
-        try {
-            var doc = { kind: kind, at: new Date().toISOString(),
-                        runtime: "autojs6-rhino", stage: "top-of-agent-js",
-                        device: String(device.model) + " / API " + String(device.sdkInt),
-                        extra: extra };
-            var body = {
-                message: "agent: " + kind + " [skip ci]",
-                content: java.util.Base64.getEncoder().encodeToString(
-                    new java.lang.String(JSON.stringify(doc)).getBytes("UTF-8")),
-                branch: cfg.branch || "main"
-            };
-            var u = new java.net.URL("https://api.github.com/repos/" + cfg.owner + "/"
-                    + cfg.repo + "/contents/results/" + kind + "-" + Date.now() + ".json");
-            var conn = u.openConnection();
-            conn.setRequestMethod("PUT");
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(20000);
-            conn.setDoOutput(true);
-            conn.setRequestProperty("Authorization", "Bearer " + cfg.token);
-            conn.setRequestProperty("Content-Type", "application/json");
-            conn.setRequestProperty("Accept", "application/vnd.github+json");
-            conn.setRequestProperty("User-Agent", "cyber-hand-agent/2.4");
-            var os = conn.getOutputStream();
-            os.write(new java.lang.String(JSON.stringify(body)).getBytes("UTF-8"));
-            os.close();
-            var code = conn.getResponseCode();
-            conn.disconnect();
-            if (code < 200 || code >= 300) {
-                try { toast("赛博助手引导信标 HTTP " + code); } catch (x) {}
-            }
-        } catch (e) {
-            try { toast("赛博助手引导信标失败: " + String(e.message || e)); } catch (x) {}
-        }
+// ===========================================================================
+// 0) 裸引导信标：必须在任何其它逻辑之前，只用 java.* 与 files.read。
+//    它证明「脚本引擎真的执行到第一行」。崩在后面也能区分。
+// ===========================================================================
+var CFG = null;
+
+function javaHttp(method, url, token, bodyText, rawAccept) {
+    var conn = new java.net.URL(url).openConnection();
+    conn.setRequestMethod(method);
+    conn.setConnectTimeout(20000);
+    conn.setReadTimeout(25000);
+    conn.setRequestProperty("Authorization", "Bearer " + token);
+    conn.setRequestProperty("Accept", rawAccept
+        ? "application/vnd.github.raw" : "application/vnd.github+json");
+    conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
+    conn.setRequestProperty("User-Agent", "cyber-hand/" + VERSION);
+    if (method === "PUT") {
+        conn.setDoOutput(true);
+        conn.setRequestProperty("Content-Type", "application/json");
+        var os = conn.getOutputStream();
+        os.write(new java.lang.String(bodyText).getBytes("UTF-8"));
+        os.close();
     }
-    __BOOT_PUT = put;
-    try {
-        __BOOT_CFG = JSON.parse(files.read(CONFIG));
-        put("agent_boot", { config_ok: true, agent_bytes: files.read(DIR + "/agent.js").length });
-    } catch (e) {
-        var err = String(e && e.message ? e.message : e);
-        var stk = "";
-        try { stk = String(e.stack || "").slice(0, 1500); } catch (x) {}
-        put("agent_boot_fail", { error: err, stack: stk });
-        try { toast("赛博助手 config 读取失败: " + err); } catch (x) {}
+    var code = conn.getResponseCode();
+    var stream;
+    try { stream = conn.getInputStream(); }
+    catch (e) { try { stream = conn.getErrorStream(); } catch (x) { stream = null; } }
+    var text = "";
+    if (stream) {
+        var br = new java.io.BufferedReader(
+            new java.io.InputStreamReader(stream, "UTF-8"));
+        var sb = new java.lang.StringBuilder();
+        var line;
+        while ((line = br.readLine()) != null) sb.append(line).append("\n");
+        try { br.close(); } catch (x) {}
+        text = String(sb.toString());
     }
-})();
-
-function readJS(p) { return files.read(p); }
-
-// 三个模块既能在 Node 里 require，也能在 Rhino 里 eval 拿返回值
-var Relay, Log, Ticket;
-try {
-    Relay = eval(readJS(LIB + "/relay.js"));
-    Log = eval(readJS(LIB + "/log.js"));
-    Ticket = eval(readJS(LIB + "/ticket.js"));
-} catch (e) {
-    // Rhino 与 Node 差异最可能崩在这三行；裸信道把真实 stack 写回仓
-    try {
-        if (__BOOT_PUT) __BOOT_PUT("agent_fatal_top", {
-            stage: "lib-load", error: String(e && e.message ? e.message : e),
-            stack: String((e && e.stack) || "").slice(0, 3000),
-            note: "relay/log/ticket 加载失败，按 stack 改 lib"
-        });
-    } catch (x) {}
-    throw e;
+    try { conn.disconnect(); } catch (x) {}
+    return { code: code, text: text };
 }
 
-function loadCfg() {
-    var cfg = JSON.parse(files.read(CONFIG));
-    cfg.version = cfg.version || "2.2";
-    // v2.2：classic(ghp_) / fine-grained(github_pat_) / OAuth(gho_) / 用户级(ghu_) 都收。
-    // 旧版只认 ghp_，而 FirstRun 弹窗却提示填 fine-grained —— 用户按提示填必被拒，
-    // 表现就是「装上了、填了、但永远没有心跳」。这是真断点，两边一起修。
-    var t = String(cfg.token || "");
-    var ok = /^(ghp_|github_pat_|gho_|ghu_)/.test(t);
-    if (!ok) throw new Error("config.json 里没有有效 PAT（只存本机，不进 APK）：" +
-                             (t ? "前缀=" + t.slice(0, 8) : "空"));
-    return cfg;
+function b64(s) {
+    return java.util.Base64.getEncoder().encodeToString(
+        new java.lang.String(s).getBytes("UTF-8"));
+}
+
+function sha256Hex(s) {
+    var md = java.security.MessageDigest.getInstance("SHA-256");
+    var bytes = md.digest(new java.lang.String(s).getBytes("UTF-8"));
+    var hex = "";
+    for (var i = 0; i < bytes.length; i++) {
+        var h = (bytes[i] & 0xff).toString(16);
+        if (h.length === 1) h = "0" + h;
+        hex += h;
+    }
+    return hex;
+}
+
+function apiBase(cfg) { return API + cfg.owner + "/" + cfg.repo; }
+
+/** 把任意 JSON 写回私有仓（先取 sha 避免 409；404 视为首次创建） */
+function putJson(cfg, path, obj, message) {
+    var url = apiBase(cfg) + "/contents/" + path;
+    var sha = null;
+    try {
+        var cur = javaHttp("GET", url + "?ref=" + (cfg.branch || "main"),
+                           cfg.token, null, false);
+        if (cur.code === 200) {
+            var j = JSON.parse(cur.text);
+            if (j && j.sha) sha = j.sha;
+        }
+    } catch (e) { /* 404 = 首次 */ }
+    var doc = {
+        message: (message || ("chore: " + path)) + " [skip ci]",
+        content: b64(JSON.stringify(obj, null, 2) + "\n"),
+        branch: cfg.branch || "main"
+    };
+    if (sha) doc.sha = sha;
+    var r = javaHttp("PUT", url, cfg.token, JSON.stringify(doc), false);
+    if (r.code < 200 || r.code >= 300)
+        throw new Error("PUT " + path + " -> HTTP " + r.code + " " + r.text.slice(0, 200));
+    return r;
+}
+
+function getFile(cfg, sha, path) {
+    var url = apiBase(cfg) + "/contents/" + path + "?ref=" + sha;
+    var r = javaHttp("GET", url, cfg.token, null, true);
+    if (r.code < 200 || r.code >= 300)
+        throw new Error("GET " + path + " -> HTTP " + r.code + " " + r.text.slice(0, 200));
+    return r.text;
+}
+
+function latestCommit(cfg) {
+    var r = javaHttp("GET", apiBase(cfg) + "/commits/" + (cfg.branch || "main"),
+                     cfg.token, null, false);
+    if (r.code < 200 || r.code >= 300)
+        throw new Error("commits -> HTTP " + r.code);
+    var d = JSON.parse(r.text);
+    if (!d || !d.sha) throw new Error("commits 响应里没有 sha");
+    return d.sha;
+}
+
+function optionalJson(cfg, sha, path, fallback) {
+    try { return JSON.parse(getFile(cfg, sha, path)); }
+    catch (e) { return fallback; }
+}
+
+/** 裸信标专用：不依赖上面任何封装之外的东西（但仍复用 javaHttp） */
+function beacon(kind, extra) {
+    if (!CFG || !CFG.token) return;
+    try {
+        putJson(CFG, "results/" + kind + "-" + Date.now() + ".json", {
+            kind: kind, at: new Date().toISOString(),
+            runtime: "autojs6-rhino-single-file", app_version: VERSION,
+            device: deviceInfo(), extra: extra
+        }, "agent: " + kind);
+    } catch (e) {
+        try { toast("赛博助手信标失败: " + String(e.message || e)); } catch (x) {}
+    }
 }
 
 function deviceInfo() {
-    var d = { model: "", android: "", app: "2.2" };
+    var d = { model: "", android: "", sdk: "" };
     try { d.model = String(device.model || ""); } catch (e) {}
     try { d.android = String(device.release || ""); } catch (e) {}
+    try { d.sdk = String(device.sdkInt || ""); } catch (e) {}
     return d;
 }
 
-/** 同时喂给仓内回执与 APP 侧 JobScheduler 看门狗 */
-function heartbeat(cfg, extra) {
-    var doc = {
-        at: new Date().toISOString(), device: deviceInfo(),
-        module_version: cfg.version, mode: "v2-agent",
-        last_error: extra && extra.error ? String(extra.error) : "",
-        next_poll_in_minutes: cfg.poll_interval_minutes || 15
-    };
-    try { Relay.putJson(cfg, "state/heartbeat.json", doc, "heartbeat"); }
-    catch (e) { Log.err("心跳写仓失败", e); }
+try {
+    CFG = JSON.parse(files.read(CONFIG));
+    CFG.version = CFG.version || VERSION;
+    beacon("agent_boot", {
+        config_ok: true, owner: CFG.owner, repo: CFG.repo,
+        note: "脚本引擎已执行到 agent.js 第一行；这是 v2.5 单文件 Rhino ES5 版"
+    });
+} catch (e) {
+    var msg = String(e && e.message ? e.message : e);
     try {
-        // 与 com.cyberhand.boot.KeepAlive 共用的 SharedPreferences
-        var sp = context.getSharedPreferences("cyberhand", 0);
-        sp.edit().putLong("agent_heartbeat_ms", java.lang.System.currentTimeMillis()).commit();
-    } catch (e) {}
-    return doc;
+        // 即便 config 读不到，也尝试用空 token 留个本地文件，供日志页导出
+        files.write(DIR + "/boot-error.txt", msg + "\n" + String((e && e.stack) || ""));
+    } catch (x) {}
+    try { toast("赛博助手 config 读取失败: " + msg); } catch (x) {}
 }
 
+// ===========================================================================
+// 1) 日志：本地按天文件 + 回传私有仓（不用 AppLogStore，脚本侧自洽）
+// ===========================================================================
+var LOGS = [];
+function addLog(msg, level) {
+    var line = "[" + new Date().toISOString() + "] [" + (level || "I") + "] " + msg;
+    LOGS.push(line);
+    if (LOGS.length > 300) LOGS.shift();
+    try {
+        var p = DIR + "/logs/" + new Date().toISOString().slice(0, 10) + ".md";
+        if (!files.exists(DIR + "/logs")) files.mkdir(DIR + "/logs");
+        files.append(p, line + "\n");
+    } catch (e) {}
+}
+function syncLogs(cfg) {
+    if (!LOGS.length) return;
+    try {
+        var p = "logs/" + new Date().toISOString().slice(0, 10) + ".md";
+        var body = "";
+        for (var i = 0; i < LOGS.length; i++) body += LOGS[i] + "\n";
+        // putJson 会覆盖；用文件名带轮次避免丢历史
+        putJson(cfg, "logs/agent-" + new Date().toISOString().slice(0, 10)
+                + "-" + (Date.now() % 100000) + ".json",
+                { at: new Date().toISOString(), device: deviceInfo(),
+                  lines: LOGS.slice(-120) }, "log: agent");
+        LOGS = [];
+    } catch (e) { addLog("日志回传失败: " + String(e.message || e), "W"); }
+}
+
+// ===========================================================================
+// 2) 回执 / 心跳
+// ===========================================================================
 function receipt(cfg, task, type, extra) {
     var doc = {
-        task_id: task.task_id, type: type,
-        at: new Date().toISOString(),
-        module_version: cfg.version, device: deviceInfo(),
+        task_id: task.task_id, type: type, at: new Date().toISOString(),
+        module_version: VERSION, device: deviceInfo(),
         path: task.path, sha256: task.sha256, commit: task.commit || "",
         priority: task.priority, poll_seq: task.poll_seq || 0
     };
     for (var k in extra) if (extra.hasOwnProperty(k)) doc[k] = extra[k];
-    try { Relay.putJson(cfg, "receipts/" + task.task_id + ".json", doc,
-                       "receipt: " + task.task_id + " " + type); }
-    catch (e) { Log.err("回执写入失败 " + task.task_id + "/" + type, e); }
+    try { putJson(cfg, "receipts/" + task.task_id + ".json", doc,
+                  "receipt: " + task.task_id + " " + type); }
+    catch (e) { addLog("回执写入失败 " + task.task_id + "/" + type + ": "
+                        + String(e.message || e), "W"); }
 }
 
-/** 取脚本并按 sha256 校验；任务脚本里可见 cfg / Relay / Log / task / out() */
+function heartbeat(cfg, extra) {
+    var doc = {
+        at: new Date().toISOString(), device: deviceInfo(),
+        module_version: VERSION, mode: "v2.5-single-file",
+        last_error: extra && extra.error ? String(extra.error) : "",
+        next_poll_in_minutes: cfg.poll_interval_minutes || 2
+    };
+    try { putJson(cfg, "state/heartbeat.json", doc, "heartbeat"); }
+    catch (e) { addLog("心跳写仓失败: " + String(e.message || e), "W"); }
+    try {
+        var sp = context.getSharedPreferences("cyberhand", 0);
+        sp.edit().putLong("agent_heartbeat_ms", java.lang.System.currentTimeMillis()).commit();
+    } catch (e) {}
+}
+
+// ===========================================================================
+// 3) 任务执行：按 SHA 取脚本、校验、new Function 注入运行时
+// ===========================================================================
+var Relay = {
+    putJson: putJson, getFile: getFile, latestCommit: latestCommit,
+    optionalJson: optionalJson, sha256Hex: sha256Hex, javaHttp: javaHttp
+};
+
+function loadState() {
+    try {
+        if (files.exists(DIR + "/state/executed.json"))
+            return JSON.parse(files.read(DIR + "/state/executed.json"));
+    } catch (e) {}
+    return { done: {}, failed: {} };
+}
+function saveState(st) {
+    try {
+        if (!files.exists(DIR + "/state")) files.mkdir(DIR + "/state");
+        files.write(DIR + "/state/executed.json", JSON.stringify(st));
+    } catch (e) {}
+}
+
 function runTask(cfg, task, state) {
     var t0 = Date.now();
-    receipt(cfg, task, "ack", { next_poll_at: "" });
+    receipt(cfg, task, "ack", {});
     receipt(cfg, task, "running", { started_at: new Date().toISOString() });
-    Log.addLog("开始 " + task.task_id + " (" + task.desc + ")");
+    addLog("开始 " + task.task_id + " (" + (task.desc || "") + ")");
 
     var ok = false, error = "", stack = "", output = [];
     try {
         var name = task.path.substring(task.path.lastIndexOf("/") + 1);
-        var src = Relay.getFile(cfg, task.commit, "commands/scripts/" + name);
-        if (Relay.sha256Hex(src) !== task.sha256)
+        var src = getFile(cfg, task.commit, "commands/scripts/" + name);
+        if (sha256Hex(src) !== task.sha256)
             throw new Error("sha256 不符，拒绝执行: " + name);
-
-        var local = DIR + "/scripts/" + name;
         if (!files.exists(DIR + "/scripts")) files.mkdir(DIR + "/scripts");
-        files.write(local, src);
+        files.write(DIR + "/scripts/" + name, src);
 
-        var out = function (s) { output.push(String(s)); Log.addLog("[task] " + s); };
-
-        // v2.3 Rhino 兼容：不再用 globalThis（部分 Rhino 版本没有，v2.2 很可能就崩在这）。
-        // 用 new Function 显式注入运行时；脚本里照样能访问 AutoJs6 的
-        // files / device / context / android / java 等全局 API。
-        var fn = new Function("cfg", "Relay", "Log", "Ticket",
-                              "task", "out", "__RUNTIME__", src);
-        fn(cfg, Relay, Log, Ticket, task, out, "autojs6-rhino");
+        var out = function (s) { output.push(String(s)); addLog("[task] " + s); };
+        // 任务脚本里可见 cfg / Relay / task / out / files / device / context / java
+        var fn = new Function("cfg", "Relay", "task", "out", "__RUNTIME__", src);
+        fn(cfg, Relay, task, out, "autojs6-rhino-single-file");
         ok = true;
     } catch (e) {
         error = String(e && e.message ? e.message : e);
         try { stack = String(e.stack || ""); } catch (x) {}
-        Log.err("任务失败 " + task.task_id, e);
+        addLog("任务失败 " + task.task_id + ": " + error, "E");
     }
 
     var dur = Date.now() - t0;
     receipt(cfg, task, ok ? "done" : "fail", {
         finished_at: new Date().toISOString(), duration_ms: dur,
-        exit: ok ? "ok" : (stack.indexOf("timeout") >= 0 ? "timeout" : "error"),
-        error: error, stack: stack.slice(0, 4000),
+        exit: ok ? "ok" : "error", error: error,
+        stack: stack.slice(0, 4000),
         log_excerpt: output.slice(-20).join("\n").slice(0, 4000),
         output_lines: output.length
     });
-
+    var key = task.task_id + ":" + task.sha256;
     if (ok) {
-        Ticket.markDone(state, task, { ms: dur });
-        Log.addLog("完成 " + task.task_id + " " + dur + "ms");
+        state.done[key] = { at: new Date().toISOString(), ms: dur };
+        delete state.failed[task.task_id];
     } else {
-        var attempts = (task.attempt || 0) + 1;
-        var abandon = attempts > (task.max_retries || 2);
-        Ticket.markFailed(state, task, error, abandon);
-        Log.addLog("失败 " + task.task_id + " 第 " + attempts + " 次"
-                   + (abandon ? "（已达上限，放弃）" : "（下轮重试）"));
+        var n = ((state.failed[task.task_id] || 0) + 1);
+        state.failed[task.task_id] = n;
+        if (n <= (task.max_retries || 2)) delete state.done[key];
+        addLog("失败第 " + n + " 次");
     }
-    return { ok: ok, ms: dur, error: error };
+    saveState(state);
+    return { ok: ok };
 }
 
-/** 一轮：抓 → 排队 → 串行执行 → 同步日志 */
+// ===========================================================================
+// 4) 一轮：抓 manifest → 去重 → 串行执行 → 同步日志/心跳
+// ===========================================================================
 function round(cfg, state, seq) {
-    var sha = Relay.latestCommit(cfg);
-    Log.addLog("第 " + seq + " 轮，commit=" + sha.slice(0, 10));
+    var sha = latestCommit(cfg);
+    addLog("第 " + seq + " 轮，commit=" + sha.slice(0, 10));
 
-    var stop = Relay.optionalJson(cfg, sha, "commands/STOP.json", { enabled: false });
-    if (stop && stop.enabled) { Log.addLog("STOP 生效，跳过本轮", "W"); return; }
+    var stop = optionalJson(cfg, sha, "commands/STOP.json", { enabled: false });
+    if (stop && stop.enabled) { addLog("STOP 生效，跳过本轮", "W"); return null; }
 
-    var manifest = JSON.parse(Relay.getFile(cfg, sha, "commands/manifest.json"));
-    if (manifest.commit_sha && manifest.commit_sha !== sha)
-        throw new Error("manifest 钉的 SHA 与 feed 不一致，跳过本轮");
+    var manifest = JSON.parse(getFile(cfg, sha, "commands/manifest.json"));
+    var scripts = manifest.scripts || [];
+    var queue = [];
+    for (var i = 0; i < scripts.length; i++) {
+        var t = scripts[i];
+        var key = t.task_id + ":" + t.sha256;
+        if (state.done[key]) continue;
+        queue.push(t);
+    }
+    queue.sort(function (a, b) { return (a.priority || 99) - (b.priority || 99); });
+    addLog("待执行 " + queue.length + " 条");
 
-    var q = Ticket.dedup(Ticket.build(manifest, state));
-    Log.addLog("待执行 " + q.length + " 条");
-
-    var failedIds = [];
-    for (var i = 0; i < q.length; i++) {
-        var t = q[i];
-        t.commit = sha; t.poll_seq = seq;
-        var blocked = false;
-        for (var k = 0; k < failedIds.length; k++)
-            if (t.depends_on.indexOf(failedIds[k]) >= 0) blocked = true;
-        if (blocked) {
-            receipt(cfg, t, "fail", { exit: "skipped", error: "depends-on-failed" });
-            Log.addLog("跳过 " + t.task_id + "（前置失败）", "W");
-            continue;
-        }
-        var r = runTask(cfg, t, state);
-        if (!r.ok) failedIds.push(t.task_id);   // 单 Executor：一条跑完才下一条
+    for (var k = 0; k < queue.length; k++) {
+        var t2 = queue[k];
+        t2.commit = sha; t2.poll_seq = seq;
+        var r = runTask(cfg, t2, state);
+        if (r.ok) state.done[t2.task_id + ":" + t2.sha256] = true;
     }
 
-    Log.syncToRelay(cfg, Relay);
-    Log.rotate();
+    syncLogs(cfg);
     heartbeat(cfg, {});
-    touchLock();       // v2.3：常驻实例持续刷新锁，阻止 Activity/Service 双拉起产生第二个实例
-    Log.addLog("第 " + seq + " 轮结束");
-    return manifest;   // v2.1：manifest 可带 poll_interval_minutes，由我远程改抓取频率
+    touchLock();
+    addLog("第 " + seq + " 轮结束");
+    return manifest;
 }
 
-var LOCK = DIR + "/agent.lock";
-var __CFG = null;   // 供最外层 catch 写 fatal 回执
-
-/** 本地锁：Activity 与 Service 双路径都会拉起 agent，只让一个实例常驻。 */
+// ===========================================================================
+// 5) 主循环：while(true) + java.lang.Thread.sleep()（大肥鱼真机验证的做法）
+//    **不用 setInterval / threads.start** —— 后台上下文里它们可能不执行。
+// ===========================================================================
 function lockFresh() {
     try {
         if (!files.exists(LOCK)) return false;
@@ -259,112 +350,61 @@ function touchLock() {
 }
 
 function main() {
-    var cfg;
-    try { cfg = loadCfg(); __CFG = cfg; }
-    catch (e) {
-        try { toast("赛博助手：先在 /sdcard/CyberHand/config.json 填 PAT"); } catch (x) {}
-        Log.err("配置读取失败", e);
+    if (!CFG || !CFG.token) {
+        addLog("config 不可用，退出（看 boot-error.txt）", "E");
         return;
     }
-
-    // v2.3 关键：agent 一被拉起就写「启动信标」到仓库。
-    // 以前 loadCfg 之后任何一步崩掉都只写本地日志，我这边永远看不到，
-    // 分不清「脚本没被启动」还是「启动后崩了」。现在一眼定位。
-    try {
-        Relay.putJson(cfg, "results/agent-start-" + Date.now() + ".json", {
-            kind: "agent_start", at: new Date().toISOString(),
-            runtime: "autojs6-rhino", app_version: cfg.version,
-            device: deviceInfo(), cfg_keys: Object.keys(cfg || {}),
-            note: "脚本引擎已成功执行到 main()；若后续无 diag/回执，看本地日志与 fatal 回执"
-        }, "agent: start");
-    } catch (e) { Log.err("启动信标写仓失败（不阻断）", e); }
-
     if (lockFresh()) {
-        try {
-            Relay.putJson(cfg, "results/agent-duplicate-" + Date.now() + ".json", {
-                kind: "agent_duplicate", at: new Date().toISOString(),
-                device: deviceInfo(), note: "已有实例在 90 秒内刷新过锁，本次退出"
-            }, "agent: duplicate");
-        } catch (e) {}
+        beacon("agent_duplicate", { note: "已有实例在 90 秒内刷新过锁，本次退出" });
         return;
     }
     touchLock();
+    addLog("agent v" + VERSION + " 启动 | " + deviceInfo().model
+           + " | 单文件 Rhino ES5 | Java HTTP | 主线程 while(true)");
 
-    Log.addLog("agent v" + cfg.version + " 启动 | 设备 " + deviceInfo().model
-               + " | 间隔 " + (cfg.poll_interval_minutes || 2) + " 分钟");
-
-    // 首次运行登记开机自启（借鉴大肥鱼 setup_boot.js）
-    try {
-        var setupSrc = files.read(DIR + "/setup_boot.js");
-        (function () { eval(setupSrc); })();
-    } catch (e) { Log.err("开机登记失败（不阻断主循环）", e); }
-
-    var state = Ticket.load();
+    var state = loadState();
     var seq = 0;
-    var timer = null;
-    var currentMinutes = cfg.poll_interval_minutes || 2;
+    var minutes = CFG.poll_interval_minutes || 2;
+    var ms = Math.max(1, minutes) * 60 * 1000;
 
-    /** v2.1：清掉旧定时器重排。我在 manifest 里写多少分钟，它就按多少分钟抓。 */
-    function arm(minutes) {
-        currentMinutes = Math.max(1, minutes);
-        cfg.poll_interval_minutes = currentMinutes;   // 心跳里也反映真实频率
-        var ms = currentMinutes * 60 * 1000;
-        try { if (timer) clearInterval(timer); } catch (e) {}
-        try { timer = setInterval(tick, ms); }
-        catch (e) { Log.err("setInterval 不可用", e); }
-        return ms;
-    }
-
-    function tick() {
+    while (true) {
         seq++;
         var m = null;
-        try { m = round(cfg, state, seq); }
+        try { m = round(CFG, state, seq); }
         catch (e) {
-            Log.err("第 " + seq + " 轮异常", e);
-            try { heartbeat(cfg, { error: String(e.message || e) }); } catch (x) {}
+            addLog("第 " + seq + " 轮异常: " + String(e.message || e), "E");
+            try { heartbeat(CFG, { error: String(e.message || e) }); } catch (x) {}
+            try {
+                putJson(CFG, "results/agent-fatal-" + Date.now() + ".json", {
+                    kind: "agent_round_fatal", at: new Date().toISOString(),
+                    error: String(e.message || e),
+                    stack: String(e.stack || "").slice(0, 4000),
+                    device: deviceInfo()
+                }, "agent: round fatal");
+            } catch (x) {}
         }
         if (m && typeof m.poll_interval_minutes === "number"
-                && m.poll_interval_minutes !== currentMinutes) {
-            arm(m.poll_interval_minutes);
-            Log.addLog("轮询间隔按我下发的指令改为 " + currentMinutes + " 分钟");
+                && m.poll_interval_minutes !== minutes) {
+            minutes = Math.max(1, m.poll_interval_minutes);
+            ms = minutes * 60 * 1000;
+            addLog("轮询间隔改为 " + minutes + " 分钟");
         }
+        java.lang.Thread.sleep(ms);
     }
-
-    tick();   // 启动立刻抓一次
-    var intervalMs = arm(currentMinutes);   // 主保险：常驻循环
-
-    // 双保险：宿主 tasks 模块排下一次（进程被杀也能被系统闹钟拉起）
-    try {
-        if (typeof tasks !== "undefined" && tasks.addDisposableTask) {
-            tasks.addDisposableTask({ path: DIR + "/agent.js", delay: intervalMs });
-        }
-    } catch (e) { Log.addLog("tasks 模块不可用，仅靠常驻循环", "W"); }
-
-    Log.addLog("常驻就绪，等待下一轮（间隔 " + currentMinutes + " 分钟，可由我远程改）");
 }
 
-try { main(); }
-catch (e) {
-    Log.err("agent 启动级异常", e);
-    // v2.3：以前这里只写本地日志，我永远看不到 → 现在把堆栈写回仓
+try {
+    main();
+} catch (e) {
+    var em = String(e && e.message ? e.message : e);
+    addLog("agent 顶层异常: " + em, "E");
     try {
-        var __fatalCfg = __CFG || __BOOT_CFG;
-        if (__fatalCfg) Relay.putJson(__fatalCfg, "results/agent-fatal-" + Date.now() + ".json", {
-            kind: "agent_fatal", at: new Date().toISOString(),
-            runtime: "autojs6-rhino", device: deviceInfo(),
-            error: String(e && e.message ? e.message : e),
-            stack: String((e && e.stack) || "").slice(0, 4000),
-            note: "脚本已启动但 main() 抛异常，按 stack 定位"
-        }, "agent: fatal");
-    } catch (x) {
-        // Relay 可能在加载阶段就崩了（lib/*.js 在 Rhino 里不兼容），
-        // 此时只有裸信标的 put 还能把堆栈写回仓。
-        try {
-            if (__BOOT_PUT) __BOOT_PUT("agent_fatal_top", {
-                error: String(e && e.message ? e.message : e),
-                stack: String((e && e.stack) || "").slice(0, 3000),
-                note: "崩在文件顶层（lib 加载或 main() 之前），按 stack 定位"
-            });
-        } catch (y) {}
-    }
+        putJson(CFG, "results/agent-fatal-top-" + Date.now() + ".json", {
+            kind: "agent_fatal_top", at: new Date().toISOString(),
+            error: em, stack: String((e && e.stack) || "").slice(0, 4000),
+            device: deviceInfo(),
+            note: "崩在 main() 或主循环；按 stack 改 agent.js"
+        }, "agent: fatal top");
+    } catch (x) {}
+    try { toast("赛博助手异常: " + em); } catch (x) {}
 }

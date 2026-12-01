@@ -54,6 +54,8 @@ def main():
             for f in os.listdir(jd) if f.endswith(".java")}
     alljava = "".join(java.values())
     agent_src = open(assets + "/agent.js", encoding="utf-8").read()
+    # 只扫代码行：注释里为了说明根因会提到 http.put / setInterval / globalThis 等字面词
+    agent_code = "\n".join(l.split("//")[0] for l in agent_src.splitlines())
     logjs = open(assets + "/lib/log.js", encoding="utf-8").read()
     cfgjs = open(assets + "/config.json", encoding="utf-8").read()
 
@@ -62,12 +64,12 @@ def main():
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.4", 'versionName = "2.4"' in g),
+        ("versionName 2.5", 'versionName = "2.5"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in
          open(UP + "/" + FILES[3], encoding="utf-8").read()),
-        ("7 个 Java 自启/日志/上报类", len(java) == 7),
+        ("8 个 Java 自启/日志/上报/直启类", len(java) == 8),
         ("BootService 用 ShortcutActivity+path", "ShortcutActivity" in java.get("BootService.java", "")
                                                     and 'putExtra("path"' in java.get("BootService.java", "")),
         ("三次重试节奏（v2.3 缩短）", "3000, 12000, 30000" in java.get("BootService.java", "")),
@@ -97,22 +99,21 @@ def main():
          open(assets + "/agent.js", encoding="utf-8").read()),
         ("agent 回执四阶段", all(k in open(assets + "/agent.js", encoding="utf-8").read()
                                 for k in ['"ack"', '"running"', '"done"', '"fail"'])),
-        ("agent 不接服务器", not re.search(r"ntfy|webhook|HttpServer|ServerSocket",
-                                          open(assets + "/agent.js", encoding="utf-8").read(),
-                                          re.I)),
+        ("agent 不接服务器（只扫代码）", not re.search(r"ntfy|webhook|HttpServer|ServerSocket",
+                                          agent_code, re.I)),
         ("v2.1 Java 日志镜像到公共目录", "MIRROR_DIR" in java.get("AppLogStore.java", "")
                                         and "app-" in java.get("AppLogStore.java", "")),
         ("v2.1 开机不覆盖用户 PAT", "mergeConfig" in java.get("BootService.java", "")),
         ("v2.1 log.js 支持枚举源+增量", "function sources" in logjs and "function readSince" in logjs),
         ("v2.3 Rhino 兼容：不再用 globalThis", "globalThis." not in agent_src),
         ("v2.3 用 new Function 显式注入运行时", "new Function(\"cfg\", \"Relay\"" in agent_src),
-        ("v2.3 agent 启动即写信标", "agent_start" in agent_src
-                                    and "agent-start-" in agent_src),
+        ("v2.5 agent 第一行裸信标", "agent_boot" in agent_code
+                                    and agent_code.find("agent_boot") < agent_code.find("function main")),
         ("v2.3 本地锁防双实例", "function lockFresh" in agent_src
                                 and "function touchLock" in agent_src),
         ("v2.3 fatal 异常写回仓", "agent_fatal" in agent_src),
-        ("v2.1 轮询频率由我下发指令控制", "function arm(" in agent_src
-                                        and "poll_interval_minutes" in agent_src),
+        ("v2.5 轮询频率由我下发指令控制（主循环内动态改）", "m.poll_interval_minutes" in agent_code
+                                        and "poll_interval_minutes" in agent_code),
         ("默认 2 分钟", '"poll_interval_minutes": 2' in cfgjs),
         ("v2.1 pull_logs 已编进包", os.path.isfile(assets + "/pull_logs.js")),
         ("v2.1 pull_logs 按 HEAD 读上行游标", "latestCommit" in
@@ -125,24 +126,42 @@ def main():
          java.get("FirstRun.java", "")),
         ("v2.2 FirstRun token 形状放宽", "github_pat_" in
          java.get("FirstRun.java", "")),
-        ("v2.3 FirstRun 在前台直接拉起脚本", "launchFromActivity" in
-         java.get("FirstRun.java", "") and "startActivity(i)" in
+        ("v2.5 FirstRun 前台走 DirectRunner", "launchFromActivity" in
+         java.get("FirstRun.java", "") and "DirectRunner.runAll" in
          java.get("FirstRun.java", "")),
-        ("v2.3 BootService 不再 startActivity 拉 agent",
-         'Class.forName("org.autojs.autojs.external.ScriptIntents")' in
-         java.get("BootService.java", "")
-         and 'getMethod("handleIntent"' in java.get("BootService.java", "")),
+        ("v2.5 BootService 不再自己赌 handleIntent",
+         "DirectRunner.runAll" in java.get("BootService.java", "")
+         and 'getMethod("handleIntent"' in java.get("DirectRunner.java", "")),
         ("v2.3 Java 层每步上报", "Report.event" in java.get("BootService.java", "")
                               and os.path.isfile(jd + "/Report.java")
                               and "device_online" in java.get("FirstRun.java", "")),
-        ("v2.4 裸引导信标（不依赖 lib 的 Java HTTP）", "agent_boot" in agent_src
-                            and "java.net.URL" in agent_src
-                            and "java.util.Base64" in agent_src
-                            and "__BOOT_PUT" in agent_src),
-        ("v2.4 lib 加载失败也写 stack 回仓", "agent_fatal_top" in agent_src
-                            and "stage: \"lib-load\"" in agent_src),
-        ("v2.4 prepareLaunch 静默 null 诊断", "prepare_launch" in java.get("BootService.java", "")
-                            and "is_null" in java.get("BootService.java", "")),
+        ("v2.5 agent 单文件 Rhino ES5（不 eval 加载 lib）", "eval(readJS" not in agent_code
+                            and "globalThis" not in agent_code
+                            and "module.exports" not in agent_code),
+        ("v2.5 不用 http.put / http.get（AutoJs6 无 put）", "http.put(" not in agent_code
+                            and "http.get(" not in agent_code),
+        ("v2.5 HTTP 全用 java.net.URL.openConnection", "java.net.URL(" in agent_src
+                            and "openConnection()" in agent_src),
+        ("v2.5 不用 setInterval（后台上下文不执行）", "setInterval(" not in agent_code
+                            and "clearInterval(" not in agent_code),
+        ("v2.5 主循环 while(true)+java.lang.Thread.sleep", "while (true)" in agent_src
+                            and "java.lang.Thread.sleep" in agent_src),
+        ("v2.5 第一行裸信标 agent_boot", agent_src.find("agent_boot") < agent_src.find("function main")),
+        ("v2.5 DirectRunner 反射上游 Scripts.run", "getMethod(\"run\", Context.class, sf)" in
+                            java.get("DirectRunner.java", "")),
+        ("v2.5 DirectRunner 三条路径全试", all(k in java.get("DirectRunner.java", "")
+                            for k in ["direct_run_scripts", "direct_run_intents", "direct_run_activity"])),
+        ("v2.5 FirstRun 走 DirectRunner", "DirectRunner.runAll" in java.get("FirstRun.java", "")),
+        ("v2.5 BootService 走 DirectRunner", "DirectRunner.runAll" in java.get("BootService.java", "")),
+        ("v2.5 裸引导信标（纯 Java HTTP，不依赖任何 lib）", "agent_boot" in agent_code
+                            and "java.net.URL(" in agent_code
+                            and "java.util.Base64" in agent_code
+                            and "function beacon(" in agent_code),
+        ("v2.5 顶层异常把 stack 写回仓", "agent_fatal_top" in agent_code
+                            and "String(e.stack" in agent_code),
+        ("v2.5 启动层绕开 prepareLaunch/PathChecker", "prepareLaunch" in
+         java.get("DirectRunner.java", "") and "Scripts.run" in
+         java.get("DirectRunner.java", "")),
         ("v2.4 上报 MANAGE_EXTERNAL_STORAGE", "isExternalStorageManager" in java.get("FirstRun.java", "")
                             and "all_files_access" in java.get("FirstRun.java", "")),
         ("v2.3-buildfix Report 提供 kv 重载", "Object... kv" in
@@ -156,9 +175,8 @@ def main():
             for f in ("BootService.java", "FirstRun.java")
             for i, l in enumerate(java[f].splitlines())
             if "Report.event(" in l)),
-        ("v2.2 agent token 形状放宽", "github_pat_" in agent_src
-                                     and "ghp_" in agent_src),
-        ("v2.2 agent 失败给出可诊断错误", "前缀=" in agent_src),
+        ("v2.5 任务脚本注入运行时", 'new Function("cfg", "Relay", "task", "out"' in agent_code),
+        ("v2.5 按 sha256 校验指令再执行", "sha256Hex(src) !== task.sha256" in agent_code),
         ("凭证未编进源码", not re.search(r"(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}",
                                        g + mk + x + alljava + agent_src + logjs + cfgjs)),
         ("keystore", os.path.isfile(UP + "/cyberhand.jks")),

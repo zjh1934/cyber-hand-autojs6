@@ -265,6 +265,88 @@ v2.2 起模拟器所有写入隔离到 `sim/` 前缀，真机分区只留真机�
 `build-app 46589574880` **success**，`test-matrix 46589574843` **success**，静态断言 52/52。
 唯一 Release `v2.3` / `CyberHand-v2.3.apk` 38,059,750 B；`dist` 直链实测 `200 application/octet-stream` + `PK\x03\x04`；订阅 `feed-v5.json` 实测返回 2.3。
 
+## 六·补 5 / v2.4：真机装了 v2.3，Java 层全通，脚本引擎仍静默
+
+用户覆盖装 v2.3 后，私有仓出现**真机 v2.3 的完整 Java 层链路**：
+- `device-online` `app_version=2.3` / Xiaomi 24117RK2CC / Android 17 (API 37) / token 有效
+- `boot_start`：`agent.js` 12457 B、`lib/*.js` 三个、`config.json` 440 B、`pull_logs.js` 全在 `/sdcard/CyberHand`
+- `launch_direct_ok`：`ScriptIntents.handleIntent` 反射发出成功、`can_draw_overlays=true`
+- `launch_activity_ok`：Activity 前台 ShortcutActivity 发出成功
+
+**但发下 `relay-probe-001`（最小写回指令）后 2 分钟：`receipts/ state/ logs/ shots/` 全空，
+`agent-start` / `agent-fatal` 信标一条没有。** 即：Java 层通了，**脚本引擎没产生任何执行证据**。
+
+**读上游源码定位到的静默断点**（不是猜）：
+`ScriptIntents.prepareLaunch()` 里 `path != null && PathChecker(context).checkAndToastError(path)`
+不过就走 `else -> null`；`handleIntent()` 用 `prepareLaunch(...)?.let { ... }` —— **返回 null 时
+什么都不做、不抛异常、不写日志**。而 `PathChecker.checkWithStoragePermission()` 在
+`context is Activity` 且 Android 11+ 时检查 `Environment.isExternalStorageManager()`（「所有文件访问权限」）。
+真机 `read_external_storage=false`，很可能这项也没开 → Activity 路径必被静默拒。
+Service 路径不检查权限，但 `Scripts.executeLaunch` 在后台上下文可能同样静默失败。
+
+**v2.4 的修法（诊断优先，不再猜）**
+| 改动 | 作用 |
+|---|---|
+| `agent.js` 顶部**裸引导信标** | 纯 Rhino + `java.net.URL` / `java.util.Base64`，不依赖任何 lib；一执行就写 `results/agent_boot-*.json`。有它 = 引擎真跑了 |
+| lib 加载 try/catch | 崩在 `eval(relay.js/log.js/ticket.js)` 时用裸信道写 `agent_fatal_top` 带 stack |
+| `BootService` 反射调 `prepareLaunch` | 把 `is_null` 写回仓，直接确认是不是上游静默拒绝 |
+| `FirstRun` 上报 `all_files_access` | `Environment.isExternalStorageManager()` 状态，我一眼看到要不要让用户开权限 |
+
+**结论口径**：链路 1–3 步（APP 上线 / overlay / 启动请求）通；第 4 步「脚本引擎执行」**未证实**。
+在 `agent_boot` 或 `prepare_launch` 回执出现前，不能说「我能控制这台手机」。
+
+### 一旦打通，能力边界是什么（用户问「能不能做任何事」）
+
+架构上**我下发的就是任意 JS，在 AutoJs6 引擎里执行**，所以：
+- **能拿**：相册/截图、剪贴板、通知、本地文件、设备信息、前台 App、控件树、
+  APP 日志、网络可达的公开数据 —— 全部可写回 `results/`，我 `read_relay.py` 读到
+- **能做**：点击/滑动/输入、启动 App、发通知、读写文件、HTTP 请求、定时循环
+- **上行是开放集合**：`Relay.putJson` 写什么我读什么，不用为每种数据改 APK
+
+边界（不是我贴的禁令，是系统与事实）：
+- 系统权限必须你在系统设置里授：无障碍、所有文件访问、截屏授权、通知读取等；
+  **不授权 = 对应 API 返回空/异常**，我不绕权限、不破验证码、不碰支付验证页
+- 数据只回流到你自己的私有仓，token 只存手机本机
+- 发号施令在你：我按你这句话下发任务，不做隐蔽驻留
+
+## 六·补 6 / v2.5：真凶确认并修好（读上游 + 借鉴真机跑过的二开）
+
+**先纠正上一轮的错误**：我让用户去开「所有文件访问权限」，理由是猜 `PathChecker` 返回 null。
+读上游源码后确认 —— `PathChecker.checkWithStoragePermission()` 只在 **`context is Activity`** 且
+Android 11+ 时检查 `Environment.isExternalStorageManager()`；我走的是 **Service 上下文**，
+根本不查权限，只 `new File(path).exists()`。所以那个判断是错的，不需要用户开任何权限。
+
+**真机 v2.3/v2.4 的完整现象**：Java 层 1–3 步全通（device-online / boot_start /
+launch_direct_ok / launch_activity_ok，v2.3 反复打开三次都有），但发下 `relay-probe-001`
+后 `receipts / state / logs / shots` 全空，连 `agent-start` 都没有。
+
+**读到的三处真实原因**（不是猜）：
+1. 上游 `ScriptIntents.handleIntent` = `prepareLaunch(context, intent)?.let { Scripts.executeLaunch(...) }`。
+   `Scripts.executeLaunch` 内部 `try { ... } catch { printStackTrace(); showToast(); null }` ——
+   **异常全被吞**，Android 11+ 后台 toast 不显示，调用方拿到「没抛异常」却不知道脚本没跑。
+   所以 `launch_direct_ok` 只证明反射调用返回了，不证明执行。
+2. 我的 `v2/js/lib/relay.js` 用 `http.put(url, body, opt)`。**AutoJs6 的 http 模块没有 put**
+   （只有 get/post/postJson/request），一回执就 TypeError；所有上报都走它 → 零证据。
+3. 主循环用 `setInterval(tick, ms)`。大肥鱼 `autox/agent.js` 第 3186 行原话：
+   「开机广播上下文里 setInterval / threads.start 可能不执行，Java 线程可以稳定跑」，
+   它用 `while(true) + java.lang.Thread.sleep()`，周期任务全在脚本主线程。
+   另外我 `eval()` 加载三个 lib，lib 尾部 `globalThis / module.exports / 严格模式 this` 在 Rhino 里都不稳；
+   大肥鱼是**单文件 ES5**（注释明确写「避免 async/await、模板字符串、箭头函数」）。
+
+**v2.5 的改法**
+
+| 层 | 改动 |
+|---|---|
+| `agent.js` | 重写成单文件 Rhino ES5；HTTP 全用 `java.net.URL.openConnection()`（GET/PUT 自己写，Base64 用 `java.util.Base64`）；不用 `http.*` / `eval` 加载 / `globalThis` / `const` / `let` / 箭头 / 模板串；主循环 `while(true) + java.lang.Thread.sleep()`；第一行 `agent_boot` 裸信标 |
+| `DirectRunner.java`（新增） | 反射上游公开 `@JvmStatic Scripts.run(Context, ScriptFile)` —— 内部自己 `createPersistedPathLaunch + executeLaunch`，**不经过 prepareLaunch / PathChecker / Intent 形状 / 任何权限检查**；再加 `ScriptIntents.handleIntent` 与 `ShortcutActivity` 两条兜底，三条全试，结果写 `results/direct_run_*` |
+| `FirstRun` / `BootService` | 都改调 `DirectRunner.runAll(...)`；用户打开 APP 的前台时机三条路径最可能全生效 |
+| 任务执行 | `new Function` 注入 `cfg / Relay / task / out`；`Relay` 现在是本文件内的 Java HTTP 封装；按 sha256 校验后执行；四阶段回执 / 心跳 / 日志回流全部用 Java HTTP |
+
+**判据统一**：`results/agent_boot-*` 出现 = 脚本引擎真的执行了；随后 `receipts/relay-probe-001.json`
+= 我下发的指令被真机执行并回写。在它出现前不说「通了」。
+
+**不需要用户做的事**：不开权限、不点运行、不导出日志。覆盖装 v2.5、打开一次 APP 即可。
+
 ## 七、保活（本阶段不做）
 
 开机广播 / `IntentTaskDatabase` / JobScheduler 看门狗 / 前台服务都已在 v2 里编进包，
