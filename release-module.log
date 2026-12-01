@@ -1,0 +1,28 @@
+=== 模块结构 ===
+  ok   字段 module
+  ok   字段 kind
+  ok   字段 owner
+  ok   字段 readers
+  ok   字段 latest_page
+  ok   字段 api_latest
+  ok   字段 mirror
+  ok   字段 card_md
+  ok   字段 feed
+  ok   字段 dist_apk_pattern
+  ok   字段 resolve
+  ok   字段 known
+  ok   字段 card_template
+  ok   字段 device_script
+  ok   字段 auto_update
+  ok   module 名
+  ok   只有我写
+  ok   设备/用户可读
+
+=== 固定入口（存一次就够）===
+  ok   latest_page 永远指向 /releases/latest
+  ok   api_latest 是 releases/latest
+  ok   resolve.online 用 api_latest
+  ok   明确写了 never_hardcode
+
+=== 快照与模块一致 ===
+  FAIL known.tag == 快照
