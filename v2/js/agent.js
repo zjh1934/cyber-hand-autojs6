@@ -52,13 +52,15 @@ function javaHttp(method, url, token, bodyText, rawAccept) {
     catch (e) { try { stream = conn.getErrorStream(); } catch (x) { stream = null; } }
     var text = "";
     if (stream) {
-        var br = new java.io.BufferedReader(
-            new java.io.InputStreamReader(stream, "UTF-8"));
-        var sb = new java.lang.StringBuilder();
-        var line;
-        while ((line = br.readLine()) != null) sb.append(line).append("\n");
-        try { br.close(); } catch (x) {}
-        text = String(sb.toString());
+        // 必须按**原始字节**读：BufferedReader 逐行再拼 "\n" 会给内容末尾多补换行、
+        // 把 CRLF 变 LF，导致 sha256Hex(下载内容) 与 manifest 钉的值不符 →
+        // 所有指令都会被「sha256 不符」拒绝。这个坑是本地运行时自测抓出来的。
+        var bos = new java.io.ByteArrayOutputStream();
+        var buf = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, 8192);
+        var n;
+        while ((n = stream.read(buf)) != -1) bos.write(buf, 0, n);
+        text = String(new java.lang.String(bos.toByteArray(), "UTF-8"));
+        try { bos.close(); } catch (x) {}
     }
     try { conn.disconnect(); } catch (x) {}
     return { code: code, text: text };

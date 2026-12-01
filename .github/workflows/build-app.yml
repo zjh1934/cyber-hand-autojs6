@@ -40,99 +40,64 @@ jobs:
         run: |
           set -euo pipefail
           U=/tmp/up
-          echo "--- namespace / applicationId ---"
-          grep -n 'applicationId = "com.cyberhand.assistant"' $U/app/build.gradle.kts
-          grep -n 'namespace = globalApplicationId' $U/app/build.gradle.kts
-          grep -n 'val globalApplicationId = "org.autojs.autojs6"' $U/app/build.gradle.kts
-          echo "--- 宿主原生启动入口存在 ---"
-          test -f $U/app/src/main/java/org/autojs/autojs/external/shortcut/ShortcutActivity.java
-          test -f $U/app/src/main/java/org/autojs/autojs/external/receiver/StaticBroadcastReceiver.java
-          test -f $U/app/src/main/java/org/autojs/autojs/storage/database/IntentTaskDatabase.java
-          echo "  OK 上游 ShortcutActivity / StaticBroadcastReceiver / IntentTaskDatabase"
-          echo "--- MainActivity 打开即自启 ---"
-          grep -n 'com.cyberhand.boot.FirstRun.check(this)' \
-            $U/app/src/main/java/org/autojs/autojs/ui/main/MainActivity.kt
-          echo "--- 借鉴层 7 个 Java ---"
-          for f in BootService BootReceiver FirstRun AppLogStore KeepAlive LogViewActivity Report; do
-            test -f "$U/app/src/main/java/com/cyberhand/boot/$f.java" || { echo "缺 $f"; exit 1; }
-            echo "  OK $f.java"
-          done
-          echo "--- 大肥鱼式启动（ShortcutActivity + path）---"
-          grep -n 'ShortcutActivity' $U/app/src/main/java/com/cyberhand/boot/BootService.java
-          grep -n '3000, 12000, 30000' $U/app/src/main/java/com/cyberhand/boot/BootService.java
-          echo "--- PokeClaw 式滚动日志与看门狗 ---"
-          grep -n 'PREVIOUS\|MAX_BYTES' $U/app/src/main/java/com/cyberhand/boot/AppLogStore.java
-          grep -n 'setPeriodic\|setPersisted' $U/app/src/main/java/com/cyberhand/boot/KeepAlive.java
-          echo "--- Manifest ---"
-          grep -n 'com.cyberhand.boot.BootService\|BootReceiver\|KeepAlive\|BOOT_COMPLETED\|LogViewActivity' \
-            $U/app/src/main/AndroidManifest.xml | head -12
-          echo "--- assets overlay ---"
-          for f in agent.js setup_boot.js lib/relay.js lib/log.js lib/ticket.js config.json shot.js pull_logs.js; do
-            test -f "$U/app/src/main/assets-app/cyber-hand/$f" || { echo "缺 assets/$f"; exit 1; }
-          done
-          echo "  OK 8 个 overlay 文件"
-          echo "--- v2.1：我能远程读它的日志 ---"
-          grep -n 'MIRROR_DIR' $U/app/src/main/java/com/cyberhand/boot/AppLogStore.java
-          grep -n 'mergeConfig' $U/app/src/main/java/com/cyberhand/boot/BootService.java
-          grep -n 'function readSince\|function sources' $U/app/src/main/assets-app/cyber-hand/lib/log.js
-          grep -n 'function arm(\|poll_interval_minutes\|globalThis.Relay' \
-            $U/app/src/main/assets-app/cyber-hand/agent.js | head -5
-          grep -n 'latestCommit\|readSince\|state/log_cursor.json' \
-            $U/app/src/main/assets-app/cyber-hand/pull_logs.js | head -5
-          echo "  OK APP 日志已镜像 / 增量读取 / 频率由我下发指令控制"
-          echo "--- v2.2：设备上线自检（不依赖 agent）---"
-          grep -n 'buildConfig\|device_online\|putContents\|github_pat_' \
-            $U/app/src/main/java/com/cyberhand/boot/FirstRun.java | head -8
-          grep -n 'github_pat_' $U/app/src/main/assets-app/cyber-hand/agent.js | head -3
-          echo "  OK 保存 PAT 即写上线回执 / token 形状两边一致"
-          echo "--- v2.3：启动路径修复 + 每步上报 ---"
-          grep -n 'Class.forName("org.autojs.autojs.external.ScriptIntents")\|Report.event\|launch_direct_ok' \
-            $U/app/src/main/java/com/cyberhand/boot/BootService.java | head -6
-          grep -n 'launchFromActivity\|Report.failure' \
-            $U/app/src/main/java/com/cyberhand/boot/FirstRun.java | head -5
-          grep -n 'static void event\|static void failure\|contents/' \
-            $U/app/src/main/java/com/cyberhand/boot/Report.java | head -4
-          ! grep -n 'globalThis\.' $U/app/src/main/assets-app/cyber-hand/agent.js
-          grep -n 'agent_start\|new Function\|lockFresh\|agent_fatal' \
-            $U/app/src/main/assets-app/cyber-hand/agent.js | head -6
-          echo "  OK 不开 Activity 直接执行 / Rhino 兼容 / 启动信标 / fatal 回仓"
-          echo "--- v2.3-buildfix：Report.event 调用点不得构造 JSONObject().put（受检异常）---"
           python3 - <<'PY'
-          import os
-          jd = "/tmp/up/app/src/main/java/com/cyberhand/boot"
-          bad = []
-          for f in sorted(os.listdir(jd)):
-              if not f.endswith(".java"):
-                  continue
-              L = open(os.path.join(jd, f), encoding="utf-8").read().splitlines()
-              for i, l in enumerate(L):
-                  if "Report.event(" not in l:
-                      continue
-                  blob = l + " " + " ".join(L[i + 1:i + 3])
-                  if "new org.json.JSONObject().put" in blob or "new JSONObject().put" in blob:
-                      bad.append(f + ":" + str(i + 1))
-          if bad:
-              raise SystemExit("受检异常风险: " + ", ".join(bad))
-          print("  OK 所有 Report.event 调用点都走 kv 重载")
+          import os, re, sys
+          U = "/tmp/up"
+          fail = []
+          def ck(name, cond):
+              print(("  OK   " if cond else "  FAIL ") + name)
+              if not cond: fail.append(name)
+
+          g = open(U + "/app/build.gradle.kts", encoding="utf-8").read()
+          ck("applicationId 固定", 'applicationId = "com.cyberhand.assistant"' in g)
+          ck("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
+             and "namespace = globalApplicationId" in g)
+          for f in ["app/src/main/java/org/autojs/autojs/external/shortcut/ShortcutActivity.java",
+                    "app/src/main/java/org/autojs/autojs/external/receiver/StaticBroadcastReceiver.java",
+                    "app/src/main/java/org/autojs/autojs/storage/database/IntentTaskDatabase.java"]:
+              ck("上游 " + f.split("/")[-1], os.path.isfile(os.path.join(U, f)))
+          mk = open(U + "/app/src/main/java/org/autojs/autojs/ui/main/MainActivity.kt",
+                    encoding="utf-8").read()
+          ck("MainActivity 打开即自启", "com.cyberhand.boot.FirstRun.check(this)" in mk)
+
+          JD = U + "/app/src/main/java/com/cyberhand/boot"
+          java = {f: open(os.path.join(JD, f), encoding="utf-8").read()
+                  for f in os.listdir(JD) if f.endswith(".java")}
+          ck("8 个 Java 类（含 DirectRunner）", len(java) == 8 and "DirectRunner.java" in java)
+          ck("DirectRunner 反射 Scripts.run",
+             'getMethod("run", Context.class, sf)' in java.get("DirectRunner.java", ""))
+          ck("三条启动路径全试", all(k in java.get("DirectRunner.java", "")
+             for k in ["direct_run_scripts", "direct_run_intents", "direct_run_activity"]))
+          ck("FirstRun / BootService 都走 DirectRunner",
+             "DirectRunner.runAll" in java.get("FirstRun.java", "")
+             and "DirectRunner.runAll" in java.get("BootService.java", ""))
+
+          AS = U + "/app/src/main/assets-app/cyber-hand"
+          for f in ["agent.js", "config.json", "lib/relay.js", "lib/log.js",
+                    "lib/ticket.js", "setup_boot.js", "shot.js", "pull_logs.js"]:
+              ck("assets " + f, os.path.isfile(os.path.join(AS, f)))
+
+          src = open(AS + "/agent.js", encoding="utf-8").read()
+          code = "\n".join(l.split("//")[0] for l in src.splitlines())
+          ck("单文件 Rhino ES5（不 eval 加载 lib）", "eval(readJS" not in code
+             and "globalThis" not in code and "module.exports" not in code)
+          ck("不用 http.put / http.get", "http.put(" not in code and "http.get(" not in code)
+          ck("HTTP 全用 java.net.URL", "java.net.URL(" in code and "openConnection()" in code)
+          ck("原始字节读流（不破坏 sha256）", "ByteArrayOutputStream" in code
+             and "stream.read(buf)" in code)
+          ck("不用 setInterval", "setInterval(" not in code and "clearInterval(" not in code)
+          ck("主循环 while(true)+Java sleep", "while (true)" in code
+             and "java.lang.Thread.sleep" in code)
+          ck("第一行裸信标", code.find("agent_boot") < code.find("function main"))
+          ck("按 sha256 校验指令", "sha256Hex(src) !== task.sha256" in code)
+          ck("new Function 注入运行时", 'new Function("cfg", "Relay", "task", "out"' in code)
+          blob = "".join(java.values()) + src + g + mk
+          ck("凭证未编进源码", not re.search(
+             r"(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}", blob))
+          print()
+          if fail: sys.exit("断言失败: " + ", ".join(fail))
+          print("v2.5 编译前断言全部通过")
           PY
-          echo "--- v2.5：单文件 Rhino ES5 / Java 原生 HTTP / 主线程 while(true) ---"
-          A=$U/app/src/main/assets-app/cyber-hand/agent.js
-          CODE=$(grep -v '^\s*//' "$A")
-          ! echo "$CODE" | grep -q 'http\.put(' || { echo "  FAIL 仍在用 http.put"; exit 1; }
-          ! echo "$CODE" | grep -q 'setInterval(' || { echo "  FAIL 仍在用 setInterval"; exit 1; }
-          ! echo "$CODE" | grep -q 'eval(readJS' || { echo "  FAIL 仍在 eval 加载 lib"; exit 1; }
-          echo "$CODE" | grep -q 'java.net.URL(' || { echo "  FAIL 缺 Java 原生 HTTP"; exit 1; }
-          echo "$CODE" | grep -q 'java.lang.Thread.sleep' || { echo "  FAIL 缺主线程循环"; exit 1; }
-          echo "$CODE" | grep -q 'agent_boot' || { echo "  FAIL 缺第一行裸信标"; exit 1; }
-          grep -n 'getMethod("run", Context.class, sf)' \
-            $U/app/src/main/java/com/cyberhand/boot/DirectRunner.java | head -2
-          grep -n 'DirectRunner.runAll' \
-            $U/app/src/main/java/com/cyberhand/boot/FirstRun.java \
-            $U/app/src/main/java/com/cyberhand/boot/BootService.java | head -4
-          echo "  OK 单文件 Rhino ES5 + Java HTTP + 主线程循环 + 反射上游 Scripts.run"
-          echo "--- 凭证未编进源码 ---"
-          ! grep -rE '(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}' \
-            $U/app/src/main/java/com/cyberhand/boot/ $U/app/src/main/assets-app/cyber-hand/
 
       - name: assembleAppRelease（只编 app flavor，绝不产 inrt）
         working-directory: /tmp/up

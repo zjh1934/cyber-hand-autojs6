@@ -14,7 +14,7 @@
   "api_releases": "https://api.github.com/repos/zjh1934/cyber-hand-autojs6/releases",
   "mirror": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/latest-release.json",
   "card_md": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/release-latest.md",
-  "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v6.json",
+  "feed": "https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v7.json",
   "dist_apk_pattern": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v{version}.apk",
   "resolve": {
     "online": "GET api_latest -> tag_name / published_at / assets[].{name,size,digest,browser_download_url}；html_url 即 Release 页",
@@ -23,15 +23,15 @@
     "never_hardcode": "发新版不改本文件，只改公开仓 latest-release.json / release-latest.md"
   },
   "known": {
-    "tag": "v2.3",
-    "version": "2.3",
-    "published_at": "2026-12-01T06:35:18Z",
-    "release_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3",
-    "apk_name": "CyberHand-v2.3.apk",
-    "apk_size": 38059750,
-    "apk_sha256": "3dfd30350d164cd1bc66e8e1d955ea614180097d48beb7b2fc388e11df14e047",
-    "apk_download": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.3/CyberHand-v2.3.apk",
-    "apk_direct": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
+    "tag": "v2.4",
+    "version": "2.4",
+    "published_at": "2026-12-01T07:54:10Z",
+    "release_page": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.4",
+    "apk_name": "CyberHand-v2.4.apk",
+    "apk_size": 38055654,
+    "apk_sha256": "00974d5ed0d325f2e86bbf51715623dd1b1554bb2cc93f29c3975071c31f52b2",
+    "apk_download": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.4/CyberHand-v2.4.apk",
+    "apk_direct": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.4.apk",
     "package": "com.cyberhand.assistant",
     "signing": "cyberhand.jks（仓内固定，覆盖安装不卸载）",
     "abi": [
