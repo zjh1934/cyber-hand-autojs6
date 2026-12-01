@@ -86,7 +86,6 @@ function runTask(cfg, task, state) {
     Log.addLog("开始 " + task.task_id + " (" + task.desc + ")");
 
     var ok = false, error = "", stack = "", output = [];
-    var oldLog = null;
     try {
         var name = task.path.substring(task.path.lastIndexOf("/") + 1);
         var src = Relay.getFile(cfg, task.commit, "commands/scripts/" + name);
@@ -97,23 +96,19 @@ function runTask(cfg, task, state) {
         if (!files.exists(DIR + "/scripts")) files.mkdir(DIR + "/scripts");
         files.write(local, src);
 
-        // 捕获任务脚本里的 log()/toast()
-        try {
-            if (typeof log !== "undefined") oldLog = log;
-            globalThis.log = function (s) { output.push(String(s)); Log.addLog("[task] " + s); };
-        } catch (e) {}
-
-        var __task = task, __cfg = cfg, __Relay = Relay, __Log = Log;
         var out = function (s) { output.push(String(s)); Log.addLog("[task] " + s); };
-        // 任务脚本直接 eval，AutoJs6 全部 API（选择器/截图/无障碍/悬浮窗）都可用
-        (function () { eval(src); })();
+
+        // v2.3 Rhino 兼容：不再用 globalThis（部分 Rhino 版本没有，v2.2 很可能就崩在这）。
+        // 用 new Function 显式注入运行时；脚本里照样能访问 AutoJs6 的
+        // files / device / context / android / java 等全局 API。
+        var fn = new Function("cfg", "Relay", "Log", "Ticket",
+                              "task", "out", "__RUNTIME__", src);
+        fn(cfg, Relay, Log, Ticket, task, out, "autojs6-rhino");
         ok = true;
     } catch (e) {
         error = String(e && e.message ? e.message : e);
         try { stack = String(e.stack || ""); } catch (x) {}
         Log.err("任务失败 " + task.task_id, e);
-    } finally {
-        try { if (oldLog) globalThis.log = oldLog; } catch (e) {}
     }
 
     var dur = Date.now() - t0;
@@ -172,23 +167,56 @@ function round(cfg, state, seq) {
     Log.syncToRelay(cfg, Relay);
     Log.rotate();
     heartbeat(cfg, {});
+    touchLock();       // v2.3：常驻实例持续刷新锁，阻止 Activity/Service 双拉起产生第二个实例
     Log.addLog("第 " + seq + " 轮结束");
     return manifest;   // v2.1：manifest 可带 poll_interval_minutes，由我远程改抓取频率
 }
 
+var LOCK = DIR + "/agent.lock";
+var __CFG = null;   // 供最外层 catch 写 fatal 回执
+
+/** 本地锁：Activity 与 Service 双路径都会拉起 agent，只让一个实例常驻。 */
+function lockFresh() {
+    try {
+        if (!files.exists(LOCK)) return false;
+        return (Date.now() - new java.io.File(LOCK).lastModified()) < 90000;
+    } catch (e) { return false; }
+}
+function touchLock() {
+    try { files.write(LOCK, String(Date.now())); } catch (e) {}
+}
+
 function main() {
     var cfg;
-    try { cfg = loadCfg(); }
+    try { cfg = loadCfg(); __CFG = cfg; }
     catch (e) {
         try { toast("赛博助手：先在 /sdcard/CyberHand/config.json 填 PAT"); } catch (x) {}
         Log.err("配置读取失败", e);
         return;
     }
-    // v2.1：把运行时显式挂成全局，任务脚本里 cfg / Relay / Log / Ticket 百分百拿得到
+
+    // v2.3 关键：agent 一被拉起就写「启动信标」到仓库。
+    // 以前 loadCfg 之后任何一步崩掉都只写本地日志，我这边永远看不到，
+    // 分不清「脚本没被启动」还是「启动后崩了」。现在一眼定位。
     try {
-        globalThis.cfg = cfg; globalThis.Relay = Relay;
-        globalThis.Log = Log; globalThis.Ticket = Ticket;
-    } catch (e) {}
+        Relay.putJson(cfg, "results/agent-start-" + Date.now() + ".json", {
+            kind: "agent_start", at: new Date().toISOString(),
+            runtime: "autojs6-rhino", app_version: cfg.version,
+            device: deviceInfo(), cfg_keys: Object.keys(cfg || {}),
+            note: "脚本引擎已成功执行到 main()；若后续无 diag/回执，看本地日志与 fatal 回执"
+        }, "agent: start");
+    } catch (e) { Log.err("启动信标写仓失败（不阻断）", e); }
+
+    if (lockFresh()) {
+        try {
+            Relay.putJson(cfg, "results/agent-duplicate-" + Date.now() + ".json", {
+                kind: "agent_duplicate", at: new Date().toISOString(),
+                device: deviceInfo(), note: "已有实例在 90 秒内刷新过锁，本次退出"
+            }, "agent: duplicate");
+        } catch (e) {}
+        return;
+    }
+    touchLock();
 
     Log.addLog("agent v" + cfg.version + " 启动 | 设备 " + deviceInfo().model
                + " | 间隔 " + (cfg.poll_interval_minutes || 2) + " 分钟");
@@ -244,4 +272,16 @@ function main() {
 }
 
 try { main(); }
-catch (e) { Log.err("agent 启动级异常", e); }
+catch (e) {
+    Log.err("agent 启动级异常", e);
+    // v2.3：以前这里只写本地日志，我永远看不到 → 现在把堆栈写回仓
+    try {
+        if (__CFG) Relay.putJson(__CFG, "results/agent-fatal-" + Date.now() + ".json", {
+            kind: "agent_fatal", at: new Date().toISOString(),
+            runtime: "autojs6-rhino", device: deviceInfo(),
+            error: String(e && e.message ? e.message : e),
+            stack: String((e && e.stack) || "").slice(0, 4000),
+            note: "脚本已启动但 main() 抛异常，按 stack 定位"
+        }, "agent: fatal");
+    } catch (x) {}
+}

@@ -41,6 +41,7 @@ public class BootService extends Service {
     public void onCreate() {
         super.onCreate();
         AppLogStore.init(this);
+        Report.init(this);
         AppLogStore.i(TAG, "BootService.onCreate");
         createChannel();
         startForeground(NOTIFY_ID, notification("赛博助手启动中", "正在释放守护脚本"));
@@ -50,8 +51,19 @@ public class BootService extends Service {
     private void boot() {
         String path = installOverlay();
         AppLogStore.i(TAG, "overlay -> " + path);
+        try {
+            org.json.JSONObject files = new org.json.JSONObject();
+            for (String n : new String[]{"agent.js", "lib/relay.js", "lib/log.js",
+                    "lib/ticket.js", "config.json", "pull_logs.js"}) {
+                File f = new File(path, n);
+                files.put(n, new org.json.JSONObject()
+                        .put("exists", f.exists()).put("bytes", f.length()));
+            }
+            Report.event("boot_start", new org.json.JSONObject()
+                    .put("overlay_root", path).put("files", files));
+        } catch (Throwable ignored) {}
         KeepAlive.schedule(this);
-        launchWithRetry(path);
+        launchAgent(path);
     }
 
     /** assets/cyber-hand/ 递归释放到 /sdcard/CyberHand/（失败则退回 getExternalFilesDir） */
@@ -141,27 +153,41 @@ public class BootService extends Service {
         return intent;
     }
 
-    /** 大肥鱼真机验证过的重试节奏：开机后系统还没稳，立刻起大概率被拦。 */
-    private void launchWithRetry(String dir) {
-        int[] delays = {8000, 20000, 40000};
+    /**
+     * v2.3 根因修复：v2.2 在这里从**前台 Service** 调 startActivity(ShortcutActivity)。
+     * Android 10+（真机是 Android 17 / 小米）对后台启动 Activity 是**静默拒绝**，
+     * startActivity 不抛异常 → catch 永远不进 → 连 showFallback 通知都不会发，
+     * 于是「APP 上线回执有、agent 一行没跑、用户也看不到任何提示」。
+     *
+     * 现在主路径改成：直接调宿主公开的 ScriptIntents.handleIntent()，
+     * 由 AutoJs6 自己在 Service 上下文里执行脚本，**完全不开 Activity**。
+     * 每一步上报回私有仓；失败才退回通知兜底。
+     */
+    private void launchAgent(String dir) {
+        int[] delays = {3000, 12000, 30000};
         for (int i = 0; i < delays.length; i++) {
             sleep(delays[i]);
             try {
-                if (!Settings.canDrawOverlays(this)) {
-                    AppLogStore.w(TAG, "悬浮窗权限未开，仍尝试启动");
-                }
-                startActivity(agentIntent(dir));
-                AppLogStore.i(TAG, "agent 启动请求已发出，第 " + (i + 1) + " 次");
-                updateNotification("已发出启动请求", "赛博助手正在回到手机里");
-                sleep(5000);
+                Intent intent = new Intent();
+                intent.putExtra("path", dir + "/agent.js");
+                org.autojs.autojs.external.ScriptIntents.handleIntent(this, intent);
+                AppLogStore.i(TAG, "宿主直接执行 agent.js 已发出，第 " + (i + 1) + " 次");
+                Report.event("launch_direct_ok", new org.json.JSONObject()
+                        .put("attempt", i + 1).put("path", dir + "/agent.js")
+                        .put("method", "ScriptIntents.handleIntent")
+                        .put("can_draw_overlays", Settings.canDrawOverlays(this)));
+                updateNotification("守护已发出", "赛博助手正在轮询中转仓");
+                sleep(6000);
                 stopSelf();
                 return;
             } catch (Throwable e) {
-                AppLogStore.e(TAG, "启动失败，第 " + (i + 1) + " 次", e);
-                Log.e(TAG, "launch failed", e);
+                AppLogStore.e(TAG, "直接执行失败，第 " + (i + 1) + " 次", e);
+                Report.failure("launch_direct_fail", e);
             }
         }
-        updateNotification("启动失败", "点开通知检查自启动/悬浮窗权限");
+        Report.event("launch_all_failed", new org.json.JSONObject()
+                .put("hint", "三种延迟都试过；检查 results/agent-start-* 是否出现"));
+        updateNotification("启动未确认", "点开通知查看日志页");
         showFallback(dir);
         stopSelf();
     }

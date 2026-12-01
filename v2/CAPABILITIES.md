@@ -219,6 +219,44 @@ v2.2 起模拟器所有写入隔离到 `sim/` 前缀，真机分区只留真机�
 **验证判据**：`results/device-online-*.json` 出现且 `device` 不是 `sandbox-node-sim`。
 在此之前，任何「图」「回执」都不算数。
 
+## 六·补 4 / v2.3：真机上线了，但 agent 一行没跑 —— 根因与自调试闭环
+
+用户覆盖装 v2.2 后，私有仓出现**第一条真机写入**：
+`results/device-online-1796102985076.json` — `Xiaomi 24117RK2CC` / `Android 17 (API 37)` /
+`api_status=ok` / `token=ghp_ 40字符 recognized` / `read_media_images=true` /
+`config_exists=true` / `agent_exists=true`。
+
+**但 `state/` 无心跳、`logs/` 无日志、`receipts/` 无回执、`shots/` 空。**
+即：APP 层（Java）通了，**脚本引擎层没起来**。控制字 STOP/PAUSE 都是 false，manifest 两条 sha256 全对，指令没问题。
+
+**根因（读上游源码确认）**：v2.2 的 `BootService.launchWithRetry()` 从**前台 Service**
+调 `startActivity(ShortcutActivity)`。Android 10+（真机 Android 17 / 小米）对后台启动 Activity
+是**静默拒绝**：`startActivity` 不抛异常、只是不执行 → `catch` 永远不进 →
+连 `showFallback()` 兜底通知都不会发 → 服务 `stopSelf()` 后什么都没发生。
+上游 `ScriptIntents.EXTRA_KEY_PATH = "path"` 是对的，不是参数名问题。
+
+**v2.3 的修法（两条启动路径 + 全程自报）**
+
+| 改动 | 说明 |
+|---|---|
+| `BootService` 主路径 | 改调宿主公开的 `org.autojs.autojs.external.ScriptIntents.handleIntent(this, intent)`，**完全不开 Activity**，Service 上下文里直接执行脚本；纯 `path` extra 经 `enforceExternalUriRequestShape` 校验通过 |
+| `FirstRun.launchFromActivity()` | 用户「打开 APP」是合法前台时机，从 Activity 直接 `startActivity(ShortcutActivity)` 作为双保险 |
+| `Report.java`（新增） | Java 层异步把每步写回 `results/<kind>-<ts>.json`：`boot_start`（含 overlay 6 个文件是否存在/字节数）、`launch_direct_ok` / `launch_direct_fail`（含堆栈）、`launch_all_failed`、`launch_activity_ok/fail` |
+| `agent.js` | ① 去掉 `globalThis`（部分 Rhino 版本没有，v2.2 很可能就崩在 `globalThis.cfg = cfg`，且被最外层 catch 吞掉只写本地日志）；② 改 `new Function` 显式注入 `cfg/Relay/Log/Ticket/task/out/__RUNTIME__`，脚本照样能访问 `files/device/context/android/java`；③ **一进 main 就写 `results/agent-start-*.json` 启动信标**；④ `fatal` 异常写 `results/agent-fatal-*.json` 带 stack；⑤ 本地 `agent.lock`（90 秒新鲜度）防双路径重复实例 |
+
+**这就是「我自己调试」的闭环**：不再靠用户描述、不再靠猜。装完打开一次，
+我读 `results/` 就能按顺序判断：
+
+1. `device-online-*` → APP 上线、token 有效
+2. `boot_start` → overlay 文件齐不齐
+3. `launch_direct_ok` / `launch_activity_ok` → 脚本引擎有没有被拉起
+4. `agent-start-*` → 脚本执行到 main()、cfg 读到
+5. `agent-fatal-*` → 崩在哪一行（带 stack）
+6. `relay-diag-001` 回执 → 权限/API/本地日志全貌
+7. `relay-pick-shots-002` + `shots/*.json` → 三张**真机相册**图
+
+任一步缺失，我就知道断点在哪一层，直接改对应文件，不用再问用户。
+
 ## 七、保活（本阶段不做）
 
 开机广播 / `IntentTaskDatabase` / JobScheduler 看门狗 / 前台服务都已在 v2 里编进包，

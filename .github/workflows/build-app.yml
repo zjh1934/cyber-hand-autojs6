@@ -52,14 +52,14 @@ jobs:
           echo "--- MainActivity 打开即自启 ---"
           grep -n 'com.cyberhand.boot.FirstRun.check(this)' \
             $U/app/src/main/java/org/autojs/autojs/ui/main/MainActivity.kt
-          echo "--- 借鉴层 5 个 Java ---"
-          for f in BootService BootReceiver FirstRun AppLogStore KeepAlive LogViewActivity; do
+          echo "--- 借鉴层 7 个 Java ---"
+          for f in BootService BootReceiver FirstRun AppLogStore KeepAlive LogViewActivity Report; do
             test -f "$U/app/src/main/java/com/cyberhand/boot/$f.java" || { echo "缺 $f"; exit 1; }
             echo "  OK $f.java"
           done
           echo "--- 大肥鱼式启动（ShortcutActivity + path）---"
           grep -n 'ShortcutActivity' $U/app/src/main/java/com/cyberhand/boot/BootService.java
-          grep -n '8000, 20000, 40000' $U/app/src/main/java/com/cyberhand/boot/BootService.java
+          grep -n '3000, 12000, 30000' $U/app/src/main/java/com/cyberhand/boot/BootService.java
           echo "--- PokeClaw 式滚动日志与看门狗 ---"
           grep -n 'PREVIOUS\|MAX_BYTES' $U/app/src/main/java/com/cyberhand/boot/AppLogStore.java
           grep -n 'setPeriodic\|setPersisted' $U/app/src/main/java/com/cyberhand/boot/KeepAlive.java
@@ -85,6 +85,17 @@ jobs:
             $U/app/src/main/java/com/cyberhand/boot/FirstRun.java | head -8
           grep -n 'github_pat_' $U/app/src/main/assets-app/cyber-hand/agent.js | head -3
           echo "  OK 保存 PAT 即写上线回执 / token 形状两边一致"
+          echo "--- v2.3：启动路径修复 + 每步上报 ---"
+          grep -n 'ScriptIntents.handleIntent\|Report.event\|launch_direct_ok' \
+            $U/app/src/main/java/com/cyberhand/boot/BootService.java | head -6
+          grep -n 'launchFromActivity\|Report.failure' \
+            $U/app/src/main/java/com/cyberhand/boot/FirstRun.java | head -5
+          grep -n 'static void event\|static void failure\|contents/' \
+            $U/app/src/main/java/com/cyberhand/boot/Report.java | head -4
+          ! grep -n 'globalThis\.' $U/app/src/main/assets-app/cyber-hand/agent.js
+          grep -n 'agent_start\|new Function\|lockFresh\|agent_fatal' \
+            $U/app/src/main/assets-app/cyber-hand/agent.js | head -6
+          echo "  OK 不开 Activity 直接执行 / Rhino 兼容 / 启动信标 / fatal 回仓"
           echo "--- 凭证未编进源码 ---"
           ! grep -rE '(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}' \
             $U/app/src/main/java/com/cyberhand/boot/ $U/app/src/main/assets-app/cyber-hand/

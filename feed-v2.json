@@ -3,7 +3,7 @@
   "title": "Cyber Hand 版本发布",
   "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
   "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v2.json",
-  "description": "一个软件、一个 APK。v2.2：修掉「装上了却不连仓库」的三个真 bug —— 旧版开机覆盖 config 冲掉 PAT、弹窗提示 fine-grained 但 agent 只认 ghp_、保存完没有任何上线信号。现在 APP 一保存令牌就用 Java 层写一条 device-online 回执到私有仓，不依赖 agent 起没起来；我看到它就知道真机上线了。模拟器写入隔离到 sim/ 分区，不再污染真机心跳。指令区挂着 diag（自检）+ pick_shots（取三张真图）。",
+  "description": "一个软件、一个 APK。v2.3：修掉后台启动 Activity 被 Android 静默拦截的根因；APP 每一步自动写回私有仓供远程调试。",
   "language": "zh-CN",
   "authors": [
     {
@@ -12,38 +12,38 @@
   ],
   "items": [
     {
-      "id": "cyber-hand-v2.2",
-      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.2.apk",
-      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.2",
-      "title": "CyberHand-v2.2.apk",
+      "id": "cyber-hand-v2.3",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3",
+      "title": "CyberHand-v2.3.apk",
       "date_published": "2026-12-01T13:10:00+08:00",
-      "summary": "v2.2：设备上线自检回执 + 修复 PAT/config 断点 + sim 分区隔离",
-      "content_text": "v2.2：修掉「装上了却不连仓库」的三个真 bug —— 旧版开机覆盖 config 冲掉 PAT、弹窗提示 fine-grained 但 agent 只认 ghp_、保存完没有任何上线信号。现在 APP 一保存令牌就用 Java 层写一条 device-online 回执到私有仓，不依赖 agent 起没起来；我看到它就知道真机上线了。模拟器写入隔离到 sim/ 分区，不再污染真机心跳。指令区挂着 diag（自检）+ pick_shots（取三张真图）。\n\n底座仍是官方 AutoJs6 v6.8.0 universal 原包，上游 10396 文件一行未删，含 arm64-v8a。条目 url 直接指向 APK 二进制（无 302、非 HTML）。",
+      "summary": "v2.3：脚本引擎启动路径修复 + 全链路上报",
+      "content_text": "v2.3 根因修复：v2.2 从前台 Service 用 startActivity 拉脚本，被 Android 17/小米静默拒绝且不抛异常，导致 APP 上线但 agent 一行没跑。现改为宿主 ScriptIntents.handleIntent 直接执行 + Activity 前台双保险，并把每步写回私有仓。",
       "tags": [
         "android",
         "autojs6",
         "release",
         "v2",
-        "v2.2"
+        "v2.3"
       ],
       "attachments": [
         {
-          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.2.apk",
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v2.2.apk"
+          "title": "CyberHand-v2.3.apk"
         },
         {
-          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.2/CyberHand-v2.2.apk",
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.3/CyberHand-v2.3.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v2.2.apk（Release 直链，会 302）"
+          "title": "CyberHand-v2.3.apk（Release 直链）"
         }
       ],
       "_cyber_hand": {
         "schema": 1,
         "app": "Cyber Hand",
         "package": "com.cyberhand.assistant",
-        "version": "2.2",
-        "version_code": 7,
+        "version": "2.3",
+        "version_code": 8,
         "abi": [
           "arm64-v8a",
           "armeabi-v7a",

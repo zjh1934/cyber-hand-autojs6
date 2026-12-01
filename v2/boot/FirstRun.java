@@ -1,6 +1,6 @@
 // FirstRun.java — APP 一打开就检查配置；没有 PAT 弹一次对话框，填完自动拉起守护。
 //
-// v2.2 修的三个真 bug（都是「装上了却不连仓库」的根因）：
+// v2.3 修的三个真 bug（都是「装上了却不连仓库」的根因）：
 //   1) 旧版手写 8 个字段生成 config.json，缺 feed_mode / commands_dir 等一堆字段；
 //      现在从 assets 里的完整模板合并，只覆盖 token。
 //   2) 弹窗说「fine-grained PAT（ghp_…）」自相矛盾：fine-grained 是 github_pat_ 开头，
@@ -16,6 +16,7 @@ package com.cyberhand.boot;
 import android.app.Activity;
 import android.app.AlertDialog;
 import android.content.Context;
+import android.content.Intent;
 import android.os.Build;
 import android.util.Base64;
 import android.widget.EditText;
@@ -50,6 +51,7 @@ public final class FirstRun {
                 AppLogStore.i(TAG, "配置已存在，直接拉起");
                 BootService.start(a);
                 KeepAlive.schedule(a);
+                launchFromActivity(a);     // v2.3：Activity 前台时机是合法的
                 selfCheck(a, token, "existing");
                 return;
             }
@@ -57,6 +59,7 @@ public final class FirstRun {
                 AppLogStore.w(TAG, "已有 token 但前缀不认识，仍尝试拉起并自检");
                 BootService.start(a);
                 KeepAlive.schedule(a);
+                launchFromActivity(a);
                 selfCheck(a, token, "unknown-prefix");
                 return;
             }
@@ -90,7 +93,7 @@ public final class FirstRun {
             c = new JSONObject(new String(bos.toByteArray(), "UTF-8"));
         }
         c.put("token", token);
-        c.put("version", "2.2");
+        c.put("version", "2.3");
         c.put("owner", OWNER);
         c.put("repo", REPO);
         c.put("branch", "main");
@@ -100,6 +103,28 @@ public final class FirstRun {
         c.put("http_timeout_ms", 25000);
         c.put("script_dir", BootService.SCRIPT_DIR);
         return c.toString(2);
+    }
+
+    /**
+     * v2.3：用户「打开 APP」这一刻是合法的前台交互，从这里 startActivity 不会被
+     * Android 的后台启动限制拦截（v2.2 全部压在 Service 里，被静默拒绝）。
+     * 与 BootService 的 ScriptIntents.handleIntent 是双保险；agent.js 本地锁负责去重。
+     */
+    private static void launchFromActivity(Activity a) {
+        try {
+            Intent i = new Intent();
+            i.setClassName(a.getPackageName(),
+                    "org.autojs.autojs.external.shortcut.ShortcutActivity");
+            i.putExtra("path", BootService.SCRIPT_DIR + "/agent.js");
+            i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+            a.startActivity(i);
+            Report.event("launch_activity_ok", new org.json.JSONObject()
+                    .put("path", BootService.SCRIPT_DIR + "/agent.js"));
+            AppLogStore.i(TAG, "Activity 前台已发出 ShortcutActivity 启动");
+        } catch (Throwable e) {
+            Report.failure("launch_activity_fail", e);
+            AppLogStore.e(TAG, "Activity 启动失败", e);
+        }
     }
 
     private static void ask(Activity a) {
@@ -133,6 +158,7 @@ public final class FirstRun {
                         AppLogStore.i(TAG, "配置已保存（完整模板 + token）");
                         BootService.start(a);
                         KeepAlive.schedule(a);
+                        launchFromActivity(a);
                         selfCheck(a, t, "just-saved");
                     } catch (Throwable e) {
                         AppLogStore.e(TAG, "保存配置失败", e);
@@ -161,7 +187,7 @@ public final class FirstRun {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
                 conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.2");
+                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.3");
                 code = conn.getResponseCode();
                 conn.disconnect();
                 status = (code == 200) ? "ok" : "http_" + code;
@@ -180,7 +206,7 @@ public final class FirstRun {
                 r.put("phase", phase);
                 r.put("api_status", status);
                 r.put("http_code", code);
-                r.put("app_version", "2.2");
+                r.put("app_version", "2.3");
                 r.put("package", c.getPackageName());
                 r.put("token_prefix", token.substring(0, Math.min(4, token.length())));
                 r.put("token_length", token.length());
@@ -226,7 +252,7 @@ public final class FirstRun {
         conn.setRequestProperty("Accept", "application/vnd.github+json");
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.2");
+        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.3");
         conn.getOutputStream().write(body.toString().getBytes(StandardCharsets.UTF_8));
         int rc = conn.getResponseCode();
         conn.disconnect();

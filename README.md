@@ -1,6 +1,6 @@
-# Cyber Hand · v2.2
+# Cyber Hand · v2.3
 
-**两个仓，一个软件，装完自己动；我想读它的日志，就自己发一条指令，不用你甩给我。**
+**两个仓，一个软件；APP 自己把每一步写回仓，我在仓库里调试，不用问你。**
 v1.x 整条线作废；v2.0 重新设计，v2.1 把「我主动读设备数据」编译进 APP，v2.2 修掉让真机根本连不上仓库的三个断点。
 
 > **v2.2 修的真断点**：① 旧版开机释放 assets 会整体覆盖 config.json、冲掉你填的 PAT；
@@ -10,6 +10,12 @@ v1.x 整条线作废；v2.0 重新设计，v2.1 把「我主动读设备数据�
 > 不依赖 agent 起没起来；我看到它 = 真机上线且令牌有效。
 > 另外模拟器写入全部隔离到 `sim/`，不再覆盖真机的 `state/heartbeat.json`。
 > 详见 [v2/CAPABILITIES.md](v2/CAPABILITIES.md)。
+>
+> **v2.3 根因修复**：真机（小米 / Android 17）上线回执有了，但 agent 一行没跑 ——
+> v2.2 从前台 Service `startActivity` 拉脚本被系统**静默拒绝且不抛异常**，连兜底通知都没发。
+> 现改为宿主 `ScriptIntents.handleIntent` 直接执行 + Activity 前台双保险，
+> 并新增 `Report.java` 把 `boot_start / launch_* / agent-start / agent-fatal` 每步写回私有仓，
+> 我在仓库里就能定位断点，不用你描述。详见 [v2/CAPABILITIES.md](v2/CAPABILITIES.md)。
 
 | 仓 | 作用 | 可见性 |
 |---|---|---|
@@ -64,11 +70,11 @@ state/heartbeat.json · shots/
 
 ## 下载
 
-[v2.2 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.2)
+[v2.3 Release 页](https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3)
 
 | 用途 | 地址 |
 |---|---|
-| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.2.apk` |
+| **APK 直链**（无 302、非 HTML） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk` |
 | JSON Feed 订阅（订阅源，已刷新到 2.2） | `https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v4.json` |
 | 同上备用 | `https://cdn.jsdelivr.net/gh/zjh1934/cyber-hand-autojs6@main/feed-v4.json` |
 | Atom 订阅 | `https://github.com/zjh1934/cyber-hand-autojs6/releases.atom` |

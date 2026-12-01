@@ -28,6 +28,6 @@
   "write_logs": true,
   "write_state": true,
   "self_update": true,
-  "user_agent": "cyber-hand-autojs6/2.2",
-  "version": "2.2"
+  "user_agent": "cyber-hand-autojs6/2.3",
+  "version": "2.3"
 }

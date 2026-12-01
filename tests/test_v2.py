@@ -62,15 +62,15 @@ def main():
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.2", 'versionName = "2.2"' in g),
+        ("versionName 2.3", 'versionName = "2.3"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in
          open(UP + "/" + FILES[3], encoding="utf-8").read()),
-        ("6 个 Java 自启/日志类", len(java) == 6),
+        ("7 个 Java 自启/日志/上报类", len(java) == 7),
         ("BootService 用 ShortcutActivity+path", "ShortcutActivity" in java.get("BootService.java", "")
                                                     and 'putExtra("path"' in java.get("BootService.java", "")),
-        ("大肥鱼三次重试节奏", "8000, 20000, 40000" in java.get("BootService.java", "")),
+        ("三次重试节奏（v2.3 缩短）", "3000, 12000, 30000" in java.get("BootService.java", "")),
         ("MIUI 兜底通知", "showFallback" in java.get("BootService.java", "")),
         ("开机登记宿主编排", "IntentTaskDatabase.db" in
          open(assets + "/setup_boot.js", encoding="utf-8").read()),
@@ -104,8 +104,13 @@ def main():
                                         and "app-" in java.get("AppLogStore.java", "")),
         ("v2.1 开机不覆盖用户 PAT", "mergeConfig" in java.get("BootService.java", "")),
         ("v2.1 log.js 支持枚举源+增量", "function sources" in logjs and "function readSince" in logjs),
-        ("v2.1 agent 显式挂运行时全局", "globalThis.Relay" in agent_src
-                                       and "globalThis.Log" in agent_src),
+        ("v2.3 Rhino 兼容：不再用 globalThis", "globalThis." not in agent_src),
+        ("v2.3 用 new Function 显式注入运行时", "new Function(\"cfg\", \"Relay\"" in agent_src),
+        ("v2.3 agent 启动即写信标", "agent_start" in agent_src
+                                    and "agent-start-" in agent_src),
+        ("v2.3 本地锁防双实例", "function lockFresh" in agent_src
+                                and "function touchLock" in agent_src),
+        ("v2.3 fatal 异常写回仓", "agent_fatal" in agent_src),
         ("v2.1 轮询频率由我下发指令控制", "function arm(" in agent_src
                                         and "poll_interval_minutes" in agent_src),
         ("默认 2 分钟", '"poll_interval_minutes": 2' in cfgjs),
@@ -120,6 +125,14 @@ def main():
          java.get("FirstRun.java", "")),
         ("v2.2 FirstRun token 形状放宽", "github_pat_" in
          java.get("FirstRun.java", "")),
+        ("v2.3 FirstRun 在前台直接拉起脚本", "launchFromActivity" in
+         java.get("FirstRun.java", "") and "startActivity(i)" in
+         java.get("FirstRun.java", "")),
+        ("v2.3 BootService 不再 startActivity 拉 agent",
+         "ScriptIntents.handleIntent" in java.get("BootService.java", "")),
+        ("v2.3 Java 层每步上报", "Report.event" in java.get("BootService.java", "")
+                              and os.path.isfile(jd + "/Report.java")
+                              and "device_online" in java.get("FirstRun.java", "")),
         ("v2.2 agent token 形状放宽", "github_pat_" in agent_src
                                      and "ghp_" in agent_src),
         ("v2.2 agent 失败给出可诊断错误", "前缀=" in agent_src),
