@@ -1,0 +1,59 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Cyber Hand 版本发布",
+  "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
+  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v5.json",
+  "description": "一个软件、一个 APK。v2.3：修掉后台启动 Activity 被 Android 静默拦截的根因；APP 每一步自动写回私有仓供远程调试。",
+  "language": "zh-CN",
+  "authors": [
+    {
+      "name": "Cyber Hand"
+    }
+  ],
+  "items": [
+    {
+      "id": "cyber-hand-v2.3",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.3",
+      "title": "CyberHand-v2.3.apk",
+      "date_published": "2026-12-01T13:10:00+08:00",
+      "summary": "v2.3：脚本引擎启动路径修复 + 全链路上报",
+      "content_text": "v2.3 根因修复：v2.2 从前台 Service 用 startActivity 拉脚本，被 Android 17/小米静默拒绝且不抛异常，导致 APP 上线但 agent 一行没跑。现改为宿主 ScriptIntents.handleIntent 直接执行 + Activity 前台双保险，并把每步写回私有仓。",
+      "tags": [
+        "android",
+        "autojs6",
+        "release",
+        "v2",
+        "v2.3"
+      ],
+      "attachments": [
+        {
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.3.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.3.apk"
+        },
+        {
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.3/CyberHand-v2.3.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.3.apk（Release 直链）"
+        }
+      ],
+      "_cyber_hand": {
+        "schema": 1,
+        "app": "Cyber Hand",
+        "package": "com.cyberhand.assistant",
+        "version": "2.3",
+        "version_code": 8,
+        "abi": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "min_android": "8.0",
+        "signature": "fixed: cyberhand.jks",
+        "relay_repo": "zjh1934/cyber-hand-scripts (private)"
+      }
+    }
+  ]
+}
