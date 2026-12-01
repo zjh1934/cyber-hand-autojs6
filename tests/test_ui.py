@@ -87,8 +87,8 @@ ok("回退发生在 beacon 之前",
 ok("beacon 仍是第一证据", 'beacon("agent_boot"' in A)
 
 print("\n=== 版本一致 ===")
-ok("VERSION 2.6", open(os.path.join(ROOT, "VERSION")).read().strip() == "2.6")
-ok("FirstRun app_version 2.6", 'r.put("app_version", "2.6")' in J)
-ok("agent VERSION 2.6", 'var VERSION = "2.6";' in A)
+ok("VERSION 2.7", open(os.path.join(ROOT, "VERSION")).read().strip() == "2.7")
+ok("FirstRun app_version 2.7", 'r.put("app_version", "2.7")' in J)
+ok("agent VERSION 2.7", 'var VERSION = "2.7";' in A)
 
 print("\ntest_ui: %d passed（本地秒级，无需编译）" % passed)

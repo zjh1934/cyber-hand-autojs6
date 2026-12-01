@@ -1,4 +1,4 @@
-// agent.js — Cyber Hand v2.6 主循环（单文件 Rhino ES5，按真机跑过的二开重写）
+// agent.js — Cyber Hand v2.7 主循环（只干一件事：抓指令 → 执行 → 回写）（单文件 Rhino ES5，按真机跑过的二开重写）
 //
 // 为什么重写（v2.4 真机全静默的根因，读上游与大肥鱼源码后确认，不是猜）：
 //   1) v2.x relay.js 用 http.put(url, body, opt) —— AutoJs6 的 http 模块没有 put，
@@ -21,7 +21,7 @@ var DIR = "/sdcard/CyberHand";
 var CONFIG = DIR + "/config.json";
 var LOCK = DIR + "/agent.lock";
 var API = "https://api.github.com/repos/";
-var VERSION = "2.6";
+var VERSION = "2.7";
 
 // ===========================================================================
 // 0) 裸引导信标：必须在任何其它逻辑之前，只用 java.* 与 files.read。
@@ -56,9 +56,10 @@ function javaHttp(method, url, token, bodyText, rawAccept) {
         // 把 CRLF 变 LF，导致 sha256Hex(下载内容) 与 manifest 钉的值不符 →
         // 所有指令都会被「sha256 不符」拒绝。这个坑是本地运行时自测抓出来的。
         var bos = new java.io.ByteArrayOutputStream();
-        var buf = java.lang.reflect.Array.newInstance(java.lang.Byte.TYPE, 8192);
+        // 逐字节读：不用反射创建 byte[]，Rhino 各版本对 Java 反射数组访问不稳，
+        // InputStream.read() 无参版最保守，且不会破坏下载内容的原始字节。
         var n;
-        while ((n = stream.read(buf)) != -1) bos.write(buf, 0, n);
+        while ((n = stream.read()) != -1) bos.write(n);
         text = String(new java.lang.String(bos.toByteArray(), "UTF-8"));
         try { bos.close(); } catch (x) {}
     }
@@ -165,7 +166,7 @@ try {
     CFG.version = CFG.version || VERSION;
     beacon("agent_boot", {
         config_ok: true, owner: CFG.owner, repo: CFG.repo,
-        note: "脚本引擎已执行到 agent.js 第一行；这是 v2.6 单文件 Rhino ES5 版"
+        note: "脚本引擎已执行到 agent.js 第一行；这是 v2.7 单文件 Rhino ES5 版"
     });
 } catch (e) {
     var msg = String(e && e.message ? e.message : e);
@@ -225,7 +226,7 @@ function receipt(cfg, task, type, extra) {
 function heartbeat(cfg, extra) {
     var doc = {
         at: new Date().toISOString(), device: deviceInfo(),
-        module_version: VERSION, mode: "v2.6-single-file",
+        module_version: VERSION, mode: "v2.7-single-file",
         last_error: extra && extra.error ? String(extra.error) : "",
         next_poll_in_minutes: cfg.poll_interval_minutes || 2
     };

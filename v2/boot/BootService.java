@@ -2,11 +2,9 @@
 //   原文件: app/DafeiyuBoot/src/com/deepseek/dafeiyu/boot/BootService.java
 //   https://github.com/Yihua666666/dafeiyu-phone
 //
-// 保留：开机前台服务 / 8s-20s-40s 三次重试 / ShortcutActivity+path 启动脚本 /
-//       MIUI 拦截后台启动时给一条可点击的兜底通知。
-// 改掉：包名、脚本路径、改成从 assets 释放 overlay、加 AppLogStore 日志。
-//
-// 这是 v2.0 的「谁去运行脚本」那一层。v1.x 缺的就是这一层。
+// v2.7：只保留两件事 —— ① 从 assets 释放 agent.js/config.json 到 /sdcard，
+// ② 调一次 DirectRunner 把脚本跑起来。开机自启、三次重试、看门狗全部移除。
+// 这类保活不是现阶段目标；核心是「我下发指令 → 手机执行 → 结果回写私有仓」。
 package com.cyberhand.boot;
 
 import android.app.Notification;
@@ -61,8 +59,11 @@ public class BootService extends Service {
             }
             Report.event("boot_start", "overlay_root", path, "files", files);
         } catch (Throwable ignored) {}
-        KeepAlive.schedule(this);
-        launchAgent(path);
+        // v2.7：现阶段不做开机自启 / JobScheduler 看门狗 / 三次延迟重试。
+        // 用户要的是「这条手去干活」，不是让手机一天到晚跑保活脚本。
+        // APP 打开 → 释放 overlay → 一次拉起 agent → agent 抓指令执行，仅此而已。
+        DirectRunner.runAll(this, path + "/agent.js", "open-app");
+        stopSelf();
     }
 
     /** assets/cyber-hand/ 递归释放到 /sdcard/CyberHand/（失败则退回 getExternalFilesDir） */
@@ -162,32 +163,6 @@ public class BootService extends Service {
      * 由 AutoJs6 自己在 Service 上下文里执行脚本，**完全不开 Activity**。
      * 每一步上报回私有仓；失败才退回通知兜底。
      */
-    private void launchAgent(String dir) {
-        // v2.5：不再只赌 ScriptIntents.handleIntent 一条。
-        // 上游 prepareLaunch 返回 null 时 `?.let` 静默跳过、executeLaunch 吞异常只 toast，
-        // 所以「调用没抛异常」完全不能证明脚本跑了。交给 DirectRunner 三条全试，
-        // 判据统一改成 agent.js 第一行的 results/agent_boot-* 裸信标。
-        int[] delays = {3000, 12000, 30000};
-        for (int i = 0; i < delays.length; i++) {
-            sleep(delays[i]);
-            try {
-                DirectRunner.runAll(this, dir + "/agent.js", "boot-service-" + (i + 1));
-                updateNotification("守护已发出", "赛博助手正在轮询中转仓");
-                sleep(6000);
-                stopSelf();
-                return;
-            } catch (Throwable e) {
-                AppLogStore.e(TAG, "DirectRunner 失败，第 " + (i + 1) + " 次", e);
-                Report.failure("launch_direct_fail", e);
-            }
-        }
-        Report.event("launch_all_failed",
-                "hint", "三种延迟都试过；检查 results/agent_boot-* 是否出现");
-        updateNotification("启动未确认", "点开通知查看日志页");
-        showFallback(dir);
-        stopSelf();
-    }
-
     /** MIUI 等拦截后台启动 Activity 时，给用户一个一发即中的通知，而不是静默失败。 */
     private void showFallback(String dir) {
         try {

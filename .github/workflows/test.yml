@@ -58,7 +58,7 @@ jobs:
         run: node tests/test_e2e.js
       - name: 保活模块（上游 tasks 能力）
         run: node tests/test_keepalive.js
-      - name: v2.5 agent.js 单文件 Rhino 运行时自测（纯内存 mock，真跑一整轮）
+      - name: v2.7 agent.js 单文件 Rhino 运行时自测（纯内存 mock，真跑一整轮）
         run: node tests/test_agent_runtime.js
       - name: 主脚本 once.js 完整实跑（模拟 AutoJs6 运行时）
         run: node tests/test_once_runtime.js

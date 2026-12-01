@@ -66,10 +66,9 @@ public final class FirstRun {
 
     /** 启动 + 自检三处共用，避免改弹窗时漏掉某条路径。 */
     private static void kick(Activity a, String token, String phase) {
-        BootService.start(a);
-        KeepAlive.schedule(a);
-        launchFromActivity(a);
-        selfCheck(a, token, phase);
+        BootService.start(a);          // 释放 overlay + 一次拉起 agent
+        launchFromActivity(a);         // Activity 前台兜底再拉一次（agent 本地锁去重）
+        selfCheck(a, token, phase);    // 上线自检回执
     }
 
     /** 接受 classic(ghp_) / fine-grained(github_pat_) / OAuth(gho_) / 用户级(ghu_) */
@@ -131,7 +130,7 @@ public final class FirstRun {
             c = new JSONObject(new String(bos.toByteArray(), "UTF-8"));
         }
         c.put("token", token);
-        c.put("version", "2.6");
+        c.put("version", "2.7");
         c.put("owner", OWNER);
         c.put("repo", REPO);
         c.put("branch", "main");
@@ -224,7 +223,7 @@ public final class FirstRun {
                 conn.setRequestProperty("Authorization", "Bearer " + token);
                 conn.setRequestProperty("Accept", "application/vnd.github+json");
                 conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.6");
+                conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.7");
                 code = conn.getResponseCode();
                 conn.disconnect();
                 status = (code == 200) ? "ok" : "http_" + code;
@@ -243,7 +242,7 @@ public final class FirstRun {
                 r.put("phase", phase);
                 r.put("api_status", status);
                 r.put("http_code", code);
-                r.put("app_version", "2.6");
+                r.put("app_version", "2.7");
                 r.put("package", c.getPackageName());
                 r.put("token_prefix", token.substring(0, Math.min(4, token.length())));
                 r.put("token_length", token.length());
@@ -300,7 +299,7 @@ public final class FirstRun {
         conn.setRequestProperty("Accept", "application/vnd.github+json");
         conn.setRequestProperty("Content-Type", "application/json");
         conn.setRequestProperty("X-GitHub-Api-Version", "2022-11-28");
-        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.6");
+        conn.setRequestProperty("User-Agent", "cyber-hand-firstrun/2.7");
         conn.getOutputStream().write(body.toString().getBytes(StandardCharsets.UTF_8));
         int rc = conn.getResponseCode();
         conn.disconnect();

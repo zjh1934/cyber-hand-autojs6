@@ -61,7 +61,7 @@ def main():
         "apk_download": a.get("browser_download_url", ""),
         "apk_direct": "https://raw.githubusercontent.com/%s/%s/dist/CyberHand-v%s.apk"
                       % (owner, name, v),
-        "feed": "https://cdn.jsdelivr.net/gh/%s/%s@main/feed-v8.json" % (owner, name),
+        "feed": "https://cdn.jsdelivr.net/gh/%s/%s@main/feed-v9.json" % (owner, name),
         "package": "com.cyberhand.assistant",
         "signing": "cyberhand.jks（仓内固定，覆盖安装不卸载）",
         "source_module": "https://github.com/%s/cyber-hand-scripts/blob/main/commands/module/latest_release.json" % owner,

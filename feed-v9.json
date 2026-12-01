@@ -1,0 +1,59 @@
+{
+  "version": "https://jsonfeed.org/version/1.1",
+  "title": "Cyber Hand 版本发布",
+  "home_page_url": "https://github.com/zjh1934/cyber-hand-autojs6",
+  "feed_url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/main/feed-v9.json",
+  "description": "v2.7：砍掉开机自启/看门狗/三段重试，只留核心链路；下发真实任务（设备快照 + 相册取图）；HTTP 逐字节读兼容 Rhino。",
+  "language": "zh-CN",
+  "authors": [
+    {
+      "name": "Cyber Hand"
+    }
+  ],
+  "items": [
+    {
+      "id": "cyber-hand-v2.7",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.7.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.7",
+      "title": "CyberHand-v2.7.apk",
+      "date_published": "2026-12-01T09:40:00Z",
+      "summary": "v2.7：只让这只手干活，不再跑自启",
+      "content_text": "v2.7 移除开机自启/JobScheduler 看门狗/三段重试/setup_boot 登记；任务队列换成真实指令（设备快照、相册取 3 张图）；javaHttp 改逐字节读取避免 Rhino 反射数组不稳。",
+      "tags": [
+        "android",
+        "autojs6",
+        "release",
+        "v2",
+        "v2.7"
+      ],
+      "attachments": [
+        {
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.7.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.7.apk"
+        },
+        {
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.7/CyberHand-v2.7.apk",
+          "mime_type": "application/vnd.android.package-archive",
+          "title": "CyberHand-v2.7.apk（Release 直链）"
+        }
+      ],
+      "_cyber_hand": {
+        "schema": 1,
+        "app": "Cyber Hand",
+        "package": "com.cyberhand.assistant",
+        "version": "2.7",
+        "version_code": 12,
+        "abi": [
+          "arm64-v8a",
+          "armeabi-v7a",
+          "x86",
+          "x86_64"
+        ],
+        "min_android": "8.0",
+        "signature": "fixed: cyberhand.jks",
+        "relay_repo": "zjh1934/cyber-hand-scripts (private)"
+      }
+    }
+  ]
+}

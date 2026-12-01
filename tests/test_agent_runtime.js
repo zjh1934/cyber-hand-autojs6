@@ -111,7 +111,13 @@ function makeJava() {
                         const b = Buffer.from(conn._r.text, "utf8");
                         conn._stream = {
                             _buf: b, _pos: 0,
+                            // v2.7：agent 用 read() 无参版逐字节读，这里同时兼容
+                            // 旧的 read(buf) 形式，两种都能拿到原始字节。
                             read: function (arr) {
+                                if (arguments.length === 0) {
+                                    return this._pos >= this._buf.length
+                                        ? -1 : this._buf[this._pos++];
+                                }
                                 if (this._pos >= this._buf.length) return -1;
                                 const n = Math.min(arr.length, this._buf.length - this._pos);
                                 this._buf.copy(arr, 0, this._pos, this._pos + n);
@@ -155,7 +161,12 @@ function makeJava() {
             ByteArrayOutputStream: function () {
                 this._chunks = [];
                 this.write = (b, off, len) => {
-                    this._chunks.push(Buffer.from(b).slice(off, off + len));
+                    if (typeof b === "number") {
+                        this._chunks.push(Buffer.from([b & 0xff]));
+                    } else {
+                        this._chunks.push(Buffer.from(b).slice(off || 0,
+                            (off || 0) + (len === undefined ? b.length : len)));
+                    }
                 };
                 this.toByteArray = () => Buffer.concat(this._chunks);
                 this.close = () => {};

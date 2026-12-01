@@ -21,7 +21,7 @@ V2 = os.path.join(MOD, "v2")
 APP_ID = "com.cyberhand.assistant"
 NS = "org.autojs.autojs6"
 VERSION = open(os.path.join(MOD, "VERSION"), encoding="utf-8").read().strip()
-VCODE = 11
+VCODE = 12
 
 # ---------- 1) applicationId / 版本 ----------
 p = os.path.join(UP, "app/build.gradle.kts")
@@ -84,16 +84,9 @@ COMP = """        <!-- Cyber Hand v2：开机拉起 + 看门狗 + 日志页 -->
         <service android:name="com.cyberhand.boot.KeepAlive"
                  android:enabled="true" android:exported="false"
                  android:permission="android.permission.BIND_JOB_SERVICE" />
+        <!-- v2.7：不注册任何开机/替换/闹钟自动触发。这条手只在用户打开 APP 时干活。 -->
         <receiver android:name="com.cyberhand.boot.BootReceiver"
-                  android:enabled="true" android:exported="true">
-            <intent-filter>
-                <action android:name="android.intent.action.BOOT_COMPLETED" />
-                <action android:name="android.intent.action.LOCKED_BOOT_COMPLETED" />
-                <action android:name="android.intent.action.QUICKBOOT_POWERON" />
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-                <action android:name="com.cyberhand.assistant.ALARM" />
-            </intent-filter>
-        </receiver>
+                  android:enabled="true" android:exported="false" />
         <activity android:name="com.cyberhand.boot.LogViewActivity"
                   android:exported="false" android:label="赛博助手日志" />
 
@@ -105,7 +98,16 @@ if "com.cyberhand.boot.BootService" not in x:
     idx = x.rfind("</application>")
     if idx < 0: raise SystemExit("找不到 </application>")
     x = x[:idx] + COMP + x[idx:]
-    print("manifest -> 7 权限 + 2 service + receiver + 日志 Activity")
+    print("manifest -> 权限 + 2 service + 无自启 receiver + 日志 Activity")
+# v2.7：幂等清理历史版本残留的开机/替换/闹钟广播。
+# 本地 _patchtest_v2 是持久目录，旧 Manifest 里可能还留着 BOOT_COMPLETED filter；
+# CI 是全新 clone 不受影响，但这条保证「无论跑过几次 patch 都不会再自动自启」。
+import re as _re
+x = _re.sub(
+    r'<receiver android:name="com\.cyberhand\.boot\.BootReceiver".*?</receiver>',
+    '<receiver android:name="com.cyberhand.boot.BootReceiver"\n'
+    '                  android:enabled="true" android:exported="false" />',
+    x, flags=_re.S)
 open(xm, "w", encoding="utf-8").write(x)
 
 # ---------- 5) assets overlay ----------

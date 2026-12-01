@@ -1,18 +1,19 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-01T04:49:20.479335+00:00",
+  "generated_at": "2026-12-01T09:08:31.020778+00:00",
   "commit_sha": "",
   "poll_interval_minutes": 2,
-  "note": "真机上线后按顺序跑：先 diag（把设备状态/权限/config/API 可达性写回，定位断点），再 pick_shots（从相册随机取 3 张真图写回 shots/）。两条都是下行脚本，不需重编译。",
+  "nonce": "real-work-20261201-a1",
+  "note": "v2.7：不再挂 probe/自启测试。这两条是真正让手机干活的指令——把设备里的数据回传、从相册取 3 张图回传。设备抓到就执行，结果进 results/ 与 shots/。",
   "scripts": [
     {
-      "task_id": "relay-diag-001",
-      "path": "scripts/diag.js",
-      "sha256": "495e01b1f6df9d5ae2933a04d92e4ca216b38369bd917cf60eb1c952ae2afa36",
+      "task_id": "relay-device-snapshot-001",
+      "path": "scripts/device_snapshot.js",
+      "sha256": "49a121275269395d4434b061d7eb8287cd7897e4076327060a3253133204baea",
       "priority": 1,
-      "timeout_ms": 120000,
+      "timeout_ms": 180000,
       "max_retries": 2,
-      "desc": "设备自检：token/权限/overlay/API 全写回，我先定位断点"
+      "desc": "拿手机里的东西：设备/电量/存储/前台App/已装应用/剪贴板/控件树/本地文件/日志/网络，一次回传"
     },
     {
       "task_id": "relay-pick-shots-002",
@@ -24,7 +25,7 @@
       "priority": 2,
       "timeout_ms": 180000,
       "max_retries": 2,
-      "desc": "相册随机取 3 张截图，压缩后写回 shots/"
+      "desc": "从相册随机取 3 张截图，压缩后写回 shots/，我解码看图"
     }
   ]
 }

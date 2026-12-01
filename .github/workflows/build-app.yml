@@ -96,7 +96,7 @@ jobs:
              r"(ghp_|gho_|github_pat_|sk-)[A-Za-z0-9_-]{20,}", blob))
           print()
           if fail: sys.exit("断言失败: " + ", ".join(fail))
-          print("v2.6 编译前断言全部通过")
+          print("v2.7 编译前断言全部通过")
           PY
 
       - name: assembleAppRelease（只编 app flavor，绝不产 inrt）
@@ -158,12 +158,12 @@ jobs:
           tag_name: v${{ steps.sign.outputs.version }}
           name: Cyber Hand v${{ steps.sign.outputs.version }}
           body: |
-            ## v2.6 · 入口不再被拦死（极简弹窗 + config 双路径）
+            ## v2.7 · 只干核心活：抓指令 → 执行 → 回写
 
             底座仍是官方 **AutoJs6 v6.8.0 universal 原包**，上游 10396 文件未删，四架构 lib 全在。
             包名 `com.cyberhand.assistant` + 固定 keystore，**覆盖安装不卸载**。
 
-            **真机 v2.3~v2.5 实测**：`device-online / boot_start / launch_*_ok` 全部写回，
+            **真机 v2.3~v2.6 实测**：`device-online / boot_start / launch_*_ok` 全部写回，
             但发下测试指令后 `receipts / state / logs / shots` 全空 —— Java 层全通，脚本引擎零证据。
 
             读上游源码 + 借鉴真机跑通的二开（大肥鱼 `dafeiyu-phone`）后确认三个真凶：
@@ -171,7 +171,7 @@ jobs:
             - 主循环用 `setInterval`，大肥鱼源码原话「开机广播上下文里 setInterval / threads.start 可能不执行」
             - `eval()` 加载三个 lib，`globalThis / module.exports / 严格模式 this` 在 Rhino 里不稳
 
-            **v2.5/v2.6 改法**
+            **v2.5~v2.7 改法**
             - `agent.js` 重写成**单文件 Rhino ES5**：HTTP 全用 `java.net.URL.openConnection()`，
               主循环 `while(true) + java.lang.Thread.sleep()`，第一行就写 `agent_boot` 裸信标
             - 启动层新增 `DirectRunner`：反射上游公开的 `Scripts.run(Context, ScriptFile)`，

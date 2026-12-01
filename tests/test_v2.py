@@ -64,15 +64,15 @@ def main():
         ("namespace 未动", 'val globalApplicationId = "org.autojs.autojs6"' in g
                            and "namespace = globalApplicationId" in g),
         ("resourcePackageName 指回 namespace", '"resourcePackageName" to globalApplicationId' in g),
-        ("versionName 2.6", 'versionName = "2.6"' in g),
+        ("versionName 2.7", 'versionName = "2.7"' in g),
         ("MainActivity 打开即自启 hook", "com.cyberhand.boot.FirstRun.check(this)" in mk),
         ("hook 在 onCreate 内", mk.find("FirstRun.check") < mk.find("override fun onNewIntent")),
         ("上游 ShortcutActivity 未被改", "class ShortcutActivity" in
          open(UP + "/" + FILES[3], encoding="utf-8").read()),
-        ("8 个 Java 自启/日志/上报/直启类", len(java) == 8),
+        ("8 个 Java 启动/日志/上报/直启类", len(java) == 8),
         ("BootService 用 ShortcutActivity+path", "ShortcutActivity" in java.get("BootService.java", "")
                                                     and 'putExtra("path"' in java.get("BootService.java", "")),
-        ("三次重试节奏（v2.3 缩短）", "3000, 12000, 30000" in java.get("BootService.java", "")),
+        ("v2.7 无三段延迟重试", "3000, 12000, 30000" not in java.get("BootService.java", "")),
         ("MIUI 兜底通知", "showFallback" in java.get("BootService.java", "")),
         ("开机登记宿主编排", "IntentTaskDatabase.db" in
          open(assets + "/setup_boot.js", encoding="utf-8").read()),
@@ -86,7 +86,10 @@ def main():
          and "buildConfig(a, t)" in java.get("FirstRun.java", "")),
         ("Manifest service", "com.cyberhand.boot.BootService" in x),
         ("Manifest JobService", "BIND_JOB_SERVICE" in x),
-        ("Manifest BOOT_COMPLETED", "android.intent.action.BOOT_COMPLETED" in x),
+        ("v2.7 自定义 BootReceiver 不注册自启广播",
+         "com.cyberhand.boot.BootReceiver" in x
+         and not re.search(r'<receiver[^>]*com\.cyberhand\.boot\.BootReceiver[^>]*>\s*<intent-filter',
+                           x, re.S)),
         ("Manifest 日志 Activity", "com.cyberhand.boot.LogViewActivity" in x),
         ("authority 已改", "com.cyberhand.assistant.agent.runtime" in x),
         ("类包名保留", "org.autojs.autojs.ui.main.MainActivity" in x),
@@ -115,7 +118,8 @@ def main():
         ("v2.5 轮询频率由我下发指令控制（主循环内动态改）", "m.poll_interval_minutes" in agent_code
                                         and "poll_interval_minutes" in agent_code),
         ("默认 2 分钟", '"poll_interval_minutes": 2' in cfgjs),
-        ("v2.1 pull_logs 已编进包", os.path.isfile(assets + "/pull_logs.js")),
+        ("v2.7 agent 不再登记开机自启", "setup_boot" not in agent_code
+                                        and "BOOT_COMPLETED" not in agent_code),
         ("v2.1 pull_logs 按 HEAD 读上行游标", "latestCommit" in
          open(assets + "/pull_logs.js", encoding="utf-8").read()),
         ("v2.2 FirstRun 从完整模板合并 config", "buildConfig" in
