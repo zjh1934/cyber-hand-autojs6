@@ -257,6 +257,14 @@ v2.2 起模拟器所有写入隔离到 `sim/` 前缀，真机分区只留真机�
 
 任一步缺失，我就知道断点在哪一层，直接改对应文件，不用再问用户。
 
+**编译期还修了两轮（都是 CI 真报错，不是猜）**：
+
+1. `BootService` 直接引用 Kotlin `object ScriptIntents` → 改 `Class.forName(...).getMethod("handleIntent")` 反射，不对上游产生编译期强依赖，运行时找不到会 `Report.failure` 写回仓
+2. `Report.event("launch_all_failed", new JSONObject().put(...))` 抛出**受检 `JSONException`** 且不在 try 内 → `BootService.java:194` 编译失败。修法：`Report` 增加 `event(String, Object... kv)` 重载，把 extra 构造收进自身 try；四个调用点全改 kv，永不再在调用点抛检查异常。并加了 **CI 秒级静态检查**（扫 `Report.event(` 后两行是否有 `new ...JSONObject().put`），避免再花 13 分钟才看到这种错误；编译失败时把 `errors.txt / tail.txt` 推回 `ci-logs` 分支，我直接从 GitHub 读真实报错。
+
+`build-app 46589574880` **success**，`test-matrix 46589574843` **success**，静态断言 52/52。
+唯一 Release `v2.3` / `CyberHand-v2.3.apk` 38,059,750 B；`dist` 直链实测 `200 application/octet-stream` + `PK\x03\x04`；订阅 `feed-v5.json` 实测返回 2.3。
+
 ## 七、保活（本阶段不做）
 
 开机广播 / `IntentTaskDatabase` / JobScheduler 看门狗 / 前台服务都已在 v2 里编进包，

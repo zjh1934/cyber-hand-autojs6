@@ -88,7 +88,7 @@ STAGES = [
 ]
 
 FIX = {
-    1: "→ 覆盖装 v2.3，打开 APP 一次（PHASE existing 也会重写上线回执）",
+    1: "→ 覆盖装 v2.3（唯一包），打开 APP 一次；PHASE=existing 也会重写上线回执",
     2: "→ 修 BootService.installOverlay()，或让 APP 申请 MANAGE_EXTERNAL_STORAGE",
     3: "→ 换启动方式；Report 的 launch_*_fail 带完整堆栈",
     4: "→ 修 agent.js；Rhino 不支持的语法（globalThis 等）会写进 agent-fatal",

@@ -178,24 +178,28 @@ jobs:
           tag_name: v${{ steps.sign.outputs.version }}
           name: Cyber Hand v${{ steps.sign.outputs.version }}
           body: |
-            ## v2.0 · 重新设计，装完自己动
+            ## v2.3 · 我自己能在仓库里调试了
 
-            不再是 v1.x 那层自造的 Kotlin 服务。自启、日志、保活全部从真机跑过的二开项目搬来：
+            底座仍是官方 **AutoJs6 v6.8.0 universal 原包**，上游 10396 文件一行未删，
+            四架构 lib 全在，包名 `com.cyberhand.assistant` + 固定 keystore，覆盖安装不卸载。
 
-            - **大肥鱼**（MIT）：`BootService` 开机前台服务 + `ShortcutActivity + path` 启动脚本 + 8/20/40s 重试 + MIUI 兜底通知；`setup_boot.js` 往宿主 `IntentTaskDatabase` 登记开机任务
-            - **PokeClaw**（Apache-2.0）：滚动日志（active/prev、512KB、带 PID/线程/堆栈）+ 15 分钟 JobScheduler 看门狗
-            - **官方 MCP 插件**（MPL-2.0）：调用→宿主执行→回结果的模型，换成仓库文件版，不跑任何服务器
-            - **AutoJs6 上游**：脚本引擎、`StaticBroadcastReceiver`、`tasks` 模块全部原生保留
+            **v2.3 修的真断点**（真机小米 / Android 17 实测暴露）：
+            - v2.2 从前台 Service `startActivity` 拉脚本，被系统**静默拒绝且不抛异常** →
+              改为宿主 `ScriptIntents.handleIntent` 直接执行 + Activity 前台双保险
+            - 去掉 Rhino 可能不支持的 `globalThis`，改 `new Function` 显式注入运行时
+            - agent 一进 `main()` 就写 `agent-start` 信标，崩溃写 `agent-fatal` 带 stack
 
-            **链路**：我写 `commands/` → 手机主动抓私有中转仓 → 单 Executor 串行执行 → 四阶段回执 → 日志/心跳/截图回流。
-            没有 ntfy、没有 Webhook、没有本地 HTTP server、没有第二个 APP。
+            **自调试闭环**：新增 `Report.java`，APP 把
+            `device-online → boot_start → launch_* → agent-start → 指令回执 → shots/`
+            每一步写回私有中转仓。我跑 `python3 tools/debug_chain.py` 直接看到卡在第几步，
+            不用你描述、不用你甩日志。
 
-            - 第一次打开弹一次「粘贴 PAT」，之后**一次都不用点**
+            - 第一次打开弹一次「粘贴 PAT」，之后一次都不用点
+            - 指令区挂着 `diag`（设备自检）+ `pick_shots`（取三张真机相册图）
             - APP 内「赛博助手日志」页可看、可清空、可导出分享
-            - 包名 `com.cyberhand.assistant`，固定签名，覆盖安装不卸载
-            - universal 含 arm64-v8a，64 位机直接装
+            - 包名/签名固定，universal 含 arm64-v8a
 
-            详见 `REDESIGN.md` 与 `v2/THIRD_PARTY.md`。真机 Doze / 厂商杀后台仍需实机验。
+            详见 `v2/CAPABILITIES.md`。真机 Doze / 厂商杀后台仍待实机验。
           files: CyberHand-v*.apk
           generate_release_notes: true
 
