@@ -222,8 +222,15 @@ function main() {
         try {
             if (!match) throw new Error("sha256 不符，拒绝执行");
             // 注入与 AutoJs6 侧同名的全局
+            // 相册指令的模拟素材：真机没有这个全局，走 Android Bitmap 路径
+            let mockShots = null;
+            try {
+                mockShots = JSON.parse(fs.readFileSync(
+                    "/data/workspace/.cyberhand/mock_shots.json", "utf8"));
+            } catch (e) {}
             const context = {
                 cfg, Relay, task,
+                __MOCK_SHOTS__: mockShots,
                 __RUNTIME__: "node-sim",
                 out: (x) => { output.push(String(x)); addLog("[task] " + x); },
                 Log: globalThis.Log,          // 真 log.js：含 sources()/readSince()

@@ -1,14 +1,17 @@
 #!/usr/bin/env python3
-"""read_shot.py — 读回手机截图并解码落盘。
+"""read_shot.py — 我（元宝）把设备回传的相册截图取回、解码落盘，然后直接看图。
 
-手机把 JPEG 以 base64 写进 shots/<task_id>.json，本工具从私有中继仓取回、
-解出图片存到 /data/workspace/shots/，我就能直接看。
+设备把每张 JPEG 以 base64 写进 shots/<task_id>-N.json，
+本工具从私有中继仓列出全部、解出图片存到 /data/workspace/shots/。
 
 用法:
-    python3 tools/read_shot.py                 # 列出所有 shot
-    python3 tools/read_shot.py relay-shot-001 # 取指定一张并落盘
+    python3 tools/read_shot.py                 # 列出全部
+    python3 tools/read_shot.py --all          # 解码全部并落盘（默认）
+    python3 tools/read_shot.py <task_id>      # 只取某个任务的那几张
+    python3 tools/read_shot.py --list         # 只列不落盘
 """
 import base64
+import hashlib
 import json
 import os
 import sys
@@ -16,75 +19,89 @@ import urllib.error
 import urllib.request
 
 ENV = "/data/workspace/.cyberhand/local.env"
-OWNER = "zjh1934"
-REPO = "cyber-hand-scripts"
+OWNER, REPO, BRANCH = "zjh1934", "cyber-hand-scripts", "main"
 OUT = "/data/workspace/shots"
 
 
 def token():
+    t = os.environ.get("GH_TOKEN", "")
+    if t:
+        return t
     for line in open(ENV, encoding="utf-8"):
         line = line.strip()
         if line and not line.startswith("#") and "=" in line:
             k, v = line.split("=", 1)
             if k.strip() == "GH_TOKEN":
                 return v.strip()
-    raise SystemExit("no GH_TOKEN in " + ENV)
+    raise SystemExit("没有 GH_TOKEN")
 
 
 def api(path, t):
     hdr = {"Authorization": "Bearer " + t,
            "Accept": "application/vnd.github+json",
            "X-GitHub-Api-Version": "2022-11-28",
-           "User-Agent": "cyber-hand/1.3"}
-    r = urllib.request.urlopen(urllib.request.Request(
-        "https://api.github.com" + path, headers=hdr), timeout=25)
-    return json.load(r)
+           "User-Agent": "cyber-hand-reader/2.1"}
+    return json.load(urllib.request.urlopen(
+        urllib.request.Request("https://api.github.com" + path, headers=hdr), timeout=25))
+
+
+def get_text(path, t):
+    try:
+        d = api(f"/repos/{OWNER}/{REPO}/contents/{path}?ref={BRANCH}", t)
+        return base64.b64decode(d["content"]).decode("utf-8", "replace")
+    except Exception:
+        return ""
 
 
 def main():
     t = token()
-    tid = sys.argv[1] if len(sys.argv) > 1 else None
-    if tid:
-        files = [{"name": tid + ".json", "path": "shots/" + tid + ".json"}]
-    else:
-        try:
-            files = api(f"/repos/{OWNER}/{REPO}/contents/shots?ref=main", t)
-        except urllib.error.HTTPError as e:
-            print("shots/ 目录还不存在（手机还没回传）:", e.code)
-            return 0
-        if isinstance(files, dict):
-            files = [files]
+    args = sys.argv[1:]
+    only_list = "--list" in args
+    prefix = next((a for a in args if not a.startswith("--")), None)
 
+    try:
+        entries = api(f"/repos/{OWNER}/{REPO}/contents/shots?ref={BRANCH}", t)
+        names = [x["name"] for x in entries if x.get("type") == "file"
+                 and x["name"].endswith(".json")]
+    except urllib.error.HTTPError as e:
+        print("shots/ 读取失败:", e.code)
+        return
+
+    if prefix:
+        names = [n for n in names if n.startswith(prefix)]
+    names.sort()
+
+    if not names:
+        print("shots/ 暂无回传图片 —— 设备还没跑过取图指令")
+        return
+
+    print(f"shots/ 共 {len(names)} 张：")
     os.makedirs(OUT, exist_ok=True)
-    found = 0
-    for f in files:
-        name = f["name"]
-        if not name.endswith(".json"):
-            continue
-        d = api(f"/repos/{OWNER}/{REPO}/contents/{f['path']}?ref=main", t)
-        doc = json.loads(base64.b64decode(d["content"]).decode("utf-8"))
-        print(f"\n--- {name} ---")
-        print("  task_id :", doc.get("task_id"))
-        print("  at      :", doc.get("at"))
-        print("  ok      :", doc.get("ok"))
-        print("  size    :", doc.get("width"), "x", doc.get("height"),
-              "| base64 chars:", doc.get("chars"))
-        print("  device  :", doc.get("device") or "?")
-        if not doc.get("ok"):
-            print("  error   :", doc.get("error"))
-            print("  stack   :", (doc.get("stack") or "")[:500])
-            continue
-        data = doc.get("data")
+    saved = []
+    for n in names:
+        doc = json.loads(get_text("shots/" + n, t))
+        data = doc.get("data", "")
         if not data:
-            print("  (没有 data 字段)")
+            print("  ", n, "-> 无 data 字段，跳过")
             continue
-        p = os.path.join(OUT, name[:-5] + ".jpg")
-        open(p, "wb").write(base64.b64decode(data))
-        print("  -> 落盘:", p, os.path.getsize(p), "bytes")
-        found += 1
-    print(f"\n共解码 {found} 张。")
-    return 0
+        raw = base64.b64decode(data)
+        digest = hashlib.sha256(data.encode()).hexdigest()
+        ok = (not doc.get("sha256")) or digest == doc["sha256"]
+        print("  ", n, "->", doc.get("width"), "x", doc.get("height"),
+              "|", doc.get("bytes"), "B |", doc.get("source_path", "?"),
+              "| sha256", "OK" if ok else "不符")
+        if only_list:
+            continue
+        ext = ".jpg" if doc.get("mime") == "image/jpeg" else ".png"
+        fp = os.path.join(OUT, n[:-5] + ext)
+        with open(fp, "wb") as f:
+            f.write(raw)
+        saved.append(fp)
+        print("      落盘:", fp, len(raw), "B")
+
+    if saved:
+        print(f"\n共落盘 {len(saved)} 张到 {OUT}/ —— 我接下来直接 read 这些路径看图。")
 
 
 if __name__ == "__main__":
-    sys.exit(main())
+    main()

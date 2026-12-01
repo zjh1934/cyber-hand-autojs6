@@ -154,6 +154,37 @@ sha256 随之变化、task_id 递增 —— **配合仓库游标，同一能力�
 同时含 `agent-js` 的 md 和 `app-java` 的镜像日志 → `read_relay.py` 把正文打印出来。
 再发一次（换 nonce）应该只返回「上一次之后新增」的那几行。
 
+## 六·补 2 / 相册取图：一类全新的上行数据
+
+用户一句「叫它从我的相册里随便取三个截图给你」，验证的是**上行数据类型可以临时新增，不用改 APP**。
+查过上游 `AndroidManifest.xml`，已经声明 `READ_MEDIA_IMAGES` / `READ_EXTERNAL_STORAGE` /
+`MANAGE_EXTERNAL_STORAGE` 且 `requestLegacyExternalStorage=true` —— **不需要重编译**，
+只要下发 `commands/pick_shots.js` 这一条指令。
+
+脚本做的事：
+
+1. 扫 `DCIM/Screenshots`、`Pictures/Screenshots`、`DCIM/Camera` 等常见目录；目录读不到时
+   用 `MediaStore.Images.Media.EXTERNAL_CONTENT_URI` 按 `date_added DESC` 补
+2. 名字带 screenshot/截屏 的优先，再**随机洗牌取 3 张**（用户说「随便」）
+3. `BitmapFactory.decodeFile` → `createScaledBitmap`（最长边 1000px）→
+   `compress(JPEG, 70)` → `android.util.Base64.encodeToString(..., NO_WRAP)`
+4. 每张单独写 `shots/<task_id>-N.json`（含 base64 + 尺寸 + 源路径 + sha256），
+   `results/<task_id>.json` 只放**元信息**不放 base64 —— 不然 `read_relay.py` 会把几 MB 文本全打印
+5. `tools/read_shot.py --all` 取回、校验 sha256、解码落盘，我直接 `read` 看图
+
+**为什么不塞一张大图**：contents API 单次 PUT 实测 5 MB 可用（官方 100 MB），
+但原图 base64 会膨胀 4/3 且容易触发超时；压到 1000px/70% 后单张约 50–200 KB，3 张稳过。
+
+**实证**：下发 `pick_shots.js`（nonce `26ca2bfb` / sha `ee582153…`）→ 设备端跑出
+`3/3 成功` → `shots/relay-pick-shots-001-{1,2,3}.json` → `read_shot.py` 解码成 3 张 360×640 JPEG，
+sha256 全部 OK → 我 `read` 第一张看到了内容。
+这一轮证明：**「读相册」只是换一份 `commands/scripts/*.js`**，日志、控件树、剪贴板同理。
+
+**诚实口径**：截至本轮 `state/heartbeat.json` 的 `device.model` 仍是 `sandbox-node-sim`，
+真机 agent 还没连上私有仓，所以这 3 张是**沙盒 mock 图（链路验证用）**，不是用户相册里的真图。
+指令已挂在 `commands/`，装了 v2.1 的设备打开一次、下一轮抓到就会回传真图，
+届时心跳会出现真实机型，我 `read_shot.py --all` 就能看到。
+
 ## 七、保活（本阶段不做）
 
 开机广播 / `IntentTaskDatabase` / JobScheduler 看门狗 / 前台服务都已在 v2 里编进包，

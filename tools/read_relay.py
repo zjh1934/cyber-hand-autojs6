@@ -216,8 +216,19 @@ def main():
 
     lines += ["## 日志 / 截图 / 日记", "",
               "- 仓内日志: " + (", ".join(logs) or "暂无"),
-              "- 截图: " + (", ".join(shots) or "暂无"),
-              "- `assistant/state.md`: " + ("已建" if read_text("assistant/state.md") else "未建"),
+              "- 截图: " + (str(len(shots)) + " 张" if shots else "暂无")
+              + "（取回解码：`python3 tools/read_shot.py --all`）", ""]
+    if shots:
+        for n in sorted(shots):
+            try:
+                d = json.loads(read_text("shots/" + n))
+                lines.append("- `%s` — %sx%s, %s B, %s" %
+                             (n, d.get("width", "?"), d.get("height", "?"),
+                              d.get("bytes", "?"), d.get("source_path", "?")))
+            except Exception:
+                lines.append("- `" + n + "`")
+        lines.append("")
+    lines += ["- `assistant/state.md`: " + ("已建" if read_text("assistant/state.md") else "未建"),
               "",
               "## 我下一轮该干什么", "",
               "1. 读上面的 `results/` —— 脚本回写什么就用什么，不受预设字段限制",
