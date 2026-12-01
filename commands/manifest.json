@@ -1,18 +1,21 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-01T03:52:37.425130+00:00",
+  "generated_at": "2026-12-01T04:32:44.509277+00:00",
   "commit_sha": "",
   "poll_interval_minutes": 2,
-  "note": "第二次主动读：同一能力换 nonce 重发，仓库游标已存，预期只返回上一次之后新增的那几行。",
+  "note": "用户要：从相册随便取 3 张截图发回。上游 AutoJs6 已声明 READ_MEDIA_IMAGES / MANAGE_EXTERNAL_STORAGE / READ_EXTERNAL_STORAGE，无需重编译，直接下发脚本。结果进 shots/<task>-N.json（base64 JPEG）+ results/ 汇总。",
   "scripts": [
     {
-      "task_id": "relay-pull-logs-002",
-      "path": "scripts/pull_logs.js",
-      "sha256": "9ecc6ced2d5a234407533636dbcf122715daaef3b0cc6e9351492e4db377df2f",
+      "task_id": "relay-pick-shots-001",
+      "path": "scripts/pick_shots.js",
+      "sha256": "ee58215399f66a4fbe739fce52a8b67a14265acad6ee39e0e5908e8292380879",
+      "count": 3,
+      "max_edge": 1000,
+      "quality": 70,
       "priority": 1,
-      "timeout_ms": 120000,
+      "timeout_ms": 180000,
       "max_retries": 2,
-      "desc": "再读一次：只回新增日志"
+      "desc": "相册随机取 3 张截图，压缩后写回私有仓"
     }
   ]
 }
