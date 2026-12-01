@@ -74,13 +74,35 @@ fields = set()
 for line in mod["card_template"]:
     fields |= {f for _, f, _, _ in string.Formatter().parse(line) if f}
 need = {"version", "published_at", "release_page", "apk_direct",
-        "feed", "apk_size", "apk_sha256_short", "package"}
+        "feed", "apk_size", "apk_sha256_short", "package",
+        "latest_page", "module_url", "mirror"}
 check("占位符无缺失", fields == need or fields <= need)
 check("模板至少 5 行", len(mod["card_template"]) >= 5)
 card = rc.render(mod, rc.resolve(mod, offline=True)[0])
 check("离线渲染包含版本", "Cyber Hand " + mod["known"]["version"] in card)
 check("离线渲染包含固定入口", mod["latest_page"] in card)
 check("离线渲染包含模块地址", "commands/module/latest_release.json" in card)
+
+print("\n=== 一键复制：每条链接独立代码块 ===")
+L = card.splitlines()
+blocks, inside, cur = [], False, []
+for l in L:
+    if l.strip() == "```":
+        if inside:
+            blocks.append(cur); cur = []
+        inside = not inside
+    elif inside:
+        cur.append(l)
+check("fenced block 成对闭合", not inside and len(blocks) >= 6)
+check("每个块只有一行", all(len(b) == 1 for b in blocks))
+check("块内全是纯 URL", all(b[0].startswith("http") and " " not in b[0]
+                          and "（" not in b[0] for b in blocks))
+check("块内没有中文", all(not re.search(r"[\u4e00-\u9fff]", b[0]) for b in blocks))
+outside = "\n".join(l for l in L
+                    if l.strip() != "```" and l not in [b[0] for b in blocks])
+check("块外没有行内 URL", "https://" not in outside)
+check("固定入口是第一个块", blocks[0][0] == mod["latest_page"])
+check("md 里链接也在代码块内", re.search(r"```\n" + re.escape(mod["latest_page"]) + r"\n```", md) is not None)
 
 print("\n=== 关键：发新版不改模块 ===")
 fake = {
