@@ -74,17 +74,36 @@ def main():
     md = """# 最新版 Release（自动生成，别手改）
 
 > 由 `build-app` 发版后自动写出。事实源：`commands/module/latest_release.json`（私有中转仓模块）。
-> 固定入口：{latest_page} （永远重定向到最新 tag）
+> **链接一律单独成块，块内只有纯 URL，方便一键复制。**
 
 ## Cyber Hand {version}
 
-- **Release 页**：{release_page}
-- **APK 直链**：{apk_direct}
-- **Release 下载**：{apk_download}
-- **订阅**：{feed}
-- {size} B · sha256 `{sha}`
-- 包名 `{pkg}` · {signing} · universal 四架构
-- 发布于 {pub}
+{size} B · sha256 `{sha}` · 包名 `{pkg}` · {signing} · universal 四架构 · 发布于 {pub}
+
+固定入口（存这一条就够，永远指向最新）
+```
+{latest_page}
+```
+
+Release 页
+```
+{release_page}
+```
+
+APK 直链
+```
+{apk_direct}
+```
+
+Release 下载
+```
+{apk_download}
+```
+
+订阅
+```
+{feed}
+```
 
 覆盖装即可，不用卸载（签名固定）。
 """.format(latest_page=d["latest_page"], version=v,
