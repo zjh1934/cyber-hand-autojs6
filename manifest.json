@@ -1,18 +1,18 @@
 {
   "schema": 2,
-  "generated_at": "2026-12-01T03:45:58.485082+00:00",
+  "generated_at": "2026-12-01T03:52:37.425130+00:00",
   "commit_sha": "",
   "poll_interval_minutes": 2,
-  "note": "我（元宝）主动读设备数据：pull_logs 只把新增日志写回 results/，含 APP Java 层镜像日志；抓取频率由我远程改成 2 分钟。task.paths 可指定任意文件。",
+  "note": "第二次主动读：同一能力换 nonce 重发，仓库游标已存，预期只返回上一次之后新增的那几行。",
   "scripts": [
     {
-      "task_id": "relay-pull-logs-001",
+      "task_id": "relay-pull-logs-002",
       "path": "scripts/pull_logs.js",
-      "sha256": "99dae28fca85aa743dd231d1c57fe34f9df6021b43de7e71a9f3db34ac58db6a",
+      "sha256": "9ecc6ced2d5a234407533636dbcf122715daaef3b0cc6e9351492e4db377df2f",
       "priority": 1,
       "timeout_ms": 120000,
       "max_retries": 2,
-      "desc": "增量回传设备日志（agent-js + app-java），我只读新增"
+      "desc": "再读一次：只回新增日志"
     }
   ]
 }
