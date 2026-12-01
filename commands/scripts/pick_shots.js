@@ -25,6 +25,17 @@
         return /screenshot|screencap|截屏|截图|\bshot\b/i.test(p || "");
     }
 
+    // 运行时权限快照（Android 13+ 读相册要 READ_MEDIA_IMAGES）
+    var perm = {};
+    try {
+        perm = {
+            read_media_images: context.checkSelfPermission("android.permission.READ_MEDIA_IMAGES")
+                === android.content.pm.PackageManager.PERMISSION_GRANTED,
+            read_external_storage: context.checkSelfPermission("android.permission.READ_EXTERNAL_STORAGE")
+                === android.content.pm.PackageManager.PERMISSION_GRANTED
+        };
+    } catch (e) { perm = { error: String(e.message || e) }; }
+
     // ---------- 1) 枚举候选（目录优先，MediaStore 兜底） ----------
     var DIRS = [
         "/sdcard/DCIM/Screenshots", "/sdcard/Pictures/Screenshots",
@@ -104,7 +115,8 @@
             runtime: typeof __RUNTIME__ !== "undefined" ? __RUNTIME__ : "autojs6-rhino",
             error: "没有找到任何图片",
             dirs_scanned: DIRS, dir_hits: dirHits, mediastore: msNote,
-            hint: "可能缺 READ_MEDIA_IMAGES 运行时授权，或截图不在上述目录；我下一条指令可弹权限申请 / 改目录"
+            permissions: perm,
+            hint: "permissions.read_media_images=false 就是没授权；或截图不在上述目录。我下一条指令可弹权限申请 / 改目录"
         };
         Relay.putJson(cfg, "results/" + TID + ".json", miss, "result: " + TID);
         out("[shots] 未找到图片 | dirs=" + JSON.stringify(dirHits) + " | ms=" + msNote);
@@ -174,7 +186,7 @@
             android: maybe(function () { return String(device.release); }, "unknown")
         },
         requested: COUNT, found_candidates: candidates.length,
-        dir_hits: dirHits, mediastore: msNote,
+        dir_hits: dirHits, mediastore: msNote, permissions: perm,
         returned: items.length, items: items, failures: failures,
         note: "图片本体在 shots/<task-id>-N.json（base64 JPEG），本文件只放元信息；read_shot.py 解码落盘。",
         next_suggestion: "我跑 python3 tools/read_shot.py --all 就能看到图；要换一批就重发这条指令（换 nonce）"
@@ -182,5 +194,3 @@
     Relay.putJson(cfg, "results/" + TID + ".json", payload, "result: " + TID);
     out("[shots] 汇总 -> results/" + TID + ".json | 成功 " + items.length + " / 失败 " + failures.length);
 })();
-
-// pull nonce: 26ca2bfb  (每次下发变化，避免被 sha256 去重跳过)
