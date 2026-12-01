@@ -1,0 +1,94 @@
+// log.js — 日志排错（借鉴 大肥鱼 agent.js 的 addLog + PokeClaw AppLogStore）
+// 三重落地：
+//   1) 内存末 8 行，悬浮窗实时可见（大肥鱼思路）
+//   2) 本地 /sdcard/CyberHand/logs/YYYY-MM-DD.md，按天，保留 14 天
+//   3) 每轮结束 PUT 回私有仓 logs/，我这边 read_relay.py 直接读到，按 stack 定位
+"use strict";
+
+(function (root) {
+    var lines = [];
+    var LOG_DIR = "/sdcard/CyberHand/logs";
+    var RETENTION_DAYS = 14;
+
+    function ts() {
+        var d = new Date();
+        function p(n) { return n < 10 ? "0" + n : "" + n; }
+        return d.getFullYear() + "-" + p(d.getMonth() + 1) + "-" + p(d.getDate())
+            + " " + p(d.getHours()) + ":" + p(d.getMinutes()) + ":" + p(d.getSeconds());
+    }
+    function day() { return ts().slice(0, 10); }
+    function localPath() { return LOG_DIR + "/" + day() + ".md"; }
+
+    function ensure() {
+        try { if (!files.exists(LOG_DIR)) files.mkdir(LOG_DIR); } catch (e) {}
+    }
+
+    /** 写本地文件（append，绝不覆盖当天已有日志） */
+    function fileLog(line) {
+        ensure();
+        try { files.append(localPath(), line + "\n"); }
+        catch (e) { try { files.write(localPath(), line + "\n"); } catch (e2) {} }
+    }
+
+    /** 大肥鱼 addLog：内存滚动 8 行 + 悬浮窗 + 文件 */
+    function addLog(text, level) {
+        var line = "[" + ts() + "] [" + (level || "I") + "] " + text;
+        lines.push(line);
+        while (lines.length > 8) lines.shift();
+        try { log(line); } catch (e) {}
+        fileLog(line);
+        try {
+            if (typeof win !== "undefined" && win && win.log) win.log.setText(lines.join("\n"));
+        } catch (e) {}
+        return line;
+    }
+
+    function err(text, e) {
+        var st = "";
+        try { st = String(e && e.stack ? e.stack : e); } catch (x) {}
+        addLog(text + " | " + String(e && e.message ? e.message : e), "E");
+        if (st) addLog("STACK: " + st.slice(0, 2000), "E");
+    }
+
+    /** 每轮把当天日志回传仓库；失败不抛，落本地下轮再试 */
+    function syncToRelay(cfg, Relay) {
+        try {
+            var p = localPath();
+            if (!files.exists(p)) return { ok: false, reason: "no local log" };
+            var text = files.read(p);
+            Relay.putFile(cfg, "logs/" + day() + ".md", text,
+                "log: " + day() + " from device");
+            return { ok: true, bytes: text.length };
+        } catch (e) {
+            err("日志回传失败", e);
+            return { ok: false, reason: String(e.message || e) };
+        }
+    }
+
+    /** 清理 14 天前的本地日志 */
+    function rotate() {
+        try {
+            var list = files.listDir(LOG_DIR) || [];
+            for (var i = 0; i < list.length; i++) {
+                var n = list[i];
+                if (!/\.md$/.test(n)) continue;
+                var age = (Date.now() - new Date(n.slice(0, 10) + "T00:00:00").getTime()) / 86400000;
+                if (age > RETENTION_DAYS) files.remove(LOG_DIR + "/" + n);
+            }
+        } catch (e) {}
+    }
+
+    function readAll() {
+        try { return files.exists(localPath()) ? files.read(localPath()) : ""; }
+        catch (e) { return ""; }
+    }
+
+    var mod = {
+        addLog: addLog, err: err, fileLog: fileLog, syncToRelay: syncToRelay,
+        rotate: rotate, readAll: readAll, tail: function () { return lines.slice(); },
+        LOG_DIR: LOG_DIR, localPath: localPath
+    };
+    if (typeof module !== "undefined" && module.exports) module.exports = mod;
+    if (root) root.Log = mod;
+    return mod;
+})(typeof globalThis !== "undefined" ? globalThis : (typeof self !== "undefined" ? self : this));

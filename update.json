@@ -12,13 +12,13 @@
   ],
   "items": [
     {
-      "id": "cyber-hand-v1.4",
-      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v1.4.apk",
-      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v1.4",
-      "title": "CyberHand-v1.4.apk",
-      "date_published": "2026-12-01T02:10:00+08:00",
-      "summary": "装完自己动：APP 启动即自启守护，自动抓指令/执行/回执，不再需要手动跑脚本",
-      "content_text": "以 AutoJs6 6.8.0 为底座，原有功能全保留。v1.4 补上自启闭环：APP 一打开即释放守护脚本并首次引导填 PAT，之后由开机广播 / 原生闹钟 / JS tasks 三条并行拉起 once.js，once.js 自己抓私有仓 commands/ → 认领 → 执行 → 四阶段回执 → 日志 → 排下一次。\n\n包体与官方 universal 原包一致（上游 10396 个源码文件一行未删），只多了 overlay、3 个自启类与固定签名。universal 含 arm64-v8a / armeabi-v7a / x86 / x86_64，固定包名 com.cyberhand.assistant，覆盖安装不卸载。\n\n条目的 url 直接指向 APK 二进制（raw，无 302、非 HTML），点条目即可下载。",
+      "id": "cyber-hand-v2.0",
+      "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.0.apk",
+      "external_url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/tag/v2.0",
+      "title": "CyberHand-v2.0.apk",
+      "date_published": "2026-12-01T02:40:00+08:00",
+      "summary": "v2.0 重新设计：借鉴大肥鱼/PokeClaw 自启与日志，装完自己抓中转仓自己执行",
+      "content_text": "v2.0 推倒 v1.x 自造的 Kotlin 自启层，从真机跑过的二开项目搬来：大肥鱼 BootService（ShortcutActivity 启动脚本 + 8/20/40s 重试 + MIUI 兜底通知）、PokeClaw 滚动日志与 JobScheduler 看门狗、官方 MCP 插件的调用-执行-回结果模型。\n\n指令不经过任何服务器：我写私有仓 commands/ → 手机主动抓 → 单 Executor 串行执行 → 四阶段回执 → 日志/心跳回流。第一次打开弹一次 PAT，之后一次都不用点。\n\n底座仍是官方 AutoJs6 v6.8.0 universal 原包，上游 10396 文件一行未删，含 arm64-v8a。条目 url 直接指向 APK 二进制（无 302、非 HTML）。",
       "tags": [
         "android",
         "autojs6",
@@ -26,15 +26,15 @@
       ],
       "attachments": [
         {
-          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v1.4.apk",
+          "url": "https://raw.githubusercontent.com/zjh1934/cyber-hand-autojs6/dist/CyberHand-v2.0.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v1.4.apk",
+          "title": "CyberHand-v2.0.apk",
           "size_in_bytes": 38081941
         },
         {
-          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v1.4/CyberHand-v1.4.apk",
+          "url": "https://github.com/zjh1934/cyber-hand-autojs6/releases/download/v2.0/CyberHand-v2.0.apk",
           "mime_type": "application/vnd.android.package-archive",
-          "title": "CyberHand-v1.4.apk（GitHub Release 官方直链，会 302）",
+          "title": "CyberHand-v2.0.apk（官方直链，会 302）",
           "size_in_bytes": 38081941
         }
       ],
@@ -42,8 +42,8 @@
         "schema": 1,
         "app": "Cyber Hand",
         "package": "com.cyberhand.assistant",
-        "version": "1.4",
-        "version_code": 4,
+        "version": "2.0",
+        "version_code": 5,
         "abi": [
           "arm64-v8a",
           "armeabi-v7a",

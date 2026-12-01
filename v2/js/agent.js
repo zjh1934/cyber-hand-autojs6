@@ -1,0 +1,219 @@
+// agent.js — Cyber Hand v2.0 主循环。由 AutoJs6 原生 ShortcutActivity 拉起，常驻。
+//
+// 链路（全程不经过任何服务器）：
+//   私有仓 commands/manifest.json  ← 我写
+//        ↓ 手机主动拉 /commits/main，按 SHA 取文件
+//   Ticket 单 Executor 串行队列（重启恢复）
+//        ↓ eval（AutoJs6 全部 JS API 可用）
+//   receipts/<task_id>.json  ack → running → done/fail（带 stack）
+//   logs/YYYY-MM-DD.md       本地滚动日志 + 回传仓库
+//   state/heartbeat.json     心跳
+//        ↓
+//   我 read_relay.py 读回来，按 stack 改脚本，再发一条
+//
+// 借鉴：大肥鱼 2.0 的 Ticket/单 Executor/重启恢复、addLog；
+//       官方 MCP 插件的「调用→宿主执行→回结果」模型（换成文件版）。
+"use strict";
+
+var DIR = "/sdcard/CyberHand";
+var LIB = DIR + "/lib";
+var CONFIG = DIR + "/config.json";
+
+function readJS(p) { return files.read(p); }
+
+// 三个模块既能在 Node 里 require，也能在 Rhino 里 eval 拿返回值
+var Relay = eval(readJS(LIB + "/relay.js"));
+var Log = eval(readJS(LIB + "/log.js"));
+var Ticket = eval(readJS(LIB + "/ticket.js"));
+
+function loadCfg() {
+    var cfg = JSON.parse(files.read(CONFIG));
+    cfg.version = cfg.version || "2.0";
+    if (!cfg.token || cfg.token.indexOf("ghp_") !== 0)
+        throw new Error("config.json 里没有有效 PAT（只存本机，不进 APK）");
+    return cfg;
+}
+
+function deviceInfo() {
+    var d = { model: "", android: "", app: "2.0" };
+    try { d.model = String(device.model || ""); } catch (e) {}
+    try { d.android = String(device.release || ""); } catch (e) {}
+    return d;
+}
+
+/** 同时喂给仓内回执与 APP 侧 JobScheduler 看门狗 */
+function heartbeat(cfg, extra) {
+    var doc = {
+        at: new Date().toISOString(), device: deviceInfo(),
+        module_version: cfg.version, mode: "v2-agent",
+        last_error: extra && extra.error ? String(extra.error) : "",
+        next_poll_in_minutes: cfg.poll_interval_minutes || 15
+    };
+    try { Relay.putJson(cfg, "state/heartbeat.json", doc, "heartbeat"); }
+    catch (e) { Log.err("心跳写仓失败", e); }
+    try {
+        // 与 com.cyberhand.boot.KeepAlive 共用的 SharedPreferences
+        var sp = context.getSharedPreferences("cyberhand", 0);
+        sp.edit().putLong("agent_heartbeat_ms", java.lang.System.currentTimeMillis()).commit();
+    } catch (e) {}
+    return doc;
+}
+
+function receipt(cfg, task, type, extra) {
+    var doc = {
+        task_id: task.task_id, type: type,
+        at: new Date().toISOString(),
+        module_version: cfg.version, device: deviceInfo(),
+        path: task.path, sha256: task.sha256, commit: task.commit || "",
+        priority: task.priority, poll_seq: task.poll_seq || 0
+    };
+    for (var k in extra) if (extra.hasOwnProperty(k)) doc[k] = extra[k];
+    try { Relay.putJson(cfg, "receipts/" + task.task_id + ".json", doc,
+                       "receipt: " + task.task_id + " " + type); }
+    catch (e) { Log.err("回执写入失败 " + task.task_id + "/" + type, e); }
+}
+
+/** 取脚本并按 sha256 校验；任务脚本里可见 cfg / Relay / Log / task / out() */
+function runTask(cfg, task, state) {
+    var t0 = Date.now();
+    receipt(cfg, task, "ack", { next_poll_at: "" });
+    receipt(cfg, task, "running", { started_at: new Date().toISOString() });
+    Log.addLog("开始 " + task.task_id + " (" + task.desc + ")");
+
+    var ok = false, error = "", stack = "", output = [];
+    var oldLog = null;
+    try {
+        var name = task.path.substring(task.path.lastIndexOf("/") + 1);
+        var src = Relay.getFile(cfg, task.commit, "commands/scripts/" + name);
+        if (Relay.sha256Hex(src) !== task.sha256)
+            throw new Error("sha256 不符，拒绝执行: " + name);
+
+        var local = DIR + "/scripts/" + name;
+        if (!files.exists(DIR + "/scripts")) files.mkdir(DIR + "/scripts");
+        files.write(local, src);
+
+        // 捕获任务脚本里的 log()/toast()
+        try {
+            if (typeof log !== "undefined") oldLog = log;
+            globalThis.log = function (s) { output.push(String(s)); Log.addLog("[task] " + s); };
+        } catch (e) {}
+
+        var __task = task, __cfg = cfg, __Relay = Relay, __Log = Log;
+        var out = function (s) { output.push(String(s)); Log.addLog("[task] " + s); };
+        // 任务脚本直接 eval，AutoJs6 全部 API（选择器/截图/无障碍/悬浮窗）都可用
+        (function () { eval(src); })();
+        ok = true;
+    } catch (e) {
+        error = String(e && e.message ? e.message : e);
+        try { stack = String(e.stack || ""); } catch (x) {}
+        Log.err("任务失败 " + task.task_id, e);
+    } finally {
+        try { if (oldLog) globalThis.log = oldLog; } catch (e) {}
+    }
+
+    var dur = Date.now() - t0;
+    receipt(cfg, task, ok ? "done" : "fail", {
+        finished_at: new Date().toISOString(), duration_ms: dur,
+        exit: ok ? "ok" : (stack.indexOf("timeout") >= 0 ? "timeout" : "error"),
+        error: error, stack: stack.slice(0, 4000),
+        log_excerpt: output.slice(-20).join("\n").slice(0, 4000),
+        output_lines: output.length
+    });
+
+    if (ok) {
+        Ticket.markDone(state, task, { ms: dur });
+        Log.addLog("完成 " + task.task_id + " " + dur + "ms");
+    } else {
+        var attempts = (task.attempt || 0) + 1;
+        var abandon = attempts > (task.max_retries || 2);
+        Ticket.markFailed(state, task, error, abandon);
+        Log.addLog("失败 " + task.task_id + " 第 " + attempts + " 次"
+                   + (abandon ? "（已达上限，放弃）" : "（下轮重试）"));
+    }
+    return { ok: ok, ms: dur, error: error };
+}
+
+/** 一轮：抓 → 排队 → 串行执行 → 同步日志 */
+function round(cfg, state, seq) {
+    var sha = Relay.latestCommit(cfg);
+    Log.addLog("第 " + seq + " 轮，commit=" + sha.slice(0, 10));
+
+    var stop = Relay.optionalJson(cfg, sha, "commands/STOP.json", { enabled: false });
+    if (stop && stop.enabled) { Log.addLog("STOP 生效，跳过本轮", "W"); return; }
+
+    var manifest = JSON.parse(Relay.getFile(cfg, sha, "commands/manifest.json"));
+    if (manifest.commit_sha && manifest.commit_sha !== sha)
+        throw new Error("manifest 钉的 SHA 与 feed 不一致，跳过本轮");
+
+    var q = Ticket.dedup(Ticket.build(manifest, state));
+    Log.addLog("待执行 " + q.length + " 条");
+
+    var failedIds = [];
+    for (var i = 0; i < q.length; i++) {
+        var t = q[i];
+        t.commit = sha; t.poll_seq = seq;
+        var blocked = false;
+        for (var k = 0; k < failedIds.length; k++)
+            if (t.depends_on.indexOf(failedIds[k]) >= 0) blocked = true;
+        if (blocked) {
+            receipt(cfg, t, "fail", { exit: "skipped", error: "depends-on-failed" });
+            Log.addLog("跳过 " + t.task_id + "（前置失败）", "W");
+            continue;
+        }
+        var r = runTask(cfg, t, state);
+        if (!r.ok) failedIds.push(t.task_id);   // 单 Executor：一条跑完才下一条
+    }
+
+    Log.syncToRelay(cfg, Relay);
+    Log.rotate();
+    heartbeat(cfg, {});
+    Log.addLog("第 " + seq + " 轮结束");
+}
+
+function main() {
+    var cfg;
+    try { cfg = loadCfg(); }
+    catch (e) {
+        try { toast("赛博助手：先在 /sdcard/CyberHand/config.json 填 PAT"); } catch (x) {}
+        Log.err("配置读取失败", e);
+        return;
+    }
+    Log.addLog("agent v2.0 启动 | 设备 " + deviceInfo().model
+               + " | 间隔 " + (cfg.poll_interval_minutes || 15) + " 分钟");
+
+    // 首次运行登记开机自启（借鉴大肥鱼 setup_boot.js）
+    try {
+        var setupSrc = files.read(DIR + "/setup_boot.js");
+        (function () { eval(setupSrc); })();
+    } catch (e) { Log.err("开机登记失败（不阻断主循环）", e); }
+
+    var state = Ticket.load();
+    var seq = 0;
+    function tick() {
+        seq++;
+        try { round(cfg, state, seq); }
+        catch (e) {
+            Log.err("第 " + seq + " 轮异常", e);
+            try { heartbeat(cfg, { error: String(e.message || e) }); } catch (x) {}
+        }
+    }
+
+    tick();   // 启动立刻抓一次，不等 15 分钟
+
+    var intervalMs = (cfg.poll_interval_minutes || 15) * 60 * 1000;
+    // 主保险：常驻循环
+    try { setInterval(tick, intervalMs); }
+    catch (e) { Log.err("setInterval 不可用", e); }
+
+    // 双保险：宿主 tasks 模块排下一次（进程被杀也能被系统闹钟拉起）
+    try {
+        if (typeof tasks !== "undefined" && tasks.addDisposableTask) {
+            tasks.addDisposableTask({ path: DIR + "/agent.js", delay: intervalMs });
+        }
+    } catch (e) { Log.addLog("tasks 模块不可用，仅靠常驻循环", "W"); }
+
+    Log.addLog("常驻就绪，等待下一轮");
+}
+
+try { main(); }
+catch (e) { Log.err("agent 启动级异常", e); }

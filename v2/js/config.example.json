@@ -1,0 +1,12 @@
+{
+  "version": "2.0",
+  "owner": "zjh1934",
+  "repo": "cyber-hand-scripts",
+  "branch": "main",
+  "private_repo": true,
+  "token": "",
+  "poll_interval_minutes": 15,
+  "http_timeout_ms": 25000,
+  "script_dir": "/sdcard/CyberHand",
+  "note": "token 只存本机 /sdcard/CyberHand/config.json，不进 APK、不进公开仓。首次打开 APP 时弹一次填写。"
+}
