@@ -179,7 +179,7 @@ function receipt(task, type, extra) {
     }, extra || {});
     putJson("receipts/" + task.task_id + ".json", doc,
             "receipt: " + task.task_id + " " + type);
-    say("receipt " + type + " -> receipts/" + task.task_id + ".json");
+    say("receipt " + type + " -> sim/receipts/" + task.task_id + ".json");
 }
 
 function main() {
