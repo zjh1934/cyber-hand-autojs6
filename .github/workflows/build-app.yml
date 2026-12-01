@@ -201,7 +201,8 @@ jobs:
           git diff --cached --quiet && { echo "内容无变化，跳过提交"; exit 0; }
           git commit -qm "chore: latest release card auto-refresh [skip ci]"
           git remote set-url origin "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git"
-          git push origin HEAD:main
+          git pull --rebase -X ours origin main || true
+git push origin HEAD:main
           echo "✅ 最新版模块已刷新"
 
       - uses: actions/upload-artifact@v4
